@@ -1,0 +1,34 @@
+name: Deploy to EC2
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    needs: []
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+    steps:
+      - name: Skip if EC2 secrets are not set yet
+        if: env.EC2_HOST == ''
+        run: echo "EC2 secrets not configured - skipping deploy"
+      - name: Deploy over SSH
+        if: env.EC2_HOST != ''
+        run: |
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          ssh "$EC2_USER@$EC2_HOST" "cd ~/TasteOS && bash infra/ec2/deploy.sh"
+      - name: Smoke test
+        if: env.EC2_HOST != ''
+        run: |
+          sleep 10
+          curl --fail --retry 5 --retry-delay 5 "http://$EC2_HOST:8000/health"

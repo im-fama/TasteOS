@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+*.pem
+*.key
+.dvc/cache
+data/raw/
+mlruns/
+mlartifacts/
+.pytest_cache/
+.ruff_cache/

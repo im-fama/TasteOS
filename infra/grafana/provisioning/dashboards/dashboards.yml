@@ -1,0 +1,7 @@
+apiVersion: 1
+providers:
+  - name: tasteos
+    folder: TasteOS
+    type: file
+    options:
+      path: /var/lib/grafana/dashboards
