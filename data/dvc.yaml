@@ -1,0 +1,36 @@
+# Run from data/:  dvc repro
+# Monday adds a `validate` stage (validation suite) and a `drift_report` stage.
+stages:
+  ingest:
+    cmd: python -m tasteos_data.ingest
+    deps:
+      - raw/RAW_recipes.csv
+      - raw/RAW_interactions.csv
+      - tasteos_data/ingest.py
+    params:
+      - ingest
+    outs:
+      - interim/recipes_subset.csv
+      - interim/interactions_subset.csv
+    metrics:
+      - interim/ingest_stats.json:
+          cache: false
+
+  clean:
+    cmd: python -m tasteos_data.clean
+    deps:
+      - interim/recipes_subset.csv
+      - interim/interactions_subset.csv
+      - tasteos_data/clean.py
+      - tasteos_data/tagger.py
+      - tasteos_data/schema.py
+    params:
+      - clean
+    outs:
+      - processed/recipes.parquet
+      - processed/interactions.parquet
+      - processed/sample:
+          cache: false        # small; committed to git so B/C/D can use it without DVC
+    metrics:
+      - processed/stats.json:
+          cache: false

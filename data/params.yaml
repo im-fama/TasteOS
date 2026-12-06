@@ -1,0 +1,12 @@
+ingest:
+  n_recipes: 50000        # most-interacted recipes kept (scope cut: ~50k)
+
+clean:
+  min_ingredients: 2
+  max_ingredients: 40
+  min_steps: 1
+  max_minutes: 2880       # 2 days; Food.com has typos like 1,051,200 minutes
+  max_calories: 5000      # per serving; above this is almost always a data-entry error
+  max_pdv: 3000           # any % daily value above this is treated as an error
+  sample_size: 1000
+  seed: 42

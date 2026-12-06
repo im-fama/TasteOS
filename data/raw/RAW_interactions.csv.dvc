@@ -1,0 +1,5 @@
+outs:
+- md5: f38e3d8187fb4857a9a25fa5f157afb3
+  size: 349436524
+  hash: md5
+  path: RAW_interactions.csv
