@@ -64,3 +64,5 @@ Test: `docker compose stop api`, wait about 4 minutes, you should get an email. 
 
 ## 9. Tuesday: CD secrets
 GitHub repo > Settings > Secrets and variables > Actions: `EC2_HOST` (Elastic IP), `EC2_USER` = ubuntu, `EC2_SSH_KEY` = full contents of the .pem file.
+
+Server: Sydney (ap-southeast-2), Elastic IP in GitHub secret EC2_HOST.
