@@ -32,6 +32,7 @@ services:
     image: prom/prometheus:v2.53.0
     volumes:
       - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - promdata:/prometheus
     ports: ["9090:9090"]
     restart: unless-stopped

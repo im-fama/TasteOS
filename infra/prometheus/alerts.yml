@@ -1,0 +1,28 @@
+# Visible at http://<host>:9090/alerts
+groups:
+  - name: tasteos
+    rules:
+      - alert: ApiDown            # heartbeat: Prometheus cannot scrape the API
+        expr: up{job="tasteos-api"} == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations: {summary: "API is not responding to scrapes"}
+      - alert: HighErrorRate
+        expr: |
+          sum(rate(tasteos_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(tasteos_http_requests_total[5m])), 1e-9) > 0.05
+        for: 2m
+        labels: {severity: warning}
+        annotations: {summary: "More than 5% of requests are failing"}
+      - alert: HighLatencyP95
+        expr: |
+          histogram_quantile(0.95,
+            sum by (le) (rate(tasteos_http_request_latency_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels: {severity: warning}
+        annotations: {summary: "p95 latency above 1 second"}
+      - alert: DataDriftDetected  # tasteos_drift_status is exported by A's drift check (1 ok, 0 drift)
+        expr: tasteos_drift_status == 0
+        for: 0m
+        labels: {severity: warning}
+        annotations: {summary: "Data drift detected - retraining should trigger"}
