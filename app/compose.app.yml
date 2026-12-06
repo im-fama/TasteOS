@@ -1,0 +1,52 @@
+# App slice only: Postgres + API + web. Run from the repo root:
+#   docker compose -f app/compose.app.yml up --build
+# E's root docker-compose.yml can pull this in with:
+#   include:
+#     - app/compose.app.yml
+name: tasteos
+
+services:
+  db:
+    image: postgres:16.6-alpine
+    environment:
+      POSTGRES_USER: tasteos
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-tasteos}
+      POSTGRES_DB: tasteos
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasteos"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build: ./backend
+    image: ${REGISTRY:-tasteos}/api:${TAG:-latest}
+    environment:
+      DATABASE_URL: postgresql+psycopg://tasteos:${POSTGRES_PASSWORD:-tasteos}@db:5432/tasteos
+      RECOMMENDER_BACKEND: ${RECOMMENDER_BACKEND:-mock}
+      MODIFIER_BACKEND: ${MODIFIER_BACKEND:-mock}
+      MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
+      MLFLOW_MODEL_URI: ${MLFLOW_MODEL_URI:-models:/tasteos-recommender/Production}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}   # consumed by C's genai package, not by the app
+      SEED_DEMO: "true"
+      SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-change-me}   # signs login tokens; set a real one when deployed
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}   # if set, /feedback/export needs header X-Admin-Token
+      CORS_ORIGINS: http://localhost:${WEB_PORT:-8080}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "${API_PORT:-8000}:8000"
+
+  web:
+    build: ./frontend
+    image: ${REGISTRY:-tasteos}/web:${TAG:-latest}
+    depends_on:
+      - api
+    ports:
+      - "${WEB_PORT:-8080}:80"
+
+volumes:
+  pgdata:
