@@ -1,0 +1,551 @@
+{
+  "comparison": "reviews before 2016-01-01 vs from 2016-01-01",
+  "n_reference": 733461,
+  "n_current": 52654,
+  "thresholds": {
+    "warn": 0.1,
+    "fail": 0.25
+  },
+  "features": {
+    "minutes": {
+      "psi": 0.0106,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 10",
+          "reference": 0.0656,
+          "current": 0.0547
+        },
+        {
+          "bin": "10 to 20",
+          "reference": 0.1184,
+          "current": 0.1092
+        },
+        {
+          "bin": "20 to 25",
+          "reference": 0.0742,
+          "current": 0.0675
+        },
+        {
+          "bin": "25 to 30",
+          "reference": 0.074,
+          "current": 0.0777
+        },
+        {
+          "bin": "30 to 40",
+          "reference": 0.1448,
+          "current": 0.1428
+        },
+        {
+          "bin": "40 to 50",
+          "reference": 0.1146,
+          "current": 0.1
+        },
+        {
+          "bin": "50 to 60",
+          "reference": 0.078,
+          "current": 0.0772
+        },
+        {
+          "bin": "60 to 75",
+          "reference": 0.1026,
+          "current": 0.1206
+        },
+        {
+          "bin": "75 to 150",
+          "reference": 0.1219,
+          "current": 0.1355
+        },
+        {
+          "bin": "150 to inf",
+          "reference": 0.1059,
+          "current": 0.1147
+        }
+      ]
+    },
+    "calories": {
+      "psi": 0.0108,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 98.6",
+          "reference": 0.0997,
+          "current": 0.0851
+        },
+        {
+          "bin": "98.6 to 152.3",
+          "reference": 0.1003,
+          "current": 0.0954
+        },
+        {
+          "bin": "152.3 to 201.7",
+          "reference": 0.1,
+          "current": 0.1052
+        },
+        {
+          "bin": "201.7 to 256.4",
+          "reference": 0.0995,
+          "current": 0.0964
+        },
+        {
+          "bin": "256.4 to 310.1",
+          "reference": 0.1004,
+          "current": 0.1037
+        },
+        {
+          "bin": "310.1 to 373.6",
+          "reference": 0.1001,
+          "current": 0.092
+        },
+        {
+          "bin": "373.6 to 455.7",
+          "reference": 0.0999,
+          "current": 0.0911
+        },
+        {
+          "bin": "455.7 to 568.8",
+          "reference": 0.1001,
+          "current": 0.0985
+        },
+        {
+          "bin": "568.8 to 807.9",
+          "reference": 0.1,
+          "current": 0.1072
+        },
+        {
+          "bin": "807.9 to inf",
+          "reference": 0.1,
+          "current": 0.1255
+        }
+      ]
+    },
+    "n_ingredients": {
+      "psi": 0.0109,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 5",
+          "reference": 0.0976,
+          "current": 0.0787
+        },
+        {
+          "bin": "5 to 6",
+          "reference": 0.0809,
+          "current": 0.0752
+        },
+        {
+          "bin": "6 to 7",
+          "reference": 0.0981,
+          "current": 0.0966
+        },
+        {
+          "bin": "7 to 8",
+          "reference": 0.1097,
+          "current": 0.1219
+        },
+        {
+          "bin": "8 to 9",
+          "reference": 0.1082,
+          "current": 0.13
+        },
+        {
+          "bin": "9 to 10",
+          "reference": 0.1093,
+          "current": 0.1143
+        },
+        {
+          "bin": "10 to 12",
+          "reference": 0.1821,
+          "current": 0.1697
+        },
+        {
+          "bin": "12 to 14",
+          "reference": 0.1095,
+          "current": 0.1092
+        },
+        {
+          "bin": "14 to inf",
+          "reference": 0.1047,
+          "current": 0.1044
+        }
+      ]
+    },
+    "protein_pdv": {
+      "psi": 0.0115,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 3",
+          "reference": 0.097,
+          "current": 0.0912
+        },
+        {
+          "bin": "3 to 5",
+          "reference": 0.0673,
+          "current": 0.0698
+        },
+        {
+          "bin": "5 to 8",
+          "reference": 0.1131,
+          "current": 0.1393
+        },
+        {
+          "bin": "8 to 12",
+          "reference": 0.1077,
+          "current": 0.11
+        },
+        {
+          "bin": "12 to 18",
+          "reference": 0.1056,
+          "current": 0.0943
+        },
+        {
+          "bin": "18 to 30",
+          "reference": 0.1047,
+          "current": 0.0984
+        },
+        {
+          "bin": "30 to 46",
+          "reference": 0.0983,
+          "current": 0.0825
+        },
+        {
+          "bin": "46 to 61",
+          "reference": 0.1011,
+          "current": 0.106
+        },
+        {
+          "bin": "61 to 84",
+          "reference": 0.103,
+          "current": 0.098
+        },
+        {
+          "bin": "84 to inf",
+          "reference": 0.1023,
+          "current": 0.1105
+        }
+      ]
+    },
+    "sugar_pdv": {
+      "psi": 0.0114,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 2",
+          "reference": 0.083,
+          "current": 0.0914
+        },
+        {
+          "bin": "2 to 6",
+          "reference": 0.096,
+          "current": 0.091
+        },
+        {
+          "bin": "6 to 11",
+          "reference": 0.1139,
+          "current": 0.0986
+        },
+        {
+          "bin": "11 to 16",
+          "reference": 0.1037,
+          "current": 0.091
+        },
+        {
+          "bin": "16 to 23",
+          "reference": 0.0998,
+          "current": 0.0933
+        },
+        {
+          "bin": "23 to 35",
+          "reference": 0.1032,
+          "current": 0.0918
+        },
+        {
+          "bin": "35 to 52",
+          "reference": 0.0992,
+          "current": 0.1084
+        },
+        {
+          "bin": "52 to 82",
+          "reference": 0.0995,
+          "current": 0.1061
+        },
+        {
+          "bin": "82 to 151",
+          "reference": 0.1013,
+          "current": 0.1117
+        },
+        {
+          "bin": "151 to inf",
+          "reference": 0.1004,
+          "current": 0.1167
+        }
+      ]
+    },
+    "rating": {
+      "psi": 0.0531,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "-inf to 4",
+          "reference": 0.0538,
+          "current": 0.1168
+        },
+        {
+          "bin": "4 to inf",
+          "reference": 0.9462,
+          "current": 0.8832
+        }
+      ]
+    },
+    "cuisine": {
+      "psi": 0.0147,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "african",
+          "reference": 0.005,
+          "current": 0.0054
+        },
+        {
+          "bin": "american",
+          "reference": 0.12,
+          "current": 0.128
+        },
+        {
+          "bin": "asian",
+          "reference": 0.0161,
+          "current": 0.0129
+        },
+        {
+          "bin": "caribbean",
+          "reference": 0.0074,
+          "current": 0.0067
+        },
+        {
+          "bin": "chinese",
+          "reference": 0.0117,
+          "current": 0.0112
+        },
+        {
+          "bin": "european",
+          "reference": 0.0309,
+          "current": 0.0302
+        },
+        {
+          "bin": "french",
+          "reference": 0.0081,
+          "current": 0.006
+        },
+        {
+          "bin": "german",
+          "reference": 0.006,
+          "current": 0.0058
+        },
+        {
+          "bin": "greek",
+          "reference": 0.0127,
+          "current": 0.0073
+        },
+        {
+          "bin": "indian",
+          "reference": 0.0087,
+          "current": 0.0094
+        },
+        {
+          "bin": "italian",
+          "reference": 0.0423,
+          "current": 0.0389
+        },
+        {
+          "bin": "japanese",
+          "reference": 0.0043,
+          "current": 0.0028
+        },
+        {
+          "bin": "korean",
+          "reference": 0.0014,
+          "current": 0.0009
+        },
+        {
+          "bin": "mexican",
+          "reference": 0.0391,
+          "current": 0.0315
+        },
+        {
+          "bin": "middle-eastern",
+          "reference": 0.0071,
+          "current": 0.0045
+        },
+        {
+          "bin": "moroccan",
+          "reference": 0.003,
+          "current": 0.0014
+        },
+        {
+          "bin": "other",
+          "reference": 0.6133,
+          "current": 0.6373
+        },
+        {
+          "bin": "pakistani",
+          "reference": 0.0001,
+          "current": 0.0002
+        },
+        {
+          "bin": "south-american",
+          "reference": 0.0029,
+          "current": 0.0028
+        },
+        {
+          "bin": "southern-united-states",
+          "reference": 0.0451,
+          "current": 0.0473
+        },
+        {
+          "bin": "spanish",
+          "reference": 0.0036,
+          "current": 0.0026
+        },
+        {
+          "bin": "tex-mex",
+          "reference": 0.0053,
+          "current": 0.0023
+        },
+        {
+          "bin": "thai",
+          "reference": 0.0048,
+          "current": 0.0038
+        },
+        {
+          "bin": "vietnamese",
+          "reference": 0.001,
+          "current": 0.0007
+        }
+      ]
+    },
+    "course": {
+      "psi": 0.0714,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "appetizers",
+          "reference": 0.0565,
+          "current": 0.0397
+        },
+        {
+          "bin": "beverages",
+          "reference": 0.0268,
+          "current": 0.0128
+        },
+        {
+          "bin": "breads",
+          "reference": 0.0571,
+          "current": 0.0927
+        },
+        {
+          "bin": "breakfast",
+          "reference": 0.0545,
+          "current": 0.0711
+        },
+        {
+          "bin": "desserts",
+          "reference": 0.1705,
+          "current": 0.2034
+        },
+        {
+          "bin": "lunch",
+          "reference": 0.0291,
+          "current": 0.0231
+        },
+        {
+          "bin": "main-dish",
+          "reference": 0.3582,
+          "current": 0.3336
+        },
+        {
+          "bin": "other",
+          "reference": 0.0617,
+          "current": 0.0718
+        },
+        {
+          "bin": "salads",
+          "reference": 0.0279,
+          "current": 0.0171
+        },
+        {
+          "bin": "sauces",
+          "reference": 0.0168,
+          "current": 0.0252
+        },
+        {
+          "bin": "side-dishes",
+          "reference": 0.109,
+          "current": 0.0739
+        },
+        {
+          "bin": "snacks",
+          "reference": 0.0001,
+          "current": 0.0003
+        },
+        {
+          "bin": "soups-stews",
+          "reference": 0.0317,
+          "current": 0.0354
+        }
+      ]
+    },
+    "is_vegan": {
+      "psi": 0.0011,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "False",
+          "reference": 0.8619,
+          "current": 0.8731
+        },
+        {
+          "bin": "True",
+          "reference": 0.1381,
+          "current": 0.1269
+        }
+      ]
+    },
+    "is_vegetarian": {
+      "psi": 0.0025,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "False",
+          "reference": 0.4419,
+          "current": 0.4173
+        },
+        {
+          "bin": "True",
+          "reference": 0.5581,
+          "current": 0.5827
+        }
+      ]
+    },
+    "is_gluten_free": {
+      "psi": 0.0134,
+      "status": "stable",
+      "bins": [
+        {
+          "bin": "False",
+          "reference": 0.5566,
+          "current": 0.6136
+        },
+        {
+          "bin": "True",
+          "reference": 0.4434,
+          "current": 0.3864
+        }
+      ]
+    }
+  },
+  "max_psi": 0.0714,
+  "worst_feature": "course",
+  "status": "stable",
+  "drift_detected": false
+}

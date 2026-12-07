@@ -1,0 +1,83 @@
+{
+  "stage": "raw",
+  "passed": true,
+  "n_checks": 15,
+  "n_failed": 0,
+  "checks": [
+    {
+      "name": "recipes_columns_present",
+      "passed": true,
+      "detail": "all 12 present"
+    },
+    {
+      "name": "interactions_columns_present",
+      "passed": true,
+      "detail": "all 5 present"
+    },
+    {
+      "name": "recipes_min_rows",
+      "passed": true,
+      "detail": "231,637 rows (need >= 200,000)"
+    },
+    {
+      "name": "interactions_min_rows",
+      "passed": true,
+      "detail": "1,132,367 rows (need >= 1,000,000)"
+    },
+    {
+      "name": "recipe_id_unique",
+      "passed": true,
+      "detail": "0 duplicate ids"
+    },
+    {
+      "name": "ingredients_parseable",
+      "passed": true,
+      "detail": "100.00% parse as lists (need >= 99%)"
+    },
+    {
+      "name": "steps_parseable",
+      "passed": true,
+      "detail": "100.00% parse as lists (need >= 99%)"
+    },
+    {
+      "name": "tags_parseable",
+      "passed": true,
+      "detail": "100.00% parse as lists (need >= 99%)"
+    },
+    {
+      "name": "nutrition_parseable",
+      "passed": true,
+      "detail": "100.00% parse as lists (need >= 99%)"
+    },
+    {
+      "name": "rating_in_0_to_5",
+      "passed": true,
+      "detail": "0 ratings outside 0-5 or not numeric"
+    },
+    {
+      "name": "recipes.submitted_parseable",
+      "passed": true,
+      "detail": "100.00% valid dates"
+    },
+    {
+      "name": "interactions.date_parseable",
+      "passed": true,
+      "detail": "100.00% valid dates"
+    },
+    {
+      "name": "recipes.name_null_rate",
+      "passed": true,
+      "detail": "0.00% null"
+    },
+    {
+      "name": "interactions.user_id_null_rate",
+      "passed": true,
+      "detail": "0.00% null"
+    },
+    {
+      "name": "interactions_reference_recipes",
+      "passed": true,
+      "detail": "0.00% interactions point to unknown recipes"
+    }
+  ]
+}
