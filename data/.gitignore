@@ -1,0 +1,7 @@
+# Large files are tracked by DVC, not git (dvc also appends its own entries below)
+/raw/*.csv
+/interim/*.csv
+/processed/recipes.parquet
+/processed/interactions.parquet
+__pycache__/
+.pytest_cache/

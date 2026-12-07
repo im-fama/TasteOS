@@ -1,0 +1,45 @@
+{
+  "schema_version": "data-v1",
+  "recipes": 49397,
+  "interactions": 786115,
+  "users": 181994,
+  "rated_interactions": 743441,
+  "mean_rating": 4.695,
+  "rows_dropped": {
+    "recipes:duplicate_id": 0,
+    "recipes:missing_name": 0,
+    "recipes:unparseable_list": 0,
+    "recipes:bad_nutrition_length": 0,
+    "recipes:ingredient_count_out_of_range": 15,
+    "recipes:too_few_steps": 0,
+    "recipes:minutes_out_of_range": 355,
+    "recipes:nutrition_outlier": 233,
+    "recipes:bad_submitted_date": 0,
+    "interactions:missing_ids": 0,
+    "interactions:recipe_not_in_clean_set": 7469,
+    "interactions:bad_date": 0,
+    "interactions:bad_rating": 0,
+    "interactions:duplicate_user_recipe": 0
+  },
+  "diet_flag_rate": {
+    "is_vegetarian": 0.579,
+    "is_pescatarian": 0.639,
+    "is_vegan": 0.154,
+    "is_gluten_free": 0.475,
+    "is_dairy_free": 0.39,
+    "is_egg_free": 0.701,
+    "is_nut_free": 0.867
+  },
+  "top_cuisines": {
+    "other": 31066,
+    "american": 5229,
+    "european": 1912,
+    "southern-united-states": 1790,
+    "italian": 1736,
+    "mexican": 1666,
+    "asian": 917,
+    "greek": 625,
+    "indian": 538,
+    "french": 475
+  }
+}

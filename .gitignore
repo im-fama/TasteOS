@@ -5,7 +5,10 @@ __pycache__/
 *.pem
 *.key
 .dvc/cache
-data/raw/
+data/raw/*
+!data/raw/*.dvc
+!data/raw/.gitignore
+!data/raw/.gitkeep
 mlruns/
 mlartifacts/
 .pytest_cache/
