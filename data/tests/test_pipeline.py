@@ -2,7 +2,6 @@ import json
 
 import pandas as pd
 import pytest
-
 from tasteos_data import clean, ingest, schema
 
 
@@ -22,7 +21,9 @@ def test_subset_keeps_most_interacted(raw_dir, tmp_path):
 
 def test_subset_is_deterministic(raw_dir, tmp_path):
     for name in ("a", "b"):
-        ingest.main(["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / name), "--n-recipes", "5"])
+        ingest.main(
+            ["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / name), "--n-recipes", "5"]
+        )
     a = (tmp_path / "a" / "recipes_subset.csv").read_text()
     assert a == (tmp_path / "b" / "recipes_subset.csv").read_text()
 

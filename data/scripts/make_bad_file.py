@@ -9,6 +9,7 @@ What it breaks (each one maps to a named check):
   - 3% of ingredient lists made unreadable -> ingredients_parseable
   - 2% of review dates replaced by text    -> interactions.date_parseable
 """
+
 import argparse
 from pathlib import Path
 
@@ -29,7 +30,7 @@ r = pd.read_csv(src / "RAW_recipes.csv")
 i = pd.read_csv(src / "RAW_interactions.csv")
 
 i.loc[rng.random(len(i)) < 0.05, "rating"] = 9
-r.loc[rng.random(len(r)) < 0.03, "ingredients"] = "['flour', 'sugar'"   # missing closing bracket
+r.loc[rng.random(len(r)) < 0.03, "ingredients"] = "['flour', 'sugar'"  # missing closing bracket
 i.loc[rng.random(len(i)) < 0.02, "date"] = "yesterday"
 
 r.to_csv(dst / "RAW_recipes.csv", index=False)

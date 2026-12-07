@@ -10,6 +10,7 @@ same data-v1.
 
 Run from the data/ folder:  python -m tasteos_data.ingest
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,8 +21,20 @@ import pandas as pd
 
 from .config import load_params
 
-RAW_RECIPE_COLS = ["name", "id", "minutes", "contributor_id", "submitted", "tags",
-                   "nutrition", "n_steps", "steps", "description", "ingredients", "n_ingredients"]
+RAW_RECIPE_COLS = [
+    "name",
+    "id",
+    "minutes",
+    "contributor_id",
+    "submitted",
+    "tags",
+    "nutrition",
+    "n_steps",
+    "steps",
+    "description",
+    "ingredients",
+    "n_ingredients",
+]
 RAW_INTERACTION_COLS = ["user_id", "recipe_id", "date", "rating", "review"]
 
 
@@ -31,10 +44,13 @@ def check_raw_columns(df: pd.DataFrame, expected: list[str], name: str) -> None:
         raise ValueError(f"{name} is missing columns {missing}. Is this the Food.com RAW file?")
 
 
-def select_subset(recipes: pd.DataFrame, interactions: pd.DataFrame, n_recipes: int) -> tuple[pd.DataFrame, pd.DataFrame]:
+def select_subset(
+    recipes: pd.DataFrame, interactions: pd.DataFrame, n_recipes: int
+) -> tuple[pd.DataFrame, pd.DataFrame]:
     counts = interactions.groupby("recipe_id").size().rename("n_interactions")
     ranked = (
-        recipes[["id"]].merge(counts, left_on="id", right_index=True, how="left")
+        recipes[["id"]]
+        .merge(counts, left_on="id", right_index=True, how="left")
         .fillna({"n_interactions": 0})
         .sort_values(["n_interactions", "id"], ascending=[False, True])
     )
@@ -45,10 +61,14 @@ def select_subset(recipes: pd.DataFrame, interactions: pd.DataFrame, n_recipes: 
 
 
 def main(argv: list[str] | None = None) -> dict:
-    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     p.add_argument("--raw-dir", default="raw")
     p.add_argument("--out-dir", default="interim")
-    p.add_argument("--n-recipes", type=int, default=None, help="override params.yaml ingest.n_recipes")
+    p.add_argument(
+        "--n-recipes", type=int, default=None, help="override params.yaml ingest.n_recipes"
+    )
     args = p.parse_args(argv)
     params = load_params()["ingest"]
     n = args.n_recipes or params["n_recipes"]
@@ -65,8 +85,10 @@ def main(argv: list[str] | None = None) -> dict:
     int_sub.to_csv(out / "interactions_subset.csv", index=False)
 
     stats = {
-        "raw_recipes": len(recipes), "raw_interactions": len(interactions),
-        "subset_recipes": len(rec_sub), "subset_interactions": len(int_sub),
+        "raw_recipes": len(recipes),
+        "raw_interactions": len(interactions),
+        "subset_recipes": len(rec_sub),
+        "subset_interactions": len(int_sub),
         "n_recipes_param": n,
     }
     (out / "ingest_stats.json").write_text(json.dumps(stats, indent=2))

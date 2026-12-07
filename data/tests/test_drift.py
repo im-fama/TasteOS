@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pytest
-
 from tasteos_data import drift
 
 P = dict(n_bins=10, psi_warn=0.10, psi_fail=0.25, min_rows=50)
@@ -9,24 +8,28 @@ P = dict(n_bins=10, psi_warn=0.10, psi_fail=0.25, min_rows=50)
 
 def _profile(n, vegan_share, minutes_mean, seed):
     rng = np.random.default_rng(seed)
-    return pd.DataFrame({
-        "minutes": rng.normal(minutes_mean, 10, n).clip(1),
-        "calories": rng.normal(400, 80, n).clip(0),
-        "n_ingredients": rng.integers(3, 15, n),
-        "protein_pdv": rng.normal(30, 10, n).clip(0),
-        "sugar_pdv": rng.normal(20, 10, n).clip(0),
-        "rating": rng.choice([3, 4, 5], n, p=[0.1, 0.3, 0.6]).astype(float),
-        "cuisine": rng.choice(["italian", "indian", "mexican"], n),
-        "course": rng.choice(["main-dish", "desserts"], n),
-        "is_vegan": rng.random(n) < vegan_share,
-        "is_vegetarian": rng.random(n) < 0.4,
-        "is_gluten_free": rng.random(n) < 0.3,
-    })
+    return pd.DataFrame(
+        {
+            "minutes": rng.normal(minutes_mean, 10, n).clip(1),
+            "calories": rng.normal(400, 80, n).clip(0),
+            "n_ingredients": rng.integers(3, 15, n),
+            "protein_pdv": rng.normal(30, 10, n).clip(0),
+            "sugar_pdv": rng.normal(20, 10, n).clip(0),
+            "rating": rng.choice([3, 4, 5], n, p=[0.1, 0.3, 0.6]).astype(float),
+            "cuisine": rng.choice(["italian", "indian", "mexican"], n),
+            "course": rng.choice(["main-dish", "desserts"], n),
+            "is_vegan": rng.random(n) < vegan_share,
+            "is_vegetarian": rng.random(n) < 0.4,
+            "is_gluten_free": rng.random(n) < 0.3,
+        }
+    )
 
 
 def test_psi_worked_example():
     # e = [0.5, 0.5], a = [0.25, 0.75]  ->  (-0.25)ln(0.5) + (0.25)ln(1.5) = 0.2747
-    assert drift._psi(np.array([0.5, 0.5]), np.array([0.25, 0.75])) == pytest.approx(0.2747, abs=1e-4)
+    assert drift._psi(np.array([0.5, 0.5]), np.array([0.25, 0.75])) == pytest.approx(
+        0.2747, abs=1e-4
+    )
 
 
 def test_same_distribution_is_stable():

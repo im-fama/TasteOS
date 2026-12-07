@@ -6,6 +6,7 @@ Output : processed/recipes.parquet, processed/interactions.parquet,
 
 Run from the data/ folder:  python -m tasteos_data.clean
 """
+
 from __future__ import annotations
 
 import argparse
@@ -19,17 +20,57 @@ import pandas as pd
 
 from . import schema
 from .config import load_params
-from .tagger import tag_recipe, FLAG_COLUMNS
+from .tagger import FLAG_COLUMNS, tag_recipe
 
-NUTRITION_COLS = ["calories", "total_fat_pdv", "sugar_pdv", "sodium_pdv",
-                  "protein_pdv", "saturated_fat_pdv", "carbs_pdv"]
+NUTRITION_COLS = [
+    "calories",
+    "total_fat_pdv",
+    "sugar_pdv",
+    "sodium_pdv",
+    "protein_pdv",
+    "saturated_fat_pdv",
+    "carbs_pdv",
+]
 
-CUISINES = ["italian", "mexican", "indian", "pakistani", "chinese", "japanese", "thai",
-            "korean", "vietnamese", "middle-eastern", "greek", "french", "spanish",
-            "german", "moroccan", "caribbean", "southern-united-states", "tex-mex",
-            "american", "asian", "european", "african", "south-american"]
-COURSES = ["main-dish", "side-dishes", "appetizers", "desserts", "breakfast", "lunch",
-           "soups-stews", "salads", "beverages", "breads", "snacks", "sauces"]
+CUISINES = [
+    "italian",
+    "mexican",
+    "indian",
+    "pakistani",
+    "chinese",
+    "japanese",
+    "thai",
+    "korean",
+    "vietnamese",
+    "middle-eastern",
+    "greek",
+    "french",
+    "spanish",
+    "german",
+    "moroccan",
+    "caribbean",
+    "southern-united-states",
+    "tex-mex",
+    "american",
+    "asian",
+    "european",
+    "african",
+    "south-american",
+]
+COURSES = [
+    "main-dish",
+    "side-dishes",
+    "appetizers",
+    "desserts",
+    "breakfast",
+    "lunch",
+    "soups-stews",
+    "salads",
+    "beverages",
+    "breads",
+    "snacks",
+    "sauces",
+]
 
 
 def parse_list(value) -> list | None:
@@ -68,25 +109,46 @@ def clean_recipes(df: pd.DataFrame, p: dict, drops: dict) -> pd.DataFrame:
 
     for col in ["tags", "steps", "ingredients", "nutrition"]:
         df[col] = df[col].map(parse_list)
-    df = drop(df[["tags", "steps", "ingredients", "nutrition"]].isna().any(axis=1), "unparseable_list")
+    df = drop(
+        df[["tags", "steps", "ingredients", "nutrition"]].isna().any(axis=1), "unparseable_list"
+    )
     df = drop(df["nutrition"].map(len) != 7, "bad_nutrition_length")
 
     df["name"] = df["name"].map(norm_text)
-    df["description"] = df["description"].fillna("").map(lambda s: re.sub(r"\s+", " ", str(s)).strip())
-    df["ingredients"] = df["ingredients"].map(lambda xs: [norm_text(x) for x in xs if str(x).strip()])
-    df["steps"] = df["steps"].map(lambda xs: [re.sub(r"\s+", " ", str(x)).strip() for x in xs if str(x).strip()])
+    df["description"] = (
+        df["description"].fillna("").map(lambda s: re.sub(r"\s+", " ", str(s)).strip())
+    )
+    df["ingredients"] = df["ingredients"].map(
+        lambda xs: [norm_text(x) for x in xs if str(x).strip()]
+    )
+    df["steps"] = df["steps"].map(
+        lambda xs: [re.sub(r"\s+", " ", str(x)).strip() for x in xs if str(x).strip()]
+    )
     df["tags"] = df["tags"].map(lambda xs: [norm_text(x) for x in xs if str(x).strip()])
     df["n_ingredients"] = df["ingredients"].map(len)
     df["n_steps"] = df["steps"].map(len)
 
-    df = drop((df["n_ingredients"] < p["min_ingredients"]) | (df["n_ingredients"] > p["max_ingredients"]), "ingredient_count_out_of_range")
+    df = drop(
+        (df["n_ingredients"] < p["min_ingredients"]) | (df["n_ingredients"] > p["max_ingredients"]),
+        "ingredient_count_out_of_range",
+    )
     df = drop(df["n_steps"] < p["min_steps"], "too_few_steps")
-    df = drop(df["minutes"].isna() | (df["minutes"] < 1) | (df["minutes"] > p["max_minutes"]), "minutes_out_of_range")
+    df = drop(
+        df["minutes"].isna() | (df["minutes"] < 1) | (df["minutes"] > p["max_minutes"]),
+        "minutes_out_of_range",
+    )
 
-    nut = pd.DataFrame(df["nutrition"].tolist(), columns=NUTRITION_COLS, index=df.index).astype(float)
+    nut = pd.DataFrame(df["nutrition"].tolist(), columns=NUTRITION_COLS, index=df.index).astype(
+        float
+    )
     df = df.join(nut)
-    df = drop((df["calories"] > p["max_calories"]) | (df[NUTRITION_COLS[1:]] > p["max_pdv"]).any(axis=1)
-              | (df[NUTRITION_COLS] < 0).any(axis=1) | df[NUTRITION_COLS].isna().any(axis=1), "nutrition_outlier")
+    df = drop(
+        (df["calories"] > p["max_calories"])
+        | (df[NUTRITION_COLS[1:]] > p["max_pdv"]).any(axis=1)
+        | (df[NUTRITION_COLS] < 0).any(axis=1)
+        | df[NUTRITION_COLS].isna().any(axis=1),
+        "nutrition_outlier",
+    )
 
     df["submitted"] = pd.to_datetime(df["submitted"], errors="coerce")
     df = drop(df["submitted"].isna(), "bad_submitted_date")
@@ -139,7 +201,9 @@ def add_rating_summary(recipes: pd.DataFrame, interactions: pd.DataFrame) -> pd.
 
 
 def main(argv: list[str] | None = None) -> dict:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--in-dir", default="interim")
     ap.add_argument("--out-dir", default="processed")
     args = ap.parse_args(argv)
@@ -162,8 +226,12 @@ def main(argv: list[str] | None = None) -> dict:
     interactions.to_parquet(out / "interactions.parquet", index=False)
 
     n = min(p["sample_size"], len(recipes))
-    sample_r = recipes.sample(n=n, random_state=p["seed"]).sort_values("recipe_id").reset_index(drop=True)
-    sample_i = interactions[interactions["recipe_id"].isin(set(sample_r["recipe_id"]))].reset_index(drop=True)
+    sample_r = (
+        recipes.sample(n=n, random_state=p["seed"]).sort_values("recipe_id").reset_index(drop=True)
+    )
+    sample_i = interactions[interactions["recipe_id"].isin(set(sample_r["recipe_id"]))].reset_index(
+        drop=True
+    )
     sample_r.to_parquet(out / "sample" / "recipes_sample.parquet", index=False)
     sample_i.to_parquet(out / "sample" / "interactions_sample.parquet", index=False)
 
@@ -173,7 +241,9 @@ def main(argv: list[str] | None = None) -> dict:
         "interactions": len(interactions),
         "users": int(interactions["user_id"].nunique()),
         "rated_interactions": int(interactions["rating"].notna().sum()),
-        "mean_rating": round(float(interactions["rating"].mean()), 3) if len(interactions) else None,
+        "mean_rating": (
+            round(float(interactions["rating"].mean()), 3) if len(interactions) else None
+        ),
         "rows_dropped": drops,
         "diet_flag_rate": {c: round(float(recipes[c].mean()), 3) for c in FLAG_COLUMNS},
         "top_cuisines": recipes["cuisine"].value_counts().head(10).to_dict(),
