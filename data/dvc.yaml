@@ -1,9 +1,26 @@
-# Run from data/:  dvc repro
-# Monday adds a `validate` stage (validation suite) and a `drift_report` stage.
+# Run from data/:  dvc repro      Graph:  dvc dag
+#
+#   validate_raw -> ingest -> clean -> validate_processed -> drift_report
+#
+# A failing validation stage exits 1 and stops the pipeline, so bad data never
+# reaches training. drift_report never fails; it records drift for retrain.py (E).
 stages:
+  validate_raw:
+    cmd: python -m tasteos_data.validate raw
+    deps:
+      - raw/RAW_recipes.csv
+      - raw/RAW_interactions.csv
+      - tasteos_data/validate.py
+    params:
+      - validate
+    metrics:
+      - reports/validation_raw.json:
+          cache: false
+
   ingest:
     cmd: python -m tasteos_data.ingest
     deps:
+      - reports/validation_raw.json     # runs only after the raw gate passed
       - raw/RAW_recipes.csv
       - raw/RAW_interactions.csv
       - tasteos_data/ingest.py
@@ -33,4 +50,33 @@ stages:
           cache: false        # small; committed to git so B/C/D can use it without DVC
     metrics:
       - processed/stats.json:
+          cache: false
+
+  validate_processed:
+    cmd: python -m tasteos_data.validate processed
+    deps:
+      - processed/recipes.parquet
+      - processed/interactions.parquet
+      - tasteos_data/validate.py
+      - tasteos_data/schema.py
+    params:
+      - validate
+    metrics:
+      - reports/validation_processed.json:
+          cache: false
+
+  drift_report:
+    cmd: python -m tasteos_data.drift
+    deps:
+      - reports/validation_processed.json
+      - processed/recipes.parquet
+      - processed/interactions.parquet
+      - tasteos_data/drift.py
+    params:
+      - drift
+    metrics:
+      - reports/drift_report.json:
+          cache: false
+    outs:
+      - reports/drift_report.md:
           cache: false

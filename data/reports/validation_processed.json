@@ -1,0 +1,58 @@
+{
+  "stage": "processed",
+  "passed": true,
+  "n_checks": 10,
+  "n_failed": 0,
+  "checks": [
+    {
+      "name": "recipes_schema_data-v1",
+      "passed": true,
+      "detail": "matches contract"
+    },
+    {
+      "name": "interactions_schema_data-v1",
+      "passed": true,
+      "detail": "matches contract"
+    },
+    {
+      "name": "recipes_row_count",
+      "passed": true,
+      "detail": "49,397 (expected 45,000-50,000)"
+    },
+    {
+      "name": "interactions_min_rows",
+      "passed": true,
+      "detail": "786,115 (need >= 500,000)"
+    },
+    {
+      "name": "no_orphan_interactions",
+      "passed": true,
+      "detail": "0 interactions without a recipe"
+    },
+    {
+      "name": "mean_rating_plausible",
+      "passed": true,
+      "detail": "4.70 (expected 3.5-5.0)"
+    },
+    {
+      "name": "is_vegetarian_rate_plausible",
+      "passed": true,
+      "detail": "57.9% of recipes (expected 10%-80%)"
+    },
+    {
+      "name": "is_vegan_rate_plausible",
+      "passed": true,
+      "detail": "15.4% of recipes (expected 1%-40%)"
+    },
+    {
+      "name": "is_gluten_free_rate_plausible",
+      "passed": true,
+      "detail": "47.5% of recipes (expected 5%-80%)"
+    },
+    {
+      "name": "no_future_dates",
+      "passed": true,
+      "detail": "0 interactions dated in the future"
+    }
+  ]
+}

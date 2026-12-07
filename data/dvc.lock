@@ -11,6 +11,10 @@ stages:
       hash: md5
       md5: dbe782c3e88e1e6edc98b64ad1518532
       size: 294520189
+    - path: reports/validation_raw.json
+      hash: md5
+      md5: e4448b2e152bef30fb9d24650671acba
+      size: 1965
     - path: tasteos_data/ingest.py
       hash: md5
       md5: e11fef64f3f9c7be39561cd5c59fc95e
@@ -84,3 +88,133 @@ stages:
       hash: md5
       md5: d7006555e8713ffd4fd7d10b8ec303a8
       size: 1205
+  validate_raw:
+    cmd: python -m tasteos_data.validate raw
+    deps:
+    - path: raw/RAW_interactions.csv
+      hash: md5
+      md5: f38e3d8187fb4857a9a25fa5f157afb3
+      size: 349436524
+    - path: raw/RAW_recipes.csv
+      hash: md5
+      md5: dbe782c3e88e1e6edc98b64ad1518532
+      size: 294520189
+    - path: tasteos_data/validate.py
+      hash: md5
+      md5: f72b9da6e1e0533e648983da6b9cb7b6
+      size: 7567
+    params:
+      params.yaml:
+        validate:
+          min_raw_recipes: 200000
+          min_raw_interactions: 1000000
+          max_duplicate_ids: 0
+          min_parse_rate: 0.99
+          max_bad_rate: 0.01
+          recipes_rows_range:
+          - 45000
+          - 50000
+          min_processed_interactions: 500000
+          mean_rating_range:
+          - 3.5
+          - 5.0
+          diet_flag_rate_ranges:
+            is_vegetarian:
+            - 0.1
+            - 0.8
+            is_vegan:
+            - 0.01
+            - 0.4
+            is_gluten_free:
+            - 0.05
+            - 0.8
+    outs:
+    - path: reports/validation_raw.json
+      hash: md5
+      md5: e4448b2e152bef30fb9d24650671acba
+      size: 1965
+  validate_processed:
+    cmd: python -m tasteos_data.validate processed
+    deps:
+    - path: processed/interactions.parquet
+      hash: md5
+      md5: 4a296130c95187f53381c6e0cc81b7f2
+      size: 131704920
+    - path: processed/recipes.parquet
+      hash: md5
+      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
+      size: 24873322
+    - path: tasteos_data/schema.py
+      hash: md5
+      md5: 6a7fea1df117ce5fc6376b77ebaff54a
+      size: 7311
+    - path: tasteos_data/validate.py
+      hash: md5
+      md5: f72b9da6e1e0533e648983da6b9cb7b6
+      size: 7567
+    params:
+      params.yaml:
+        validate:
+          min_raw_recipes: 200000
+          min_raw_interactions: 1000000
+          max_duplicate_ids: 0
+          min_parse_rate: 0.99
+          max_bad_rate: 0.01
+          recipes_rows_range:
+          - 45000
+          - 50000
+          min_processed_interactions: 500000
+          mean_rating_range:
+          - 3.5
+          - 5.0
+          diet_flag_rate_ranges:
+            is_vegetarian:
+            - 0.1
+            - 0.8
+            is_vegan:
+            - 0.01
+            - 0.4
+            is_gluten_free:
+            - 0.05
+            - 0.8
+    outs:
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 8196a23adca31bb764f2cc0cfa597993
+      size: 1378
+  drift_report:
+    cmd: python -m tasteos_data.drift
+    deps:
+    - path: processed/interactions.parquet
+      hash: md5
+      md5: 4a296130c95187f53381c6e0cc81b7f2
+      size: 131704920
+    - path: processed/recipes.parquet
+      hash: md5
+      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
+      size: 24873322
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 8196a23adca31bb764f2cc0cfa597993
+      size: 1378
+    - path: tasteos_data/drift.py
+      hash: md5
+      md5: 3b08f8b7623920984a1a5b0398720d1a
+      size: 6799
+    params:
+      params.yaml:
+        drift:
+          split_date: '2016-01-01'
+          n_bins: 10
+          psi_warn: 0.1
+          psi_fail: 0.25
+          min_rows: 500
+    outs:
+    - path: reports/drift_report.json
+      hash: md5
+      md5: 0fe5919a59c785fe67fb68045dc22718
+      size: 12139
+    - path: reports/drift_report.md
+      hash: md5
+      md5: 55829b2396a73b225e2675807a5ff1b0
+      size: 615

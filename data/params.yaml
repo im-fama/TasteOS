@@ -10,3 +10,28 @@ clean:
   max_pdv: 3000           # any % daily value above this is treated as an error
   sample_size: 1000
   seed: 42
+
+validate:
+  # raw gate (Food.com has 231,637 recipes and 1,132,367 interactions)
+  min_raw_recipes: 200000
+  min_raw_interactions: 1000000
+  max_duplicate_ids: 0
+  min_parse_rate: 0.99    # share of list/date fields that must parse
+  max_bad_rate: 0.01      # share of bad ratings, nulls or orphan rows allowed
+  # processed gate
+  recipes_rows_range: [45000, 50000]
+  min_processed_interactions: 500000
+  mean_rating_range: [3.5, 5.0]
+  diet_flag_rate_ranges:
+    is_vegetarian: [0.10, 0.80]
+    is_vegan: [0.01, 0.40]
+    is_gluten_free: [0.05, 0.80]
+
+drift:
+  # data-v1 has no "new" data yet, so the first report compares an older and a
+  # newer window of Food.com reviews. On Wednesday `current` becomes the feedback batch.
+  split_date: "2016-01-01"
+  n_bins: 10
+  psi_warn: 0.10          # PSI 0.10-0.25 = moderate shift
+  psi_fail: 0.25          # PSI > 0.25 = major shift -> drift fails
+  min_rows: 500           # fewer rows in either window -> report "insufficient data"
