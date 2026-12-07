@@ -2,13 +2,21 @@ import json
 
 import pandas as pd
 import pytest
-
 from tasteos_data import clean, ingest, validate
 
-RAW_P = dict(min_raw_recipes=5, min_raw_interactions=10, max_duplicate_ids=0,
-             min_parse_rate=0.8, max_bad_rate=0.01)
-PROC_P = dict(recipes_rows_range=[1, 10], min_processed_interactions=3, mean_rating_range=[3.0, 5.0],
-              diet_flag_rate_ranges={"is_vegetarian": [0.1, 0.9]})
+RAW_P = dict(
+    min_raw_recipes=5,
+    min_raw_interactions=10,
+    max_duplicate_ids=0,
+    min_parse_rate=0.8,
+    max_bad_rate=0.01,
+)
+PROC_P = dict(
+    recipes_rows_range=[1, 10],
+    min_processed_interactions=3,
+    mean_rating_range=[3.0, 5.0],
+    diet_flag_rate_ranges={"is_vegetarian": [0.1, 0.9]},
+)
 
 
 def _raw(raw_dir):
@@ -31,7 +39,9 @@ def test_catches_bad_ratings(raw_dir):
 
 def test_catches_missing_column(raw_dir):
     r, i = _raw(raw_dir)
-    assert _failed(validate.check_raw(r.drop(columns=["nutrition"]), i, RAW_P)) == {"recipes_columns_present"}
+    assert _failed(validate.check_raw(r.drop(columns=["nutrition"]), i, RAW_P)) == {
+        "recipes_columns_present"
+    }
 
 
 def test_catches_broken_lists_and_dates(raw_dir):
@@ -57,7 +67,9 @@ def test_cli_writes_report_and_exit_code(raw_dir, tmp_path, monkeypatch):
 def processed(raw_dir, tmp_path):
     ingest.main(["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / "i"), "--n-recipes", "7"])
     clean.main(["--in-dir", str(tmp_path / "i"), "--out-dir", str(tmp_path / "p")])
-    return pd.read_parquet(tmp_path / "p" / "recipes.parquet"), pd.read_parquet(tmp_path / "p" / "interactions.parquet")
+    return pd.read_parquet(tmp_path / "p" / "recipes.parquet"), pd.read_parquet(
+        tmp_path / "p" / "interactions.parquet"
+    )
 
 
 def test_good_processed_passes(processed):

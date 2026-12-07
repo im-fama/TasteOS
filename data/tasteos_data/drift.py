@@ -15,11 +15,12 @@ PSI = 0 means identical. Rule of thumb: < 0.10 stable, 0.10-0.25 moderate,
 
 Usage (from data/):
   python -m tasteos_data.drift                                  # older vs newer Food.com reviews
-  python -m tasteos_data.drift --current feedback/batch.parquet # Wed: compare new feedback to data-v1
+  python -m tasteos_data.drift --current feedback/batch.parquet # Wed: new feedback vs data-v1
 
 Writes reports/drift_report.json and reports/drift_report.md. Exit code is 0 even
 when drift is found: drift is a signal for retraining, not a pipeline error.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -39,7 +40,9 @@ EPS = 1e-4  # stands in for an empty bin so ln(0) never happens
 def build_profile(interactions: pd.DataFrame, recipes: pd.DataFrame) -> pd.DataFrame:
     """One row per interaction, with the features of the recipe that was reviewed."""
     feats = recipes[["recipe_id"] + [c for c in NUMERIC + CATEGORICAL if c != "rating"]]
-    return interactions[["user_id", "recipe_id", "date", "rating"]].merge(feats, on="recipe_id", how="inner")
+    return interactions[["user_id", "recipe_id", "date", "rating"]].merge(
+        feats, on="recipe_id", how="inner"
+    )
 
 
 def _psi(e: np.ndarray, a: np.ndarray) -> float:
@@ -56,8 +59,10 @@ def psi_numeric(ref: pd.Series, cur: pd.Series, n_bins: int) -> tuple[float, lis
         return psi_categorical(ref, cur)
     e = np.histogram(ref, edges)[0] / len(ref)
     a = np.histogram(cur, edges)[0] / len(cur)
-    bins = [{"bin": f"{lo:g} to {hi:g}", "reference": round(float(x), 4), "current": round(float(y), 4)}
-            for lo, hi, x, y in zip(edges[:-1], edges[1:], e, a)]
+    bins = [
+        {"bin": f"{lo:g} to {hi:g}", "reference": round(float(x), 4), "current": round(float(y), 4)}
+        for lo, hi, x, y in zip(edges[:-1], edges[1:], e, a)
+    ]
     return _psi(e, a), bins
 
 
@@ -66,7 +71,10 @@ def psi_categorical(ref: pd.Series, cur: pd.Series) -> tuple[float, list]:
     cats = sorted(set(ref) | set(cur))
     e = ref.value_counts(normalize=True).reindex(cats, fill_value=0).to_numpy()
     a = cur.value_counts(normalize=True).reindex(cats, fill_value=0).to_numpy()
-    bins = [{"bin": c, "reference": round(float(x), 4), "current": round(float(y), 4)} for c, x, y in zip(cats, e, a)]
+    bins = [
+        {"bin": c, "reference": round(float(x), 4), "current": round(float(y), 4)}
+        for c, x, y in zip(cats, e, a)
+    ]
     return _psi(e, a), bins
 
 
@@ -75,17 +83,29 @@ def status_for(psi: float, p: dict) -> str:
 
 
 def drift_report(ref: pd.DataFrame, cur: pd.DataFrame, p: dict, label: str = "") -> dict:
-    report = {"comparison": label, "n_reference": len(ref), "n_current": len(cur),
-              "thresholds": {"warn": p["psi_warn"], "fail": p["psi_fail"]}, "features": {}}
+    report = {
+        "comparison": label,
+        "n_reference": len(ref),
+        "n_current": len(cur),
+        "thresholds": {"warn": p["psi_warn"], "fail": p["psi_fail"]},
+        "features": {},
+    }
     if min(len(ref), len(cur)) < p["min_rows"]:
-        report.update(status="insufficient_data", drift_detected=False, max_psi=None,
-                      note=f"need at least {p['min_rows']} rows in each window")
+        report.update(
+            status="insufficient_data",
+            drift_detected=False,
+            max_psi=None,
+            note=f"need at least {p['min_rows']} rows in each window",
+        )
         return report
     for col in NUMERIC + CATEGORICAL:
         if col not in ref or col not in cur:
             continue
-        psi, bins = (psi_numeric(ref[col], cur[col], p["n_bins"]) if col in NUMERIC
-                     else psi_categorical(ref[col], cur[col]))
+        psi, bins = (
+            psi_numeric(ref[col], cur[col], p["n_bins"])
+            if col in NUMERIC
+            else psi_categorical(ref[col], cur[col])
+        )
         report["features"][col] = {"psi": round(psi, 4), "status": status_for(psi, p), "bins": bins}
     worst = max(report["features"].items(), key=lambda kv: kv[1]["psi"])
     report["max_psi"] = worst[1]["psi"]
@@ -96,10 +116,19 @@ def drift_report(ref: pd.DataFrame, cur: pd.DataFrame, p: dict, label: str = "")
 
 
 def to_markdown(r: dict) -> str:
-    lines = [f"# Drift report: {r['comparison']}", "",
-             f"Reference rows: {r['n_reference']:,} · Current rows: {r['n_current']:,}",
-             f"Overall: **{r['status']}**" + (f" (max PSI {r['max_psi']} on `{r['worst_feature']}`)" if r.get("max_psi") is not None else ""),
-             f"Thresholds: moderate > {r['thresholds']['warn']}, major > {r['thresholds']['fail']}", ""]
+    lines = [
+        f"# Drift report: {r['comparison']}",
+        "",
+        f"Reference rows: {r['n_reference']:,} · Current rows: {r['n_current']:,}",
+        f"Overall: **{r['status']}**"
+        + (
+            f" (max PSI {r['max_psi']} on `{r['worst_feature']}`)"
+            if r.get("max_psi") is not None
+            else ""
+        ),
+        f"Thresholds: moderate > {r['thresholds']['warn']}, major > {r['thresholds']['fail']}",
+        "",
+    ]
     if r["features"]:
         lines += ["| Feature | PSI | Status |", "|---|---|---|"]
         for name, f in sorted(r["features"].items(), key=lambda kv: -kv[1]["psi"]):
@@ -110,13 +139,21 @@ def to_markdown(r: dict) -> str:
 
 
 def _read(path: Path) -> pd.DataFrame:
-    return pd.read_parquet(path) if path.suffix == ".parquet" else pd.read_csv(path, parse_dates=["date"])
+    return (
+        pd.read_parquet(path)
+        if path.suffix == ".parquet"
+        else pd.read_csv(path, parse_dates=["date"])
+    )
 
 
 def main(argv: list[str] | None = None) -> dict:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
     ap.add_argument("--processed-dir", default="processed")
-    ap.add_argument("--current", help="interactions file (parquet/csv) to compare against all of data-v1")
+    ap.add_argument(
+        "--current", help="interactions file (parquet/csv) to compare against all of data-v1"
+    )
     ap.add_argument("--report-dir", default="reports")
     args = ap.parse_args(argv)
     p = load_params()["drift"]

@@ -1,35 +1,37 @@
 import pytest
-
 from tasteos_data.tagger import find_violations, tag_ingredient, tag_recipe
 
 
-@pytest.mark.parametrize("ingredient, expected", [
-    ("chicken breasts", {"meat"}),
-    ("vegetable broth", set()),
-    ("chicken broth", {"meat"}),
-    ("eggplant", set()),
-    ("eggs", {"egg"}),
-    ("coconut milk", set()),
-    ("whole milk", {"dairy"}),
-    ("peanut butter", {"nuts"}),
-    ("unsalted butter", {"dairy"}),
-    ("butternut squash", set()),
-    ("nutmeg", set()),
-    ("water chestnuts", set()),
-    ("walnuts", {"nuts"}),
-    ("all-purpose flour", {"gluten"}),
-    ("almond flour", {"nuts"}),
-    ("rice noodles", set()),
-    ("soy sauce", {"gluten"}),
-    ("tamari", set()),
-    ("worcestershire sauce", {"fish"}),
-    ("honey", {"honey"}),
-    ("honeydew melon", set()),
-    ("cream of tartar", set()),
-    ("hamburger buns", {"gluten"}),
-    ("swiss chard", set()),
-    ("butter and coconut milk", {"dairy"}),  # an exception must not hide a real match
-])
+@pytest.mark.parametrize(
+    "ingredient, expected",
+    [
+        ("chicken breasts", {"meat"}),
+        ("vegetable broth", set()),
+        ("chicken broth", {"meat"}),
+        ("eggplant", set()),
+        ("eggs", {"egg"}),
+        ("coconut milk", set()),
+        ("whole milk", {"dairy"}),
+        ("peanut butter", {"nuts"}),
+        ("unsalted butter", {"dairy"}),
+        ("butternut squash", set()),
+        ("nutmeg", set()),
+        ("water chestnuts", set()),
+        ("walnuts", {"nuts"}),
+        ("all-purpose flour", {"gluten"}),
+        ("almond flour", {"nuts"}),
+        ("rice noodles", set()),
+        ("soy sauce", {"gluten"}),
+        ("tamari", set()),
+        ("worcestershire sauce", {"fish"}),
+        ("honey", {"honey"}),
+        ("honeydew melon", set()),
+        ("cream of tartar", set()),
+        ("hamburger buns", {"gluten"}),
+        ("swiss chard", set()),
+        ("butter and coconut milk", {"dairy"}),  # an exception must not hide a real match
+    ],
+)
 def test_tag_ingredient(ingredient, expected):
     assert tag_ingredient(ingredient) == expected
 

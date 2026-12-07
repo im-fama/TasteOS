@@ -2,13 +2,15 @@
 gate can be shown catching a bad file (demo section 1, presenter A).
 
     python scripts/make_bad_file.py --dst /tmp/bad_raw
-    python -m tasteos_data.validate raw --raw-dir /tmp/bad_raw --report-dir /tmp/bad_report   # -> FAILED, exit 1
+    python -m tasteos_data.validate raw --raw-dir /tmp/bad_raw --report-dir /tmp/bad_report
+    # -> FAILED, exit 1
 
 What it breaks (each one maps to a named check):
   - 5% of ratings set to 9                -> rating_in_0_to_5
   - 3% of ingredient lists made unreadable -> ingredients_parseable
   - 2% of review dates replaced by text    -> interactions.date_parseable
 """
+
 import argparse
 from pathlib import Path
 
@@ -29,7 +31,7 @@ r = pd.read_csv(src / "RAW_recipes.csv")
 i = pd.read_csv(src / "RAW_interactions.csv")
 
 i.loc[rng.random(len(i)) < 0.05, "rating"] = 9
-r.loc[rng.random(len(r)) < 0.03, "ingredients"] = "['flour', 'sugar'"   # missing closing bracket
+r.loc[rng.random(len(r)) < 0.03, "ingredients"] = "['flour', 'sugar'"  # missing closing bracket
 i.loc[rng.random(len(i)) < 0.02, "date"] = "yesterday"
 
 r.to_csv(dst / "RAW_recipes.csv", index=False)

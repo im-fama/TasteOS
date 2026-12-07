@@ -17,8 +17,8 @@ stages:
       size: 1965
     - path: tasteos_data/ingest.py
       hash: md5
-      md5: e11fef64f3f9c7be39561cd5c59fc95e
-      size: 3284
+      md5: f6cb2062e207e6ee0455981e92755fee
+      size: 3384
     params:
       params.yaml:
         ingest:
@@ -49,16 +49,16 @@ stages:
       size: 64161429
     - path: tasteos_data/clean.py
       hash: md5
-      md5: e9816b4544b6a725f7b9bc4b6bfd71be
-      size: 8533
+      md5: 18c37c5ca6cafc4c618f1a960ece5c75
+      size: 8865
     - path: tasteos_data/schema.py
       hash: md5
-      md5: 6a7fea1df117ce5fc6376b77ebaff54a
-      size: 7311
+      md5: 7b420c8d233be10c6d58ab870f5085cc
+      size: 7680
     - path: tasteos_data/tagger.py
       hash: md5
-      md5: 36f5ffae249e114f482c2339bcd65410
-      size: 8683
+      md5: 1d62b934c1dad8c68ee4bbb771e1a5d8
+      size: 11948
     params:
       params.yaml:
         clean:
@@ -101,8 +101,8 @@ stages:
       size: 294520189
     - path: tasteos_data/validate.py
       hash: md5
-      md5: f72b9da6e1e0533e648983da6b9cb7b6
-      size: 7567
+      md5: 6347653b7711cf584b69ee213b03b6af
+      size: 8440
     params:
       params.yaml:
         validate:
@@ -146,12 +146,12 @@ stages:
       size: 24873322
     - path: tasteos_data/schema.py
       hash: md5
-      md5: 6a7fea1df117ce5fc6376b77ebaff54a
-      size: 7311
+      md5: 7b420c8d233be10c6d58ab870f5085cc
+      size: 7680
     - path: tasteos_data/validate.py
       hash: md5
-      md5: f72b9da6e1e0533e648983da6b9cb7b6
-      size: 7567
+      md5: 6347653b7711cf584b69ee213b03b6af
+      size: 8440
     params:
       params.yaml:
         validate:
@@ -199,8 +199,8 @@ stages:
       size: 1378
     - path: tasteos_data/drift.py
       hash: md5
-      md5: 3b08f8b7623920984a1a5b0398720d1a
-      size: 6799
+      md5: 88bbd5d961dc934ff13b96e1623a2eed
+      size: 7063
     params:
       params.yaml:
         drift:

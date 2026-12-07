@@ -4,6 +4,7 @@
 the published contract. `validate(df, TABLE)` is called by clean.py before writing,
 so a file that breaks the contract is never written.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -48,7 +49,12 @@ RECIPES: list[Col] = [
     Col("cuisine", "str", False, "First cuisine tag found, else 'other'."),
     Col("course", "str", False, "First course tag found, else 'other'."),
     *[
-        Col(f"is_{d}", "bool", False, f"True if no ingredient breaks the {d.replace('_', '-')} rule (tagger.py).")
+        Col(
+            f"is_{d}",
+            "bool",
+            False,
+            f"True if no ingredient breaks the {d.replace('_', '-')} rule (tagger.py).",
+        )
         for d in DIETS
     ],
     Col("n_ratings", "int", False, "Number of 1-5 ratings in the interactions subset.", 0, None),
@@ -59,7 +65,14 @@ INTERACTIONS: list[Col] = [
     Col("user_id", "int", False, "Food.com user id."),
     Col("recipe_id", "int", False, "Foreign key to recipes.recipe_id."),
     Col("date", "datetime", False, "Date of the review."),
-    Col("rating", "float", True, "1-5 stars. Null when the user left a review with no stars (raw rating 0).", 1, 5),
+    Col(
+        "rating",
+        "float",
+        True,
+        "1-5 stars. Null when the user left a review with no stars (raw rating 0).",
+        1,
+        5,
+    ),
     Col("review", "str", True, "Review text. Empty string if missing."),
 ]
 
@@ -78,7 +91,9 @@ def validate(df: pd.DataFrame, table: str) -> None:
     if list(df.columns) != expected:
         missing = set(expected) - set(df.columns)
         extra = set(df.columns) - set(expected)
-        errors.append(f"columns differ (missing={sorted(missing)}, extra={sorted(extra)}, or wrong order)")
+        errors.append(
+            f"columns differ (missing={sorted(missing)}, extra={sorted(extra)}, or wrong order)"
+        )
     for c in cols:
         if c.name not in df.columns:
             continue
@@ -113,30 +128,47 @@ def to_markdown() -> str:
     lines = [
         f"# TasteOS processed data schema ({SCHEMA_VERSION})",
         "",
-        "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, do not edit by hand.",
-        "Any change to this file needs a PR reviewed by B and C, and a new data tag (data-v2, ...).",
+        "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, "
+        "do not edit by hand.",
+        "Any change to this file needs a PR reviewed by B and C, "
+        "and a new data tag (data-v2, ...).",
         "",
         "## Files",
         "",
         "| File | Contents |",
         "|---|---|",
         "| `data/processed/recipes.parquet` | One row per recipe (about 50k). |",
-        "| `data/processed/interactions.parquet` | One row per (user, recipe) review, only for recipes in recipes.parquet. |",
-        "| `data/processed/sample/recipes_sample.parquet` | 1,000 recipes for quick local work and unit tests. |",
-        "| `data/processed/sample/interactions_sample.parquet` | Interactions for those 1,000 recipes. |",
+        "| `data/processed/interactions.parquet` | One row per (user, recipe) review, "
+        "only for recipes in recipes.parquet. |",
+        "| `data/processed/sample/recipes_sample.parquet` | "
+        "1,000 recipes for quick local work and unit tests. |",
+        "| `data/processed/sample/interactions_sample.parquet` | "
+        "Interactions for those 1,000 recipes. |",
         "| `data/processed/stats.json` | Row counts, rows dropped per rule, diet-flag rates. |",
         "",
-        "Load with `pd.read_parquet(path)`. List columns come back as numpy arrays; use `list(x)` if you need a Python list.",
+        "Load with `pd.read_parquet(path)`. List columns come back as numpy arrays; "
+        "use `list(x)` if you need a Python list.",
         "",
-        "Diet flags come from `tasteos_data.tagger`. Import that module rather than re-implementing the rules,",
+        "Diet flags come from `tasteos_data.tagger`. "
+        "Import that module rather than re-implementing the rules,",
         "so the recommender filters and the GenAI guardrail agree on what 'vegan' means.",
         "",
     ]
     for table, cols in TABLES.items():
-        lines += [f"## {table}", "", "| Column | Type | Nullable | Range | Description |", "|---|---|---|---|---|"]
+        lines += [
+            f"## {table}",
+            "",
+            "| Column | Type | Nullable | Range | Description |",
+            "|---|---|---|---|---|",
+        ]
         for c in cols:
-            rng = "" if c.min is None and c.max is None else f"{'' if c.min is None else c.min} to {'' if c.max is None else c.max}"
-            lines.append(f"| `{c.name}` | {c.dtype} | {'yes' if c.nullable else 'no'} | {rng} | {c.description} |")
+            rng = (
+                ""
+                if c.min is None and c.max is None
+                else f"{'' if c.min is None else c.min} to {'' if c.max is None else c.max}"
+            )
+            nullable = "yes" if c.nullable else "no"
+            lines.append(f"| `{c.name}` | {c.dtype} | {nullable} | {rng} | {c.description} |")
         lines.append("")
     return "\n".join(lines)
 
