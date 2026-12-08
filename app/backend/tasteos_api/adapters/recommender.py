@@ -41,7 +41,9 @@ log = logging.getLogger(__name__)
 class Recommender(Protocol):
     version: str
 
-    def recommend(self, user_profile: dict[str, Any], pantry: list[str], k: int) -> list[dict[str, Any]]: ...
+    def recommend(
+        self, user_profile: dict[str, Any], pantry: list[str], k: int
+    ) -> list[dict[str, Any]]: ...
 
 
 class MockRecommender:
@@ -55,7 +57,9 @@ class MockRecommender:
     def __init__(self, catalog: Catalog):
         self.catalog = catalog
 
-    def recommend(self, user_profile: dict[str, Any], pantry: list[str], k: int) -> list[dict[str, Any]]:
+    def recommend(
+        self, user_profile: dict[str, Any], pantry: list[str], k: int
+    ) -> list[dict[str, Any]]:
         pantry_set = {p.lower() for p in pantry}
         diets = set(user_profile.get("diets", []))
         allergies = set(user_profile.get("allergies", []))
@@ -85,7 +89,11 @@ class MockRecommender:
             if own is not None and own >= 4:
                 reasons.append("You rated this highly before")
             scored.append(
-                {"recipe_id": r["recipe_id"], "score": round(max(0.0, min(score, 1.0)), 4), "reasons": reasons}
+                {
+                    "recipe_id": r["recipe_id"],
+                    "score": round(max(0.0, min(score, 1.0)), 4),
+                    "reasons": reasons,
+                }
             )
         scored.sort(key=lambda x: (-x["score"], x["recipe_id"]))
         return scored[:k]
@@ -116,7 +124,9 @@ class MlflowRecommender:
         import pandas as pd
 
         out = self.model.predict(
-            pd.DataFrame([{"user_profile": json.dumps(user_profile), "pantry": json.dumps(pantry), "k": k}])
+            pd.DataFrame(
+                [{"user_profile": json.dumps(user_profile), "pantry": json.dumps(pantry), "k": k}]
+            )
         )
         if hasattr(out, "to_dict"):
             out = out.to_dict(orient="records")
@@ -130,7 +140,9 @@ def _import_callable(spec: str) -> Callable:
     return getattr(importlib.import_module(module), attr)
 
 
-def load_recommender(backend: str, catalog: Catalog, mlflow_model_uri: str) -> tuple[Recommender, str | None]:
+def load_recommender(
+    backend: str, catalog: Catalog, mlflow_model_uri: str
+) -> tuple[Recommender, str | None]:
     """Return (recommender, error). On any failure falls back to the mock so the
     app stays up; the error is reported by /health."""
     try:

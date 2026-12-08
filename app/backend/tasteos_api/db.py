@@ -39,7 +39,9 @@ class User(Base):
     username: Mapped[str] = mapped_column(String(32), unique=True, index=True)
     display_name: Mapped[str] = mapped_column(String(80))
     email: Mapped[str | None] = mapped_column(String(254), unique=True, index=True, nullable=True)
-    password_hash: Mapped[str | None] = mapped_column(String(200), nullable=True)  # None for demo users
+    password_hash: Mapped[str | None] = mapped_column(
+        String(200), nullable=True
+    )  # None for demo users
     is_demo: Mapped[bool] = mapped_column(Boolean, default=False)
     persona_blurb: Mapped[str | None] = mapped_column(String(255), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
@@ -55,14 +57,18 @@ class User(Base):
 class Profile(Base):
     __tablename__ = "profiles"
 
-    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[int] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     diets: Mapped[list[str]] = mapped_column(JSON, default=list)
     allergies: Mapped[list[str]] = mapped_column(JSON, default=list)
     cuisines: Mapped[list[str]] = mapped_column(JSON, default=list)
     liked_ingredients: Mapped[list[str]] = mapped_column(JSON, default=list)
     disliked_ingredients: Mapped[list[str]] = mapped_column(JSON, default=list)
     onboarded: Mapped[bool] = mapped_column(Boolean, default=False)
-    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, onupdate=utcnow
+    )
 
     user: Mapped[User] = relationship(back_populates="profile")
 
@@ -93,7 +99,9 @@ class FeedbackEvent(Base):
     request_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     model_version: Mapped[str | None] = mapped_column(String(200), nullable=True)
     context: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
 
 
 class RecommendationLog(Base):
@@ -107,7 +115,9 @@ class RecommendationLog(Base):
     model_version: Mapped[str] = mapped_column(String(200))
     recipe_ids: Mapped[list[int]] = mapped_column(JSON)
     scores: Mapped[list[float]] = mapped_column(JSON)
-    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True
+    )
 
 
 def make_engine(url: str) -> Engine:

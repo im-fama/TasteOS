@@ -23,8 +23,15 @@ def get_user_or_404(db: Session, user_id: int) -> User:
 
 def ensure_profile(db: Session, user: User) -> Profile:
     if user.profile is None:
-        user.profile = Profile(user_id=user.id, diets=[], allergies=[], cuisines=[],
-                               liked_ingredients=[], disliked_ingredients=[], onboarded=False)
+        user.profile = Profile(
+            user_id=user.id,
+            diets=[],
+            allergies=[],
+            cuisines=[],
+            liked_ingredients=[],
+            disliked_ingredients=[],
+            onboarded=False,
+        )
         db.flush()
     return user.profile
 
@@ -137,10 +144,14 @@ def pantry_match(recipe: dict[str, Any], pantry: list[str]) -> PantryMatch:
     needed = [i for i in recipe["ingredients"] if i not in STAPLES]
     matched = [i for i in needed if i in have]
     missing = [i for i in needed if i not in have]
-    return PantryMatch(matched=matched, missing=missing, ratio=round(len(matched) / max(len(needed), 1), 3))
+    return PantryMatch(
+        matched=matched, missing=missing, ratio=round(len(matched) / max(len(needed), 1), 3)
+    )
 
 
-def explain(recipe: dict[str, Any], profile: dict[str, Any], match: PantryMatch, model_reasons: list[str]) -> list[str]:
+def explain(
+    recipe: dict[str, Any], profile: dict[str, Any], match: PantryMatch, model_reasons: list[str]
+) -> list[str]:
     reasons: list[str] = []
     if match.matched:
         total = len(match.matched) + len(match.missing)

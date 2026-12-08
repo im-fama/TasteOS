@@ -9,8 +9,11 @@ from tasteos_api.main import create_app
 
 @pytest.fixture()
 def settings(tmp_path) -> Settings:
-    return Settings(database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}", seed_demo=True,
-                    secret_key="test-secret")
+    return Settings(
+        database_url=f"sqlite:///{(tmp_path / 'test.db').as_posix()}",
+        seed_demo=True,
+        secret_key="test-secret",
+    )
 
 
 @pytest.fixture()
@@ -35,7 +38,9 @@ def vera(client) -> dict:
 
 @pytest.fixture()
 def new_user(client) -> dict:
-    r = client.post("/auth/signup", json={"display_name": "Test", "email": "Test.User@Example.com",
-                                          "password": "s3cret-pass"})
+    r = client.post(
+        "/auth/signup",
+        json={"display_name": "Test", "email": "Test.User@Example.com", "password": "s3cret-pass"},
+    )
     assert r.status_code == 201, r.text
     return _sign_in(client, r.json())

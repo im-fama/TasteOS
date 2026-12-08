@@ -70,15 +70,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         st.SessionLocal = make_sessionmaker(st.engine)
         st.catalog = Catalog.load(settings.catalog_path)
         st.recommender, st.recommender_error = load_recommender(
-            settings.recommender_backend, st.catalog, settings.mlflow_model_uri)
+            settings.recommender_backend, st.catalog, settings.mlflow_model_uri
+        )
         st.modifier, st.modifier_error = load_modifier(settings.modifier_backend)
         st.fallback_recommender = MockRecommender(st.catalog)
         st.fallback_modifier = MockModifier()
         if settings.seed_demo:
             with st.SessionLocal() as db:
                 seed_demo(db, st.catalog)
-        log.info("startup", extra={"recipes": len(st.catalog), "recommender": st.recommender.version,
-                                   "modifier": st.modifier.version})
+        log.info(
+            "startup",
+            extra={
+                "recipes": len(st.catalog),
+                "recommender": st.recommender.version,
+                "modifier": st.modifier.version,
+            },
+        )
         yield
         st.engine.dispose()
 
@@ -109,8 +116,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             metrics.ERRORS.labels(route).inc()
             metrics.REQUESTS.labels(request.method, route, "500").inc()
             log.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
-            return JSONResponse({"detail": "internal server error", "request_id": rid}, status_code=500,
-                                headers={"X-Request-ID": rid})
+            return JSONResponse(
+                {"detail": "internal server error", "request_id": rid},
+                status_code=500,
+                headers={"X-Request-ID": rid},
+            )
         elapsed = time.perf_counter() - start
         route = getattr(request.scope.get("route"), "path", "unmatched")
         metrics.REQUESTS.labels(request.method, route, str(response.status_code)).inc()
@@ -119,8 +129,16 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             metrics.ERRORS.labels(route).inc()
         response.headers["X-Request-ID"] = rid
         if route not in ("/metrics", "/health"):
-            log.info("request", extra={"request_id": rid, "method": request.method, "route": route,
-                                       "status": response.status_code, "latency_ms": round(elapsed * 1000, 2)})
+            log.info(
+                "request",
+                extra={
+                    "request_id": rid,
+                    "method": request.method,
+                    "route": route,
+                    "status": response.status_code,
+                    "latency_ms": round(elapsed * 1000, 2),
+                },
+            )
         return response
 
     app.include_router(router)

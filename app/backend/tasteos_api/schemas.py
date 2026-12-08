@@ -102,7 +102,9 @@ class ProfileOut(ProfileIn):
 
 
 class Pantry(BaseModel):
-    items: list[str] = Field(default_factory=list, max_length=300, examples=[["chickpeas", "rice", "spinach"]])
+    items: list[str] = Field(
+        default_factory=list, max_length=300, examples=[["chickpeas", "rice", "spinach"]]
+    )
 
     @field_validator("items")
     @classmethod

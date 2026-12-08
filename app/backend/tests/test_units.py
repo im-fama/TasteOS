@@ -49,13 +49,26 @@ def test_sample_catalog_loads_and_is_tagged():
 def test_catalog_reads_foodcom_csv(tmp_path):
     path = tmp_path / "RAW_recipes.csv"
     with path.open("w", newline="", encoding="utf-8") as fh:
-        w = csv.DictWriter(fh, fieldnames=["name", "id", "minutes", "tags", "steps", "description", "ingredients"])
+        w = csv.DictWriter(
+            fh, fieldnames=["name", "id", "minutes", "tags", "steps", "description", "ingredients"]
+        )
         w.writeheader()
-        w.writerow({"name": "test soup", "id": 42, "minutes": 10, "tags": "['italian', 'easy']",
-                    "steps": "['boil', 'serve']", "description": "d", "ingredients": "['tomato', 'water']"})
+        w.writerow(
+            {
+                "name": "test soup",
+                "id": 42,
+                "minutes": 10,
+                "tags": "['italian', 'easy']",
+                "steps": "['boil', 'serve']",
+                "description": "d",
+                "ingredients": "['tomato', 'water']",
+            }
+        )
     cat = Catalog.load(path)
     r = cat.get(42)
-    assert r["cuisine"] == "italian" and r["steps"] == ["boil", "serve"] and "vegan" in r["diet_tags"]
+    assert (
+        r["cuisine"] == "italian" and r["steps"] == ["boil", "serve"] and "vegan" in r["diet_tags"]
+    )
 
 
 def test_every_sample_recipe_can_be_made_vegan():
@@ -117,7 +130,12 @@ def test_genai_guardrail_rejects_diet_and_allergy_violations():
     guardrail = _guardrail(
         recipe,
         unsafe,
-        {"diets": ["vegan"], "allergies": ["dairy"], "exclude_ingredients": [], "missing_ingredients": []},
+        {
+            "diets": ["vegan"],
+            "allergies": ["dairy"],
+            "exclude_ingredients": [],
+            "missing_ingredients": [],
+        },
     )
     assert guardrail["passed"] is False
     assert any("chicken" in violation for violation in guardrail["violations"])
@@ -142,12 +160,18 @@ def test_genai_rules_first_honors_missing_and_excluded_items():
     cat = Catalog.load(DEFAULT_CATALOG)
     baseline = _rules_first(
         cat.get(100002),
-        {"diets": ["gluten-free"], "exclude_ingredients": ["bacon"], "missing_ingredients": ["parmesan"]},
+        {
+            "diets": ["gluten-free"],
+            "exclude_ingredients": ["bacon"],
+            "missing_ingredients": ["parmesan"],
+        },
     )
     assert "bacon" not in baseline["ingredients"]
     assert "parmesan" not in baseline["ingredients"]
     assert "spaghetti" not in baseline["ingredients"]
-    assert any("gluten" in ingredient or "zucchini" in ingredient for ingredient in baseline["ingredients"])
+    assert any(
+        "gluten" in ingredient or "zucchini" in ingredient for ingredient in baseline["ingredients"]
+    )
 
 
 def test_genai_guardrail_uses_tagged_diets_and_allergens():
@@ -206,10 +230,13 @@ def test_genai_mocked_llm_retries_once_after_guardrail_failure():
         "diff": [],
     }
 
-    with patch("genai.service._call_gemini", side_effect=[
-        (unsafe, "gemini-test", 10, 20),
-        (safe, "gemini-test", 10, 20),
-    ]) as call:
+    with patch(
+        "genai.service._call_gemini",
+        side_effect=[
+            (unsafe, "gemini-test", 10, 20),
+            (safe, "gemini-test", 10, 20),
+        ],
+    ) as call:
         out = modify(100003, {"diets": ["vegan"]}, recipe)
     assert call.call_count == 2
     assert out["guardrail"]["passed"] is True
@@ -240,21 +267,27 @@ def test_genai_request_cost_ceiling_returns_rules_fallback():
 
     budget.reset_for_tests()
     cat = Catalog.load(DEFAULT_CATALOG)
-    with patch.dict("os.environ", {
-        "GEMINI_REQUEST_COST_CEILING_USD": "0.00000001",
-        "GEMINI_DAILY_BUDGET_USD": "5",
-    }), patch("genai.service._call_gemini", return_value=(
+    with patch.dict(
+        "os.environ",
         {
-            "name": "Safe",
-            "ingredients": ["firm tofu", "coconut cream"],
-            "ingredients_raw": ["firm tofu", "coconut cream"],
-            "steps": ["Cook tofu with coconut cream."],
-            "diff": [],
+            "GEMINI_REQUEST_COST_CEILING_USD": "0.00000001",
+            "GEMINI_DAILY_BUDGET_USD": "5",
         },
-        "gemini-test",
-        100,
-        100,
-    )) as call:
+    ), patch(
+        "genai.service._call_gemini",
+        return_value=(
+            {
+                "name": "Safe",
+                "ingredients": ["firm tofu", "coconut cream"],
+                "ingredients_raw": ["firm tofu", "coconut cream"],
+                "steps": ["Cook tofu with coconut cream."],
+                "diff": [],
+            },
+            "gemini-test",
+            100,
+            100,
+        ),
+    ) as call:
         out = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
     assert call.call_count == 1
     assert out["fallback_used"] is True
@@ -271,21 +304,27 @@ def test_genai_daily_budget_shutdown_blocks_future_calls():
 
     budget.reset_for_tests()
     cat = Catalog.load(DEFAULT_CATALOG)
-    with patch.dict("os.environ", {
-        "GEMINI_REQUEST_COST_CEILING_USD": "5",
-        "GEMINI_DAILY_BUDGET_USD": "0.00000001",
-    }), patch("genai.service._call_gemini", return_value=(
+    with patch.dict(
+        "os.environ",
         {
-            "name": "Safe",
-            "ingredients": ["firm tofu", "coconut cream"],
-            "ingredients_raw": ["firm tofu", "coconut cream"],
-            "steps": ["Cook tofu with coconut cream."],
-            "diff": [],
+            "GEMINI_REQUEST_COST_CEILING_USD": "5",
+            "GEMINI_DAILY_BUDGET_USD": "0.00000001",
         },
-        "gemini-test",
-        100,
-        100,
-    )) as call:
+    ), patch(
+        "genai.service._call_gemini",
+        return_value=(
+            {
+                "name": "Safe",
+                "ingredients": ["firm tofu", "coconut cream"],
+                "ingredients_raw": ["firm tofu", "coconut cream"],
+                "steps": ["Cook tofu with coconut cream."],
+                "diff": [],
+            },
+            "gemini-test",
+            100,
+            100,
+        ),
+    ) as call:
         out = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
         out2 = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
     assert call.call_count == 1

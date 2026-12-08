@@ -43,10 +43,16 @@ def _human_quality(ratings: dict[str, Any], case_id: str) -> float | None:
         score = float(value)
     except (TypeError, ValueError):
         return None
-    return round(max(0.0, min(score / 5.0, 1.0)), 3) if score > 1.0 else round(max(0.0, min(score, 1.0)), 3)
+    return (
+        round(max(0.0, min(score / 5.0, 1.0)), 3)
+        if score > 1.0
+        else round(max(0.0, min(score, 1.0)), 3)
+    )
 
 
-def _llm_only(recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: int) -> dict[str, Any]:
+def _llm_only(
+    recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: int
+) -> dict[str, Any]:
     baseline = {
         "name": recipe["name"],
         "ingredients": list(recipe["ingredients"]),
@@ -59,9 +65,17 @@ def _llm_only(recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: in
             "modified": baseline,
             "diff": [],
             "guardrail": _guardrail(recipe, baseline, constraints),
-            "usage": {"model": "none", "prompt_tokens": 0, "completion_tokens": 0,
-                      "cost_usd": 0.0, "latency_ms": 0.0, "retry_count": 0,
-                      "refusal": True, "refusal_reason": reason, "budget_status": reason},
+            "usage": {
+                "model": "none",
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "cost_usd": 0.0,
+                "latency_ms": 0.0,
+                "retry_count": 0,
+                "refusal": True,
+                "refusal_reason": reason,
+                "budget_status": reason,
+            },
             "fallback_used": True,
         }
     prompt = _prompt(recipe_id, constraints, recipe, baseline)
@@ -73,10 +87,17 @@ def _llm_only(recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: in
             "modified": baseline,
             "diff": [],
             "guardrail": _guardrail(recipe, baseline, constraints),
-            "usage": {"model": "none", "prompt_tokens": 0, "completion_tokens": 0,
-                      "cost_usd": 0.0, "latency_ms": round((time.perf_counter() - started) * 1000, 2),
-                      "retry_count": 0, "refusal": True,
-                      "refusal_reason": type(exc).__name__, "budget_status": "ok"},
+            "usage": {
+                "model": "none",
+                "prompt_tokens": 0,
+                "completion_tokens": 0,
+                "cost_usd": 0.0,
+                "latency_ms": round((time.perf_counter() - started) * 1000, 2),
+                "retry_count": 0,
+                "refusal": True,
+                "refusal_reason": type(exc).__name__,
+                "budget_status": "ok",
+            },
             "fallback_used": True,
         }
     modified = {
@@ -87,19 +108,27 @@ def _llm_only(recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: in
     }
     guardrail = _guardrail(recipe, modified, constraints)
     elapsed = (time.perf_counter() - started) * 1000
-    cost = round(prompt_tokens * float(os.getenv("GEMINI_INPUT_COST_USD_PER_M", "0.10")) / 1_000_000
-                 + completion_tokens * float(os.getenv("GEMINI_OUTPUT_COST_USD_PER_M", "0.40")) / 1_000_000, 8)
+    cost = round(
+        prompt_tokens * float(os.getenv("GEMINI_INPUT_COST_USD_PER_M", "0.10")) / 1_000_000
+        + completion_tokens * float(os.getenv("GEMINI_OUTPUT_COST_USD_PER_M", "0.40")) / 1_000_000,
+        8,
+    )
     budget.register_cost(cost)
     return {
         "modified": modified,
         "diff": _diff(recipe, modified, response.get("diff")),
         "guardrail": guardrail,
-        "usage": {"model": model, "prompt_tokens": prompt_tokens,
-                  "completion_tokens": completion_tokens, "cost_usd": cost,
-                  "latency_ms": round(elapsed, 2), "retry_count": 0,
-                  "refusal": not guardrail["passed"], "refusal_reason":
-                  "guardrail_failed" if not guardrail["passed"] else None,
-                  "budget_status": "ok"},
+        "usage": {
+            "model": model,
+            "prompt_tokens": prompt_tokens,
+            "completion_tokens": completion_tokens,
+            "cost_usd": cost,
+            "latency_ms": round(elapsed, 2),
+            "retry_count": 0,
+            "refusal": not guardrail["passed"],
+            "refusal_reason": "guardrail_failed" if not guardrail["passed"] else None,
+            "budget_status": "ok",
+        },
         "fallback_used": not guardrail["passed"],
     }
 
@@ -107,12 +136,22 @@ def _llm_only(recipe: dict[str, Any], constraints: dict[str, Any], recipe_id: in
 def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     count = len(rows)
     if count == 0:
-        return {"case_count": 0, "constraint_satisfaction_rate": 0.0, "quality_score": 0.0,
-                "avg_latency_ms": 0.0, "total_cost_usd": 0.0, "retry_count": 0,
-                "refusal_rate": 0.0, "human_quality_score": None, "failure_cases": []}
+        return {
+            "case_count": 0,
+            "constraint_satisfaction_rate": 0.0,
+            "quality_score": 0.0,
+            "avg_latency_ms": 0.0,
+            "total_cost_usd": 0.0,
+            "retry_count": 0,
+            "refusal_rate": 0.0,
+            "human_quality_score": None,
+            "failure_cases": [],
+        }
     passing = sum(bool(row["guardrail"]["passed"]) for row in rows)
     failures = [row["id"] for row in rows if not row["guardrail"]["passed"]]
-    human_scores = [row["human_quality_score"] for row in rows if row.get("human_quality_score") is not None]
+    human_scores = [
+        row["human_quality_score"] for row in rows if row.get("human_quality_score") is not None
+    ]
     return {
         "case_count": count,
         "constraint_satisfaction_rate": round(passing / count, 4),
@@ -121,7 +160,9 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "total_cost_usd": round(sum(row["usage"]["cost_usd"] for row in rows), 8),
         "retry_count": sum(row["usage"]["retry_count"] for row in rows),
         "refusal_rate": round(sum(bool(row["usage"]["refusal"]) for row in rows) / count, 4),
-        "human_quality_score": round(sum(human_scores) / len(human_scores), 4) if human_scores else None,
+        "human_quality_score": (
+            round(sum(human_scores) / len(human_scores), 4) if human_scores else None
+        ),
         "failure_cases": failures,
     }
 
@@ -141,11 +182,23 @@ def _variant_rows(
             rules = _rules_first(recipe, case["constraints"])
             modified = {key: value for key, value in rules.items() if not key.startswith("_")}
             guardrail = _guardrail(recipe, modified, case["constraints"])
-            result = {"modified": modified, "diff": rules["_diff"], "guardrail": guardrail,
-                      "usage": {"model": "rules-only", "prompt_tokens": 0, "completion_tokens": 0,
-                                "cost_usd": 0.0, "latency_ms": 0.0, "retry_count": 0,
-                                "refusal": False, "refusal_reason": None, "budget_status": "ok"},
-                      "fallback_used": True}
+            result = {
+                "modified": modified,
+                "diff": rules["_diff"],
+                "guardrail": guardrail,
+                "usage": {
+                    "model": "rules-only",
+                    "prompt_tokens": 0,
+                    "completion_tokens": 0,
+                    "cost_usd": 0.0,
+                    "latency_ms": 0.0,
+                    "retry_count": 0,
+                    "refusal": False,
+                    "refusal_reason": None,
+                    "budget_status": "ok",
+                },
+                "fallback_used": True,
+            }
         elif variant == "llm-only":
             result = _llm_only(recipe, case["constraints"], case["recipe_id"])
         else:
@@ -159,20 +212,36 @@ def _variant_rows(
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Evaluate TasteOS C modification approaches")
-    parser.add_argument("--golden", type=Path, default=Path(__file__).resolve().parent / "data" / "golden_set-v1.json")
-    parser.add_argument("--json-out", type=Path, default=Path(__file__).resolve().parent / "eval_results-v1.json")
-    parser.add_argument("--report-out", type=Path, default=Path(__file__).resolve().parent / "REPORT.md")
+    parser.add_argument(
+        "--golden",
+        type=Path,
+        default=Path(__file__).resolve().parent / "data" / "golden_set-v1.json",
+    )
+    parser.add_argument(
+        "--json-out", type=Path, default=Path(__file__).resolve().parent / "eval_results-v1.json"
+    )
+    parser.add_argument(
+        "--report-out", type=Path, default=Path(__file__).resolve().parent / "REPORT.md"
+    )
     parser.add_argument("--human-ratings", type=Path)
-    parser.add_argument("--model-card-out", type=Path, default=Path(__file__).resolve().parent / "MODEL_CARD.md")
-    parser.add_argument("--promotion-out", type=Path, default=Path(__file__).resolve().parent / "promotion-v1.json")
+    parser.add_argument(
+        "--model-card-out", type=Path, default=Path(__file__).resolve().parent / "MODEL_CARD.md"
+    )
+    parser.add_argument(
+        "--promotion-out", type=Path, default=Path(__file__).resolve().parent / "promotion-v1.json"
+    )
     parser.add_argument("--min-satisfaction", type=float, default=0.95)
     parser.add_argument("--min-quality", type=float, default=0.80)
     parser.add_argument("--max-refusal-rate", type=float, default=0.05)
     args = parser.parse_args(argv)
 
     payload = json.loads(args.golden.read_text(encoding="utf-8"))
-    ratings_payload = json.loads(args.human_ratings.read_text(encoding="utf-8")) if args.human_ratings else {}
-    ratings = ratings_payload.get("ratings", ratings_payload) if isinstance(ratings_payload, dict) else {}
+    ratings_payload = (
+        json.loads(args.human_ratings.read_text(encoding="utf-8")) if args.human_ratings else {}
+    )
+    ratings = (
+        ratings_payload.get("ratings", ratings_payload) if isinstance(ratings_payload, dict) else {}
+    )
     catalog = Catalog.load(DEFAULT_CATALOG)
     variants = {}
     for variant in ("rules-only", "llm-only", "llm-rules"):
@@ -211,7 +280,9 @@ def main(argv: list[str] | None = None) -> int:
     ]
     for name, summary in variants.items():
         human_quality = (
-            f"{summary['human_quality_score']:.3f}" if summary["human_quality_score"] is not None else "Not provided"
+            f"{summary['human_quality_score']:.3f}"
+            if summary["human_quality_score"] is not None
+            else "Not provided"
         )
         lines.append(
             f"| {name} | {summary['constraint_satisfaction_rate']:.2%} | "
@@ -287,19 +358,23 @@ def main(argv: list[str] | None = None) -> int:
     if mlflow is not None and os.getenv("MLFLOW_TRACKING_URI"):
         mlflow.set_tracking_uri(os.getenv("MLFLOW_TRACKING_URI"))
         with mlflow.start_run(run_name="tasteos-c-modifier-eval"):
-            mlflow.log_params({
-                "prompt_version": "modifier-v1",
-                "substitution_version": "substitutions-v1",
-                "golden_set": payload["version"],
-                "candidate": "llm-rules",
-            })
-            mlflow.log_metrics({
-                "constraint_satisfaction_rate": combined["constraint_satisfaction_rate"],
-                "quality_score": combined["quality_score"],
-                "refusal_rate": combined["refusal_rate"],
-                "avg_latency_ms": combined["avg_latency_ms"],
-                "cost_usd": combined["total_cost_usd"],
-            })
+            mlflow.log_params(
+                {
+                    "prompt_version": "modifier-v1",
+                    "substitution_version": "substitutions-v1",
+                    "golden_set": payload["version"],
+                    "candidate": "llm-rules",
+                }
+            )
+            mlflow.log_metrics(
+                {
+                    "constraint_satisfaction_rate": combined["constraint_satisfaction_rate"],
+                    "quality_score": combined["quality_score"],
+                    "refusal_rate": combined["refusal_rate"],
+                    "avg_latency_ms": combined["avg_latency_ms"],
+                    "cost_usd": combined["total_cost_usd"],
+                }
+            )
             mlflow.log_artifact(str(args.report_out))
             mlflow.log_artifact(str(args.json_out))
             mlflow.log_artifact(str(args.model_card_out))
@@ -320,7 +395,9 @@ def main(argv: list[str] | None = None) -> int:
                             version=getattr(model_info, "registered_model_version", 1),
                             stage="Staging",
                         )
-                except Exception as exc:  # noqa: BLE001 - optional registry integration must not fail evaluation
+                except (
+                    Exception
+                ) as exc:  # noqa: BLE001 - optional registry integration must not fail evaluation
                     mlflow.set_tag("model_registration_error", type(exc).__name__)
 
     print(

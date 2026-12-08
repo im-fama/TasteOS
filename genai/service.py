@@ -64,8 +64,12 @@ def _replace_word(text: str, old: str, new: str) -> str:
     return re.sub(rf"\b{re.escape(old)}(s|es)?\b", new, text, flags=re.IGNORECASE)
 
 
-def _prompt(recipe_id: int, constraints: dict[str, Any], recipe: dict[str, Any],
-            rules_baseline: dict[str, Any]) -> str:
+def _prompt(
+    recipe_id: int,
+    constraints: dict[str, Any],
+    recipe: dict[str, Any],
+    rules_baseline: dict[str, Any],
+) -> str:
     return PROMPT_TEXT.format(
         recipe_id=recipe_id,
         constraints_json=json.dumps(constraints, ensure_ascii=False),
@@ -171,8 +175,12 @@ def _allergens(ingredients: list[str]) -> list[str]:
 def _rules_first(recipe: dict[str, Any], constraints: dict[str, Any]) -> dict[str, Any]:
     """Apply D's rules-first substitution algorithm with C's versioned knowledge base."""
     forbidden = _forbidden_categories(constraints)
-    excluded = {_normalise(v) for v in constraints.get("exclude_ingredients") or [] if str(v).strip()}
-    missing = {_normalise(v) for v in constraints.get("missing_ingredients") or [] if str(v).strip()}
+    excluded = {
+        _normalise(v) for v in constraints.get("exclude_ingredients") or [] if str(v).strip()
+    }
+    missing = {
+        _normalise(v) for v in constraints.get("missing_ingredients") or [] if str(v).strip()
+    }
     avoid = excluded | missing
 
     ingredients: list[str] = []
@@ -205,8 +213,12 @@ def _rules_first(recipe: dict[str, Any], constraints: dict[str, Any]) -> dict[st
         )
         if swap:
             ingredients.append(swap)
-            ingredients_raw.append(_replace_word(raw, name, swap) if name in raw.lower() else f"{raw} -> {swap}")
-            diff.append({"action": "replace", "original": name, "replacement": swap, "reason": reason})
+            ingredients_raw.append(
+                _replace_word(raw, name, swap) if name in raw.lower() else f"{raw} -> {swap}"
+            )
+            diff.append(
+                {"action": "replace", "original": name, "replacement": swap, "reason": reason}
+            )
             for step_index, step in enumerate(steps):
                 updated = _replace_word(step, name, swap)
                 if updated == step and len(name.split()) > 1:
@@ -215,15 +227,19 @@ def _rules_first(recipe: dict[str, Any], constraints: dict[str, Any]) -> dict[st
                     steps[step_index] = updated
                     step_changes += 1
         else:
-            diff.append({"action": "remove", "original": name, "replacement": None, "reason": reason})
+            diff.append(
+                {"action": "remove", "original": name, "replacement": None, "reason": reason}
+            )
 
     if step_changes:
-        diff.append({
-            "action": "step_change",
-            "original": None,
-            "replacement": None,
-            "reason": f"{step_changes} step(s) rewritten to use the substitutions",
-        })
+        diff.append(
+            {
+                "action": "step_change",
+                "original": None,
+                "replacement": None,
+                "reason": f"{step_changes} step(s) rewritten to use the substitutions",
+            }
+        )
 
     diets = [_normalise(d) for d in constraints.get("diets") or []]
     allergies = [_normalise(a) for a in constraints.get("allergies") or []]
@@ -258,8 +274,16 @@ def _guardrail(
 
     diets = [_normalise(value) for value in constraints.get("diets") or []]
     allergies = [_normalise(value) for value in constraints.get("allergies") or []]
-    excluded = {_normalise(value) for value in constraints.get("exclude_ingredients") or [] if str(value).strip()}
-    missing = {_normalise(value) for value in constraints.get("missing_ingredients") or [] if str(value).strip()}
+    excluded = {
+        _normalise(value)
+        for value in constraints.get("exclude_ingredients") or []
+        if str(value).strip()
+    }
+    missing = {
+        _normalise(value)
+        for value in constraints.get("missing_ingredients") or []
+        if str(value).strip()
+    }
 
     for diet in diets:
         tagger_diet = {
@@ -293,11 +317,17 @@ def _guardrail(
             violations.append(f"contains {allergen}")
 
     ingredient_set = set(ingredients)
-    violations.extend(f"{ingredient}: is explicitly excluded" for ingredient in sorted(excluded & ingredient_set))
-    violations.extend(f"{ingredient}: is listed as missing" for ingredient in sorted(missing & ingredient_set))
+    violations.extend(
+        f"{ingredient}: is explicitly excluded" for ingredient in sorted(excluded & ingredient_set)
+    )
+    violations.extend(
+        f"{ingredient}: is listed as missing" for ingredient in sorted(missing & ingredient_set)
+    )
 
     steps = modified.get("steps")
-    if not isinstance(steps, list) or not all(isinstance(step, str) and step.strip() for step in steps):
+    if not isinstance(steps, list) or not all(
+        isinstance(step, str) and step.strip() for step in steps
+    ):
         violations.append("modified steps are missing or invalid")
 
     modified["ingredients"] = ingredients
@@ -317,7 +347,9 @@ def _guardrail(
     }
 
 
-def _diff(original: dict[str, Any], modified: dict[str, Any], returned: Any) -> list[dict[str, Any]]:
+def _diff(
+    original: dict[str, Any], modified: dict[str, Any], returned: Any
+) -> list[dict[str, Any]]:
     if isinstance(returned, list):
         clean = []
         for item in returned:
@@ -325,12 +357,14 @@ def _diff(original: dict[str, Any], modified: dict[str, Any], returned: Any) -> 
                 continue
             if item.get("action") not in {"replace", "remove", "add", "step_change"}:
                 continue
-            clean.append({
-                "action": item["action"],
-                "original": item.get("original"),
-                "replacement": item.get("replacement"),
-                "reason": str(item.get("reason") or ""),
-            })
+            clean.append(
+                {
+                    "action": item["action"],
+                    "original": item.get("original"),
+                    "replacement": item.get("replacement"),
+                    "reason": str(item.get("reason") or ""),
+                }
+            )
         if clean:
             return clean
 
@@ -338,13 +372,21 @@ def _diff(original: dict[str, Any], modified: dict[str, Any], returned: Any) -> 
     modified_set = set(modified["ingredients"])
     return [
         *[
-            {"action": "remove", "original": item, "replacement": None,
-             "reason": "removed by requested modification"}
+            {
+                "action": "remove",
+                "original": item,
+                "replacement": None,
+                "reason": "removed by requested modification",
+            }
             for item in sorted(original_set - modified_set)
         ],
         *[
-            {"action": "add", "original": None, "replacement": item,
-             "reason": "added as a substitution"}
+            {
+                "action": "add",
+                "original": None,
+                "replacement": item,
+                "reason": "added as a substitution",
+            }
             for item in sorted(modified_set - original_set)
         ],
     ]

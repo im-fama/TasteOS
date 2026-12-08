@@ -16,33 +16,82 @@ PERSONAS = [
         "display_name": "Vera",
         "persona_blurb": "Vegan, tree-nut allergy. Loves Indian and Thai curries.",
         "profile": {
-            "diets": ["vegan"], "allergies": ["tree-nut"], "cuisines": ["indian", "thai", "mexican"],
-            "liked_ingredients": ["chickpeas", "coconut milk", "spinach"], "disliked_ingredients": ["mushrooms"],
+            "diets": ["vegan"],
+            "allergies": ["tree-nut"],
+            "cuisines": ["indian", "thai", "mexican"],
+            "liked_ingredients": ["chickpeas", "coconut milk", "spinach"],
+            "disliked_ingredients": ["mushrooms"],
         },
-        "pantry": ["chickpeas", "coconut milk", "spinach", "onion", "garlic", "ginger", "tomato",
-                   "rice", "lentils", "lime", "avocado", "black beans", "cumin", "olive oil"],
+        "pantry": [
+            "chickpeas",
+            "coconut milk",
+            "spinach",
+            "onion",
+            "garlic",
+            "ginger",
+            "tomato",
+            "rice",
+            "lentils",
+            "lime",
+            "avocado",
+            "black beans",
+            "cumin",
+            "olive oil",
+        ],
     },
     {
         "username": "gf_gabe",
         "display_name": "Gabe",
         "persona_blurb": "Coeliac (gluten-free). Quick weeknight dinners, likes Mexican and Japanese.",
         "profile": {
-            "diets": ["gluten-free"], "allergies": ["gluten"], "cuisines": ["mexican", "japanese", "american"],
-            "liked_ingredients": ["salmon", "avocado"], "disliked_ingredients": [],
+            "diets": ["gluten-free"],
+            "allergies": ["gluten"],
+            "cuisines": ["mexican", "japanese", "american"],
+            "liked_ingredients": ["salmon", "avocado"],
+            "disliked_ingredients": [],
         },
-        "pantry": ["salmon", "rice", "avocado", "lime", "corn tortillas", "chicken breast", "potato",
-                   "lemon", "garlic", "olive oil", "egg", "cilantro"],
+        "pantry": [
+            "salmon",
+            "rice",
+            "avocado",
+            "lime",
+            "corn tortillas",
+            "chicken breast",
+            "potato",
+            "lemon",
+            "garlic",
+            "olive oil",
+            "egg",
+            "cilantro",
+        ],
     },
     {
         "username": "omni_omar",
         "display_name": "Omar",
         "persona_blurb": "Eats halal, no allergies. Big fan of Italian and Middle-Eastern food.",
         "profile": {
-            "diets": ["halal"], "allergies": [], "cuisines": ["italian", "middle-eastern", "mediterranean"],
-            "liked_ingredients": ["lamb", "feta", "garlic"], "disliked_ingredients": [],
+            "diets": ["halal"],
+            "allergies": [],
+            "cuisines": ["italian", "middle-eastern", "mediterranean"],
+            "liked_ingredients": ["lamb", "feta", "garlic"],
+            "disliked_ingredients": [],
         },
-        "pantry": ["spaghetti", "ground beef", "tomato", "onion", "garlic", "parmesan", "olive oil",
-                   "egg", "flour", "milk", "butter", "chickpeas", "lemon", "parsley"],
+        "pantry": [
+            "spaghetti",
+            "ground beef",
+            "tomato",
+            "onion",
+            "garlic",
+            "parmesan",
+            "olive oil",
+            "egg",
+            "flour",
+            "milk",
+            "butter",
+            "chickpeas",
+            "lemon",
+            "parsley",
+        ],
     },
 ]
 
@@ -61,8 +110,12 @@ def seed_demo(db: Session, catalog: Catalog) -> int:
     for p in PERSONAS:
         if db.scalars(select(User).where(User.username == p["username"])).first():
             continue
-        user = User(username=p["username"], display_name=p["display_name"], is_demo=True,
-                    persona_blurb=p["persona_blurb"])
+        user = User(
+            username=p["username"],
+            display_name=p["display_name"],
+            is_demo=True,
+            persona_blurb=p["persona_blurb"],
+        )
         user.profile = Profile(onboarded=True, **p["profile"])
         user.pantry_items = [PantryItem(ingredient=i) for i in p["pantry"]]
         db.add(user)
@@ -70,7 +123,14 @@ def seed_demo(db: Session, catalog: Catalog) -> int:
         created += 1
         for i, (uname, recipe_id, rating) in enumerate(HISTORY):
             if uname == p["username"] and recipe_id in catalog:
-                db.add(FeedbackEvent(user_id=user.id, recipe_id=recipe_id, event_type="rating",
-                                     rating=rating, created_at=utcnow() - timedelta(days=10 - i)))
+                db.add(
+                    FeedbackEvent(
+                        user_id=user.id,
+                        recipe_id=recipe_id,
+                        event_type="rating",
+                        rating=rating,
+                        created_at=utcnow() - timedelta(days=10 - i),
+                    )
+                )
     db.commit()
     return created

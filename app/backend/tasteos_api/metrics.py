@@ -11,9 +11,7 @@ Derived KPIs for Grafana (E):
 
 from prometheus_client import Counter, Histogram
 
-REQUESTS = Counter(
-    "tasteos_api_requests_total", "HTTP requests", ["method", "route", "status"]
-)
+REQUESTS = Counter("tasteos_api_requests_total", "HTTP requests", ["method", "route", "status"])
 LATENCY = Histogram(
     "tasteos_api_latency_seconds",
     "HTTP request latency",

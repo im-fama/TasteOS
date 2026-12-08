@@ -71,24 +71,67 @@ EXACT: dict[str, frozenset[str]] = {
 KEYWORDS: dict[str, frozenset[str]] = {
     **{k: frozenset({MEAT}) for k in ("beef", "steak", "lamb", "veal", "venison")},
     **{k: frozenset({POULTRY}) for k in ("chicken", "turkey", "duck")},
-    **{k: frozenset({PORK}) for k in ("pork", "bacon", "ham", "pancetta", "sausage", "chorizo", "prosciutto")},
-    **{k: frozenset({FISH}) for k in ("fish", "salmon", "tuna", "cod", "anchovy", "anchovies", "sardine", "tilapia")},
-    **{k: frozenset({SHELLFISH}) for k in ("shrimp", "prawn", "crab", "lobster", "mussel", "clam", "scallop")},
-    **{k: frozenset({DAIRY}) for k in ("milk", "butter", "cream", "cheese", "yogurt", "parmesan", "mozzarella",
-                                         "feta", "cheddar", "gruyere", "ghee", "ricotta", "paneer", "buttermilk")},
+    **{
+        k: frozenset({PORK})
+        for k in ("pork", "bacon", "ham", "pancetta", "sausage", "chorizo", "prosciutto")
+    },
+    **{
+        k: frozenset({FISH})
+        for k in ("fish", "salmon", "tuna", "cod", "anchovy", "anchovies", "sardine", "tilapia")
+    },
+    **{
+        k: frozenset({SHELLFISH})
+        for k in ("shrimp", "prawn", "crab", "lobster", "mussel", "clam", "scallop")
+    },
+    **{
+        k: frozenset({DAIRY})
+        for k in (
+            "milk",
+            "butter",
+            "cream",
+            "cheese",
+            "yogurt",
+            "parmesan",
+            "mozzarella",
+            "feta",
+            "cheddar",
+            "gruyere",
+            "ghee",
+            "ricotta",
+            "paneer",
+            "buttermilk",
+        )
+    },
     **{k: frozenset({EGG}) for k in ("egg", "mayonnaise")},
-    **{k: frozenset({GLUTEN}) for k in ("flour", "bread", "pasta", "spaghetti", "penne", "noodle", "tortilla",
-                                          "couscous", "breadcrumb", "pita", "dough", "barley", "croutons")},
+    **{
+        k: frozenset({GLUTEN})
+        for k in (
+            "flour",
+            "bread",
+            "pasta",
+            "spaghetti",
+            "penne",
+            "noodle",
+            "tortilla",
+            "couscous",
+            "breadcrumb",
+            "pita",
+            "dough",
+            "barley",
+            "croutons",
+        )
+    },
     **{k: frozenset({PEANUT}) for k in ("peanut",)},
-    **{k: frozenset({TREE_NUT}) for k in ("almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "pine nut")},
+    **{
+        k: frozenset({TREE_NUT})
+        for k in ("almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "pine nut")
+    },
     **{k: frozenset({SOY}) for k in ("tofu", "soy", "edamame", "tempeh", "miso")},
     **{k: frozenset({SESAME}) for k in ("sesame", "tahini")},
     **{k: frozenset({HONEY}) for k in ("honey",)},
     **{k: frozenset({ALCOHOL}) for k in ("wine", "beer", "mirin", "rum", "brandy", "sake")},
 }
-_KEYWORD_RE = [
-    (re.compile(rf"\b{re.escape(k)}(s|es)?\b"), cats) for k, cats in KEYWORDS.items()
-]
+_KEYWORD_RE = [(re.compile(rf"\b{re.escape(k)}(s|es)?\b"), cats) for k, cats in KEYWORDS.items()]
 
 
 def normalise(name: str) -> str:
@@ -217,9 +260,7 @@ SWAPS: dict[str, list[str]] = {
 }
 
 
-def find_swap(
-    ingredient: str, forbidden: frozenset[str], avoid: Iterable[str] = ()
-) -> str | None:
+def find_swap(ingredient: str, forbidden: frozenset[str], avoid: Iterable[str] = ()) -> str | None:
     """First substitute that is not forbidden and not something the user lacks."""
     avoid_set = {normalise(a) for a in avoid}
     for cand in SWAPS.get(normalise(ingredient), []):

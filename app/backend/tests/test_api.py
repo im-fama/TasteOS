@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
-MEAT_WORDS = ("chicken", "beef", "lamb", "bacon", "steak", "pork", "shrimp", "salmon", "cod", "anchovy", "fish sauce")
+MEAT_WORDS = (
+    "chicken",
+    "beef",
+    "lamb",
+    "bacon",
+    "steak",
+    "pork",
+    "shrimp",
+    "salmon",
+    "cod",
+    "anchovy",
+    "fish sauce",
+)
 
 
 def test_health(client):
@@ -41,23 +53,45 @@ def test_signup_login_me(client, new_user):
 
     client.headers.pop("Authorization")
     assert client.get("/auth/me").status_code == 401
-    ok = client.post("/auth/login", json={"email": "TEST.user@example.com", "password": "s3cret-pass"})
+    ok = client.post(
+        "/auth/login", json={"email": "TEST.user@example.com", "password": "s3cret-pass"}
+    )
     assert ok.status_code == 200 and ok.json()["user"]["id"] == new_user["id"]
-    bad = client.post("/auth/login", json={"email": "test.user@example.com", "password": "wrong-pass"})
+    bad = client.post(
+        "/auth/login", json={"email": "test.user@example.com", "password": "wrong-pass"}
+    )
     assert bad.status_code == 401
-    assert client.post("/auth/login", json={"email": "nobody@example.com", "password": "whatever1"}).status_code == 401
+    assert (
+        client.post(
+            "/auth/login", json={"email": "nobody@example.com", "password": "whatever1"}
+        ).status_code
+        == 401
+    )
 
 
 def test_signup_validation_and_duplicates(client, new_user):
-    dup = client.post("/auth/signup", json={"display_name": "X", "email": "test.user@example.com",
-                                            "password": "abcdefgh"})
+    dup = client.post(
+        "/auth/signup",
+        json={"display_name": "X", "email": "test.user@example.com", "password": "abcdefgh"},
+    )
     assert dup.status_code == 409
-    assert client.post("/auth/signup", json={"display_name": "X", "email": "not-an-email",
-                                             "password": "abcdefgh"}).status_code == 422
-    assert client.post("/auth/signup", json={"display_name": "X", "email": "a@b.co",
-                                             "password": "short"}).status_code == 422
-    second = client.post("/auth/signup", json={"display_name": "Y", "email": "test.user@other.org",
-                                               "password": "abcdefgh"})
+    assert (
+        client.post(
+            "/auth/signup",
+            json={"display_name": "X", "email": "not-an-email", "password": "abcdefgh"},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/auth/signup", json={"display_name": "X", "email": "a@b.co", "password": "short"}
+        ).status_code
+        == 422
+    )
+    second = client.post(
+        "/auth/signup",
+        json={"display_name": "Y", "email": "test.user@other.org", "password": "abcdefgh"},
+    )
     assert second.json()["user"]["username"] == "test_user2"
 
 
@@ -71,8 +105,12 @@ def test_tampered_or_missing_token_rejected(client, vera):
     assert client.get(f"/users/{vera['id']}/profile").status_code == 401
     client.headers.pop("Authorization")
     assert client.post("/recommend", json={"user_id": vera["id"]}).status_code == 401
-    assert client.post("/feedback", json={"user_id": vera["id"], "recipe_id": 100001,
-                                          "event_type": "click"}).status_code == 401
+    assert (
+        client.post(
+            "/feedback", json={"user_id": vera["id"], "recipe_id": 100001, "event_type": "click"}
+        ).status_code
+        == 401
+    )
 
 
 def test_cannot_touch_other_users(client, vera):
@@ -81,14 +119,23 @@ def test_cannot_touch_other_users(client, vera):
     assert client.get(f"/users/{omar['id']}/profile").status_code == 403
     assert client.put(f"/users/{omar['id']}/pantry", json={"items": []}).status_code == 403
     assert client.post("/recommend", json={"user_id": omar["id"]}).status_code == 403
-    assert client.post("/feedback", json={"user_id": omar["id"], "recipe_id": 100001,
-                                          "event_type": "click"}).status_code == 403
+    assert (
+        client.post(
+            "/feedback", json={"user_id": omar["id"], "recipe_id": 100001, "event_type": "click"}
+        ).status_code
+        == 403
+    )
 
 
 def test_profile_roundtrip_marks_onboarded(client, new_user):
     uid = new_user["id"]
-    body = {"diets": ["vegan"], "allergies": ["peanut"], "cuisines": ["Thai"],
-            "liked_ingredients": [" Tofu ", "tofu"], "disliked_ingredients": []}
+    body = {
+        "diets": ["vegan"],
+        "allergies": ["peanut"],
+        "cuisines": ["Thai"],
+        "liked_ingredients": [" Tofu ", "tofu"],
+        "disliked_ingredients": [],
+    }
     r = client.put(f"/users/{uid}/profile", json=body)
     assert r.status_code == 200
     out = r.json()
@@ -114,7 +161,12 @@ def test_pantry_roundtrip(client, new_user):
 def test_saved_recipes_toggle(client, vera):
     uid = vera["id"]
     for rid, ev in [(100001, "save"), (100037, "save"), (100001, "unsave"), (100013, "save")]:
-        assert client.post("/feedback", json={"user_id": uid, "recipe_id": rid, "event_type": ev}).status_code == 201
+        assert (
+            client.post(
+                "/feedback", json={"user_id": uid, "recipe_id": rid, "event_type": ev}
+            ).status_code
+            == 201
+        )
     assert [r["recipe_id"] for r in client.get(f"/users/{uid}/saved").json()] == [100013, 100037]
 
 
@@ -185,15 +237,19 @@ def test_recommender_crash_falls_back_to_mock(client, vera):
 
 
 def test_recommend_pantry_override_and_exclude(client, vera):
-    body = client.post("/recommend", json={"user_id": vera["id"], "k": 3, "pantry": ["avocado"],
-                                           "exclude_recipe_ids": [100019]}).json()
+    body = client.post(
+        "/recommend",
+        json={"user_id": vera["id"], "k": 3, "pantry": ["avocado"], "exclude_recipe_ids": [100019]},
+    ).json()
     ids = [i["recipe"]["recipe_id"] for i in body["items"]]
     assert 100019 not in ids
 
 
 def test_modify_vegan(client, vera):
-    r = client.post("/modify", json={"recipe_id": 100003, "user_id": vera["id"],
-                                     "constraints": {"diets": ["vegan"]}})
+    r = client.post(
+        "/modify",
+        json={"recipe_id": 100003, "user_id": vera["id"], "constraints": {"diets": ["vegan"]}},
+    )
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["guardrail"]["passed"] is True
@@ -204,8 +260,13 @@ def test_modify_vegan(client, vera):
 
 
 def test_modify_gluten_free_and_missing(client, vera):
-    body = client.post("/modify", json={"recipe_id": 100002, "constraints": {
-        "diets": ["gluten-free"], "missing_ingredients": ["parmesan"]}}).json()
+    body = client.post(
+        "/modify",
+        json={
+            "recipe_id": 100002,
+            "constraints": {"diets": ["gluten-free"], "missing_ingredients": ["parmesan"]},
+        },
+    ).json()
     assert "spaghetti" not in body["modified"]["ingredients"]
     assert "parmesan" not in body["modified"]["ingredients"]
     assert body["guardrail"]["passed"]
@@ -219,7 +280,9 @@ def test_modify_crash_falls_back(client, vera):
             raise TimeoutError("gemini timeout")
 
     client.app.state.modifier = Broken()
-    body = client.post("/modify", json={"recipe_id": 100003, "constraints": {"diets": ["vegan"]}}).json()
+    body = client.post(
+        "/modify", json={"recipe_id": 100003, "constraints": {"diets": ["vegan"]}}
+    ).json()
     assert body["modifier_version"].endswith("+fallback")
     assert "unavailable" in body["notice"]
 
@@ -229,15 +292,36 @@ def test_feedback_validation_and_persistence(client, vera):
     rec = client.post("/recommend", json={"user_id": uid, "k": 1}).json()
     rid, recipe_id = rec["request_id"], rec["items"][0]["recipe"]["recipe_id"]
 
-    assert client.post("/feedback", json={"user_id": uid, "recipe_id": recipe_id,
-                                          "event_type": "rating"}).status_code == 422
-    assert client.post("/feedback", json={"user_id": uid, "recipe_id": recipe_id,
-                                          "event_type": "click", "rating": 3}).status_code == 422
-    assert client.post("/feedback", json={"user_id": uid, "recipe_id": 1,
-                                          "event_type": "click"}).status_code == 404
+    assert (
+        client.post(
+            "/feedback", json={"user_id": uid, "recipe_id": recipe_id, "event_type": "rating"}
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/feedback",
+            json={"user_id": uid, "recipe_id": recipe_id, "event_type": "click", "rating": 3},
+        ).status_code
+        == 422
+    )
+    assert (
+        client.post(
+            "/feedback", json={"user_id": uid, "recipe_id": 1, "event_type": "click"}
+        ).status_code
+        == 404
+    )
 
-    r = client.post("/feedback", json={"user_id": uid, "recipe_id": recipe_id, "event_type": "rating",
-                                       "rating": 5, "request_id": rid})
+    r = client.post(
+        "/feedback",
+        json={
+            "user_id": uid,
+            "recipe_id": recipe_id,
+            "event_type": "rating",
+            "rating": 5,
+            "request_id": rid,
+        },
+    )
     assert r.status_code == 201
     assert r.json()["model_version"] == rec["model_version"]
 
@@ -247,18 +331,28 @@ def test_feedback_validation_and_persistence(client, vera):
 
 def test_skip_removes_recipe_from_feed(client, vera):
     uid = vera["id"]
-    first = client.post("/recommend", json={"user_id": uid, "k": 1}).json()["items"][0]["recipe"]["recipe_id"]
+    first = client.post("/recommend", json={"user_id": uid, "k": 1}).json()["items"][0]["recipe"][
+        "recipe_id"
+    ]
     client.post("/feedback", json={"user_id": uid, "recipe_id": first, "event_type": "skip"})
-    ids = [i["recipe"]["recipe_id"] for i in client.post("/recommend", json={"user_id": uid, "k": 50}).json()["items"]]
+    ids = [
+        i["recipe"]["recipe_id"]
+        for i in client.post("/recommend", json={"user_id": uid, "k": 50}).json()["items"]
+    ]
     assert first not in ids
 
 
 def test_feedback_export_csv(client, vera):
-    client.post("/feedback", json={"user_id": vera["id"], "recipe_id": 100001, "event_type": "cooked"})
+    client.post(
+        "/feedback", json={"user_id": vera["id"], "recipe_id": 100001, "event_type": "cooked"}
+    )
     r = client.get("/feedback/export")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
     lines = r.text.strip().splitlines()
-    assert lines[0] == "user_id,recipe_id,date,rating,review,event_type,timestamp,request_id,model_version,source"
+    assert (
+        lines[0]
+        == "user_id,recipe_id,date,rating,review,event_type,timestamp,request_id,model_version,source"
+    )
     assert len(lines) >= 3  # seeded ratings + the cooked event
     assert all(int(line.split(",")[0]) >= 3_000_000_000 for line in lines[1:])
 
@@ -266,10 +360,16 @@ def test_feedback_export_csv(client, vera):
 def test_metrics_exposed(client, vera):
     client.post("/recommend", json={"user_id": vera["id"], "k": 3})
     text = client.get("/metrics").text
-    for name in ("tasteos_api_requests_total", "tasteos_api_latency_seconds", "tasteos_recommend_score",
-                 "tasteos_recommend_impressions_total", "tasteos_modify_cost_usd_total",
-                 "tasteos_modify_retries_total", "tasteos_modify_refusals_total",
-                 "tasteos_modify_budget_shutdowns_total"):
+    for name in (
+        "tasteos_api_requests_total",
+        "tasteos_api_latency_seconds",
+        "tasteos_recommend_score",
+        "tasteos_recommend_impressions_total",
+        "tasteos_modify_cost_usd_total",
+        "tasteos_modify_retries_total",
+        "tasteos_modify_refusals_total",
+        "tasteos_modify_budget_shutdowns_total",
+    ):
         assert name in text
 
 
