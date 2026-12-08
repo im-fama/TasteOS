@@ -1,4 +1,4 @@
-import { Check, ShoppingBasket, TriangleAlert, X } from 'lucide-react'
+import { Check, ShoppingBasket, WandSparkles, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Profile, RecipeSummary, RecommendationItem } from '../types'
 import { HeartButton, pretty, RecipeImage, RecipeMeta, Tag } from './ui'
@@ -40,21 +40,21 @@ export function RecipeRow({
   )
 }
 
-/** Grid tile used on Explore and Saved. Warns when a recipe conflicts with the user's profile. */
+/** Grid tile used on Explore and Saved. Shows how a recipe that doesn't fit the profile can be adapted. */
 export function RecipeTile({ recipe, profile }: { recipe: RecipeSummary; profile?: Profile | null }) {
   const conflicts = profile
     ? [
-        ...profile.diets.filter((d) => !recipe.diet_tags.includes(d)).map((d) => `Not ${pretty(d).toLowerCase()}`),
-        ...profile.allergies.filter((a) => recipe.allergens.includes(a)).map((a) => `Contains ${a}`),
+        ...profile.diets.filter((d) => !recipe.diet_tags.includes(d)).map((d) => `Can be made ${pretty(d).toLowerCase()}`),
+        ...profile.allergies.filter((a) => recipe.allergens.includes(a)).map((a) => `Can swap out ${a.replace('-', ' ')}`),
       ]
     : []
   return (
-    <Link to={`/recipes/${recipe.recipe_id}`} data-testid="recipe-tile"
+    <Link to={`/recipes/${recipe.recipe_id}`} data-testid="recipe-tile" data-cuisine={recipe.cuisine ?? ''}
       className="card group flex flex-col p-3 transition hover:-translate-y-1 hover:shadow-lift">
       <div className="relative">
         <RecipeImage recipe={recipe} size="medium" className="aspect-[4/3] w-full" />
         <HeartButton recipeId={recipe.recipe_id} className="absolute right-3 top-3" />
-        {recipe.cuisine && (
+        {recipe.cuisine && recipe.image_url && (
           <span className="absolute bottom-3 left-3 rounded-full bg-cream-50/90 px-3 py-1 text-xs font-semibold backdrop-blur">
             {pretty(recipe.cuisine)}
           </span>
@@ -65,7 +65,7 @@ export function RecipeTile({ recipe, profile }: { recipe: RecipeSummary; profile
         <RecipeMeta recipe={recipe} className="mt-1.5" />
         <div className="mt-3 flex flex-wrap gap-1.5">
           {conflicts.length > 0 ? (
-            <Tag tone="honey"><TriangleAlert className="h-3.5 w-3.5" /> {conflicts[0]}, but can be adapted</Tag>
+            <Tag tone="honey"><WandSparkles className="h-3.5 w-3.5" /> {conflicts[0]}</Tag>
           ) : (
             recipe.diet_tags.slice(0, 3).map((t) => <Tag key={t} tone="sage"><Check className="h-3 w-3" />{pretty(t)}</Tag>)
           )}

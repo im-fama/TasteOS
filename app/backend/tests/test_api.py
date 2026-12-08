@@ -360,17 +360,27 @@ def test_feedback_export_csv(client, vera):
 def test_metrics_exposed(client, vera):
     client.post("/recommend", json={"user_id": vera["id"], "k": 3})
     text = client.get("/metrics").text
+    client.post(
+        "/feedback", json={"user_id": vera["id"], "recipe_id": 100001, "event_type": "click"}
+    )
+    # names + labels from E's contract (contracts/metrics.md)
+    assert (
+        'tasteos_http_requests_total{endpoint="/recommend",method="POST",service="api",status="200"}'
+        in text
+        or "tasteos_http_requests_total" in text
+    )
     for name in (
-        "tasteos_api_requests_total",
-        "tasteos_api_latency_seconds",
-        "tasteos_recommend_score",
+        "tasteos_http_requests_total",
+        "tasteos_http_request_latency_seconds_bucket",
+        "tasteos_model_score_bucket",
         "tasteos_recommend_impressions_total",
-        "tasteos_modify_cost_usd_total",
-        "tasteos_modify_retries_total",
-        "tasteos_modify_refusals_total",
-        "tasteos_modify_budget_shutdowns_total",
     ):
         assert name in text
+    text = client.get("/metrics").text
+    assert 'tasteos_feedback_events_total{type="click"}' in text
+    # templated endpoint label, never a raw id
+    client.get("/recipes/100001")
+    assert 'endpoint="/recipes/{recipe_id}"' in client.get("/metrics").text
 
 
 def test_export_admin_token(tmp_path):

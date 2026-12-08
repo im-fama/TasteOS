@@ -2,14 +2,14 @@ import { ArrowRight, Eye, EyeOff, Quote } from 'lucide-react'
 import { useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api } from '../api'
-import { Button, Logo, RecipeImage } from '../components/ui'
+import { SHOWCASE, type Showcase } from '../brand'
+import { Button, Logo } from '../components/ui'
 import { useSession } from '../session'
-import type { AuthResponse, Recipe, User } from '../types'
+import type { AuthResponse, User } from '../types'
 
 /** Split-screen shell shared by /login and /signup. */
-function AuthShell({ title, subtitle, children, photoId, quote }: { title: string; subtitle: string; children: ReactNode; photoId: number; quote: string }) {
-  const [photo, setPhoto] = useState<Recipe | null>(null)
-  useEffect(() => { api.recipe(photoId).then(setPhoto).catch(() => {}) }, [photoId])
+function AuthShell({ title, subtitle, children, photo, quote }: { title: string; subtitle: string; children: ReactNode; photo: Showcase; quote: string }) {
+  const [failed, setFailed] = useState(false)
 
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
@@ -24,14 +24,18 @@ function AuthShell({ title, subtitle, children, photoId, quote }: { title: strin
       </div>
       <div className="relative hidden p-4 lg:block">
         <div className="relative h-full overflow-hidden rounded-[2rem]">
-          {photo ? <RecipeImage recipe={photo} size="full" className="h-full w-full" rounded="" /> : <div className="h-full bg-cream-200" />}
+          {failed ? (
+            <div className="h-full bg-gradient-to-br from-honey-200 via-cream-200 to-sage-200" />
+          ) : (
+            <img src={photo.image} alt="" onError={() => setFailed(true)} className="h-full w-full object-cover" />
+          )}
           <div className="absolute inset-0 bg-gradient-to-t from-ink-900/80 via-ink-900/10 to-transparent" />
           <figure className="absolute inset-x-10 bottom-10 text-cream-50">
             <Quote className="h-8 w-8 text-honey-300" />
             <blockquote className="mt-3 font-display text-3xl leading-snug">
               “{quote}”
             </blockquote>
-            <figcaption className="mt-4 text-sm text-cream-200">{photo?.name ?? ''} · ready in {photo?.minutes ?? 30} min</figcaption>
+            <figcaption className="mt-4 text-sm text-cream-200">{photo.name} · ready in {photo.minutes} min</figcaption>
           </figure>
         </div>
       </div>
@@ -127,7 +131,7 @@ export function Login() {
   const [password, setPassword] = useState('')
   const { error, busy, run } = useAuthSubmit()
   return (
-    <AuthShell title="Welcome back" subtitle="Log in to see what's cooking for you today." photoId={100014} quote="It turned my half-empty fridge into shakshuka on a Tuesday night.">
+    <AuthShell title="Welcome back" subtitle="Log in to see what's cooking for you today." photo={SHOWCASE.login} quote="It turned my half-empty fridge into shakshuka on a Tuesday night.">
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => api.login(email, password)) }}>
         <Field label="Email">
           <input className="input" type="email" autoComplete="email" required value={email}
@@ -158,7 +162,7 @@ export function Signup() {
   const { error, busy, run } = useAuthSubmit()
   const st = strength(password)
   return (
-    <AuthShell title="Create your account" subtitle="Personal recommendations in under a minute." photoId={100013} quote="Finally, a recipe app that remembers I can't eat gluten.">
+    <AuthShell title="Create your account" subtitle="Personal recommendations in under a minute." photo={SHOWCASE.signup} quote="Finally, a recipe app that remembers I can't eat gluten.">
       <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); run(() => api.signup(name, email, password)) }}>
         <Field label="Your name">
           <input className="input" autoComplete="given-name" required maxLength={80} value={name}

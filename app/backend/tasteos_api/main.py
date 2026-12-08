@@ -68,11 +68,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         st.engine = make_engine(settings.database_url)
         Base.metadata.create_all(st.engine)
         st.SessionLocal = make_sessionmaker(st.engine)
-        st.catalog = Catalog.load(settings.catalog_path)
+        st.catalog = Catalog.load_first(settings.catalog_path)
         st.recommender, st.recommender_error = load_recommender(
             settings.recommender_backend, st.catalog, settings.mlflow_model_uri
         )
         st.modifier, st.modifier_error = load_modifier(settings.modifier_backend)
+        st.app_emits_llm_metrics = metrics.ensure_llm_metrics()
         st.fallback_recommender = MockRecommender(st.catalog)
         st.fallback_modifier = MockModifier()
         if settings.seed_demo:
@@ -112,9 +113,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         try:
             response = await call_next(request)
         except Exception:
-            route = getattr(request.scope.get("route"), "path", "unmatched")
-            metrics.ERRORS.labels(route).inc()
-            metrics.REQUESTS.labels(request.method, route, "500").inc()
+            endpoint = getattr(request.scope.get("route"), "path", "unmatched")
+            metrics.REQUESTS.labels(metrics.SERVICE, endpoint, request.method, "500").inc()
             log.exception("unhandled error", extra={"request_id": rid, "path": request.url.path})
             return JSONResponse(
                 {"detail": "internal server error", "request_id": rid},
@@ -122,19 +122,21 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 headers={"X-Request-ID": rid},
             )
         elapsed = time.perf_counter() - start
-        route = getattr(request.scope.get("route"), "path", "unmatched")
-        metrics.REQUESTS.labels(request.method, route, str(response.status_code)).inc()
-        metrics.LATENCY.labels(request.method, route).observe(elapsed)
-        if response.status_code >= 500:
-            metrics.ERRORS.labels(route).inc()
+        # route template (e.g. /recipes/{recipe_id}) keeps label cardinality bounded
+        endpoint = getattr(request.scope.get("route"), "path", "unmatched")
         response.headers["X-Request-ID"] = rid
-        if route not in ("/metrics", "/health"):
+        if endpoint != "/metrics":
+            metrics.REQUESTS.labels(
+                metrics.SERVICE, endpoint, request.method, str(response.status_code)
+            ).inc()
+            metrics.LATENCY.labels(metrics.SERVICE, endpoint).observe(elapsed)
+        if endpoint not in ("/metrics", "/health"):
             log.info(
                 "request",
                 extra={
                     "request_id": rid,
                     "method": request.method,
-                    "route": route,
+                    "route": endpoint,
                     "status": response.status_code,
                     "latency_ms": round(elapsed * 1000, 2),
                 },

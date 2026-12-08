@@ -12,6 +12,15 @@ Columns understood (anything else is ignored):
 ``[quantity, name]`` pairs (sample format). List-valued CSV cells may be JSON or
 Python-repr strings (Food.com style). If ``diet_tags``/``allergens`` are missing
 they are derived with the mock tagger, so the app always has them.
+
+A's data-v1 (contracts/data_schema.md) is read natively:
+* ``is_vegan`` / ``is_vegetarian`` / ``is_pescatarian`` / ``is_gluten_free`` /
+  ``is_dairy_free`` flags become diet tags. Safety first: a diet tag is kept only if
+  A's flag AND the app's own tagger agree, so neither can let unsafe food through.
+* ``is_gluten_free`` / ``is_dairy_free`` / ``is_egg_free`` / ``is_nut_free`` = False add
+  the matching allergen. Halal is not in data-v1, so it comes from the app's tagger.
+* lower-case Food.com text is tidied for display (title-case names, capitalised steps),
+  cuisine aliases are mapped onto the app vocabulary, ``course`` is kept.
 """
 
 from __future__ import annotations
@@ -20,12 +29,14 @@ import ast
 import csv
 import json
 import logging
+import math
+import re
 from collections.abc import Iterable
 from pathlib import Path
 from typing import Any
 
 from .adapters.kb import normalise, tag_ingredients
-from .vocab import CUISINES
+from .vocab import CUISINE_ALIASES, CUISINES, DIETS
 
 log = logging.getLogger(__name__)
 
@@ -61,6 +72,102 @@ def _num(value: Any, cast, default=None):
         return default
 
 
+_A_DIET_FLAGS = {
+    "is_vegan": "vegan",
+    "is_vegetarian": "vegetarian",
+    "is_pescatarian": "pescatarian",
+    "is_gluten_free": "gluten-free",
+    "is_dairy_free": "dairy-free",
+}
+_A_ALLERGEN_FLAGS = {"is_gluten_free": "gluten", "is_dairy_free": "dairy", "is_egg_free": "egg"}
+_ROMAN = {"ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii"}
+_SMALL_WORDS = {
+    "a",
+    "an",
+    "and",
+    "as",
+    "at",
+    "but",
+    "by",
+    "for",
+    "in",
+    "n",
+    "of",
+    "on",
+    "or",
+    "the",
+    "to",
+    "with",
+}
+
+
+def _truthy(v: Any) -> bool:
+    if isinstance(v, str):
+        return v.strip().lower() in {"1", "true", "yes"}
+    return bool(v)
+
+
+def _title(name: str) -> str:
+    """'mom s best chicken and rice' -> 'Mom's Best Chicken and Rice' (Food.com names are lower-case)."""
+    if not name or name != name.lower():
+        return name
+    name = re.sub(r"\b(\w+) s\b", r"\1's", name)
+    # "d i y rice milk" -> "DIY rice milk"
+    name = re.sub(r"\b(?:[a-z] )+[a-z]\b", lambda m: m.group(0).replace(" ", "").upper(), name)
+    words = name.split()
+    out = [
+        w.upper() if w in _ROMAN else w if (i and w in _SMALL_WORDS) else w[:1].upper() + w[1:]
+        for i, w in enumerate(words)
+    ]
+    return " ".join(out)
+
+
+def _sentence(text: str) -> str:
+    text = re.sub(r"\s+([,.;:!?)])", r"\1", re.sub(r"\s+", " ", text.strip()))
+    text = re.sub(r"\(\s+", "(", text)
+    return text[:1].upper() + text[1:]
+
+
+def _cuisine(raw: dict[str, Any]) -> str | None:
+    c = str(raw.get("cuisine") or "").strip().lower()
+    c = CUISINE_ALIASES.get(c, c)
+    if c in CUISINES:
+        return c
+    tags = {str(t).lower() for t in _as_list(raw.get("tags"))}  # Food.com free-form tags
+    for t in tags:
+        t = CUISINE_ALIASES.get(t, t)
+        if t in CUISINES:
+            return t
+    return None
+
+
+def _diets_and_allergens(
+    raw: dict[str, Any], ingredients: list[str]
+) -> tuple[list[str], list[str]]:
+    has_lists = "diet_tags" in raw or "allergens" in raw
+    if has_lists:
+        return [str(t) for t in _as_list(raw.get("diet_tags"))], [
+            str(t) for t in _as_list(raw.get("allergens"))
+        ]
+    own_diets, own_allergens = tag_ingredients(ingredients, str(raw.get("name") or ""))
+    if not any(k in raw for k in _A_DIET_FLAGS):
+        return own_diets, own_allergens
+    # A's data-v1 flags, intersected with the app's tagger (safety first)
+    a_diets = {d for flag, d in _A_DIET_FLAGS.items() if _truthy(raw.get(flag))}
+    diets = [d for d in DIETS if d in own_diets and (d in a_diets or d == "halal")]
+    allergens = set(own_allergens)
+    for flag, allergen in _A_ALLERGEN_FLAGS.items():
+        if flag in raw and not _truthy(raw[flag]):
+            allergens.add(allergen)
+    if (
+        "is_nut_free" in raw
+        and not _truthy(raw["is_nut_free"])
+        and not allergens & {"peanut", "tree-nut"}
+    ):
+        allergens.add("tree-nut")
+    return diets, sorted(allergens)
+
+
 def normalise_recipe(raw: dict[str, Any]) -> dict[str, Any]:
     rid = raw.get("recipe_id", raw.get("id"))
     if rid is None:
@@ -79,31 +186,32 @@ def normalise_recipe(raw: dict[str, Any]) -> dict[str, Any]:
     if not ingredients_raw:
         ingredients_raw = list(ingredients)
 
-    diet_tags = [str(t) for t in _as_list(raw.get("diet_tags"))]
-    allergens = [str(t) for t in _as_list(raw.get("allergens"))]
-    if "diet_tags" not in raw and "allergens" not in raw:
-        diet_tags, allergens = tag_ingredients(ingredients)
-
-    cuisine = raw.get("cuisine")
-    if not cuisine:  # Food.com keeps cuisine inside its free-form tags
-        tags = {str(t).lower() for t in _as_list(raw.get("tags"))}
-        cuisine = next((c for c in CUISINES if c in tags), None)
+    diet_tags, allergens = _diets_and_allergens(raw, ingredients)
+    course = str(raw.get("course") or "").strip().lower() or None
 
     return {
         "recipe_id": int(rid),
-        "name": str(raw.get("name") or f"Recipe {rid}").strip(),
-        "description": str(raw.get("description") or "").strip(),
+        "name": _title(re.sub(r"\s+", " ", str(raw.get("name") or f"Recipe {rid}").strip())),
+        "description": _sentence(str(raw.get("description") or "")),
         "minutes": _num(raw.get("minutes"), int),
-        "cuisine": cuisine,
+        "cuisine": _cuisine(raw),
+        "course": None if course == "other" else course,
         "ingredients": ingredients,
         "ingredients_raw": ingredients_raw,
-        "steps": [str(s) for s in _as_list(raw.get("steps"))],
+        "steps": [_sentence(str(s)) for s in _as_list(raw.get("steps")) if str(s).strip()],
         "diet_tags": diet_tags,
         "allergens": allergens,
         "avg_rating": _num(raw.get("avg_rating"), float),
         "n_ratings": _num(raw.get("n_ratings"), int, 0),
         "image_url": raw.get("image_url") or None,
     }
+
+
+def popularity(r: dict[str, Any]) -> float:
+    """Bayesian-smoothed rating, so one 5-star review does not beat 200 4.8-star ones."""
+    n = r.get("n_ratings") or 0
+    avg = r.get("avg_rating") or 0.0
+    return (avg * n + 4.0 * 5) / (n + 5) + math.log1p(n) * 0.01
 
 
 class Catalog:
@@ -113,6 +221,7 @@ class Catalog:
         for r in recipes:
             rec = normalise_recipe(r)
             self._by_id[rec["recipe_id"]] = rec
+        self.courses: list[str] = sorted({r["course"] for r in self._by_id.values() if r["course"]})
         self.vocabulary: list[str] = sorted(
             {i for r in self._by_id.values() for i in r["ingredients"]}
         )
@@ -137,6 +246,22 @@ class Catalog:
         log.info("catalog loaded", extra={"recipes": len(cat), "source": str(p)})
         return cat
 
+    @classmethod
+    def load_first(cls, paths: str) -> Catalog:
+        """CATALOG_PATH may list several candidates (comma separated); the first that exists wins.
+
+        Deployments use "full data-v1, else A's committed sample", and if neither is present
+        (e.g. DVC not pulled yet) the bundled sample keeps the app up instead of crashing.
+        """
+        from .config import DEFAULT_CATALOG
+
+        candidates = [c.strip() for c in paths.split(",") if c.strip()]
+        for c in candidates:
+            if Path(c).exists():
+                return cls.load(c)
+        log.warning("no catalogue found, using bundled sample", extra={"tried": candidates})
+        return cls.load(DEFAULT_CATALOG)
+
     # -- queries ---------------------------------------------------------
     def __len__(self) -> int:
         return len(self._by_id)
@@ -155,11 +280,14 @@ class Catalog:
         q: str | None = None,
         diets: Iterable[str] = (),
         cuisine: str | None = None,
+        course: str | None = None,
+        exclude_allergens: Iterable[str] = (),
         limit: int = 20,
         offset: int = 0,
     ) -> tuple[int, list[dict[str, Any]]]:
         ql = (q or "").strip().lower()
         diets = list(diets)
+        banned = set(exclude_allergens)
         hits = []
         for r in self._by_id.values():
             if ql and ql not in r["name"].lower() and not any(ql in i for i in r["ingredients"]):
@@ -168,8 +296,12 @@ class Catalog:
                 continue
             if cuisine and r["cuisine"] != cuisine:
                 continue
+            if course and r["course"] != course:
+                continue
+            if banned & set(r["allergens"]):
+                continue
             hits.append(r)
-        hits.sort(key=lambda r: (-(r["avg_rating"] or 0), r["name"]))
+        hits.sort(key=lambda r: (-popularity(r), r["name"]))
         return len(hits), hits[offset : offset + limit]
 
     def suggest_ingredients(self, q: str, limit: int = 15) -> list[str]:

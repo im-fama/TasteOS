@@ -166,11 +166,12 @@ def prometheus_metrics() -> Response:
 
 
 @router.get("/meta", response_model=Meta, tags=["system"])
-def meta() -> Meta:
+def meta(catalog: Catalog = Depends(get_catalog)) -> Meta:
     return Meta(
         diets=list(DIETS),
         allergens=list(ALLERGENS),
         cuisines=list(CUISINES),
+        courses=catalog.courses,
         event_types=list(EVENT_TYPES),
     )
 
@@ -306,11 +307,23 @@ def list_recipes(
     q: str | None = None,
     diet: list[str] = Query(default=[]),
     cuisine: str | None = None,
+    course: str | None = None,
+    exclude_allergen: list[str] = Query(
+        default=[], description="Hide recipes with these allergens"
+    ),
     limit: int = Query(20, ge=1, le=100),
     offset: int = Query(0, ge=0),
     catalog: Catalog = Depends(get_catalog),
 ) -> RecipePage:
-    total, hits = catalog.search(q=q, diets=diet, cuisine=cuisine, limit=limit, offset=offset)
+    total, hits = catalog.search(
+        q=q,
+        diets=diet,
+        cuisine=cuisine,
+        course=course,
+        exclude_allergens=exclude_allergen,
+        limit=limit,
+        offset=offset,
+    )
     return RecipePage(total=total, items=[RecipeSummary.model_validate(h) for h in hits])
 
 
@@ -394,7 +407,7 @@ def recommend(
     metrics.RECOMMEND_REQUESTS.labels(version, str(fallback).lower()).inc()
     metrics.RECOMMEND_IMPRESSIONS.inc(len(items))
     for i in items:
-        metrics.RECOMMEND_SCORE.observe(i.score)
+        metrics.MODEL_SCORE.observe(min(max(i.score, 0.0), 1.0))
     return RecommendResponse(request_id=rid, model_version=version, user_id=user.id, items=items)
 
 
@@ -418,6 +431,7 @@ def modify(
 
     constraints = body.constraints.model_dump()
     t0 = time.perf_counter()
+    fallback_reason = "llm_unavailable"
     try:
         out = st.modifier.modify(body.recipe_id, constraints, recipe)
         version = out.get("version") or st.modifier.version
@@ -425,12 +439,9 @@ def modify(
         log.exception("modifier failed; serving rules-only mock", extra={"request_id": rid})
         out = st.fallback_modifier.modify(body.recipe_id, constraints, recipe)
         out["notice"] = "The AI rewriter is unavailable, so this is a rules-only version."
+        out["fallback_used"] = True
         version = st.fallback_modifier.version + "+fallback"
-        out.setdefault("usage", {})
-        out["usage"].setdefault("retry_count", 0)
-        out["usage"].setdefault("refusal", True)
-        out["usage"].setdefault("refusal_reason", "modifier_exception")
-        out["usage"].setdefault("budget_status", "ok")
+        fallback_reason = "error"
     elapsed = time.perf_counter() - t0
 
     resp = ModifyResponse(
@@ -448,15 +459,13 @@ def modify(
     metrics.MODIFY_REQUESTS.labels(
         version, str(resp.guardrail.passed).lower(), str(resp.fallback_used).lower()
     ).inc()
-    metrics.MODIFY_TOKENS.labels("prompt").inc(resp.usage.prompt_tokens)
-    metrics.MODIFY_TOKENS.labels("completion").inc(resp.usage.completion_tokens)
-    metrics.MODIFY_COST.inc(resp.usage.cost_usd)
-    metrics.MODIFY_LATENCY.observe(resp.usage.latency_ms / 1000)
-    metrics.MODIFY_RETRIES.inc(resp.usage.retry_count)
-    if resp.usage.refusal:
-        metrics.MODIFY_REFUSALS.labels(resp.usage.refusal_reason or "unknown").inc()
-    if resp.usage.budget_status in {"daily_budget_shutdown", "request_cost_ceiling"}:
-        metrics.MODIFY_BUDGET_SHUTDOWN.inc()
+    metrics.MODIFY_LATENCY.observe(elapsed)
+    if getattr(st, "app_emits_llm_metrics", False) and metrics.LLM.tokens is not None:
+        metrics.LLM.tokens.labels("prompt").inc(resp.usage.prompt_tokens)
+        metrics.LLM.tokens.labels("completion").inc(resp.usage.completion_tokens)
+        metrics.LLM.cost.inc(resp.usage.cost_usd)
+        if resp.fallback_used:
+            metrics.LLM.fallback.labels(fallback_reason).inc()
     log.info(
         "modify",
         extra={

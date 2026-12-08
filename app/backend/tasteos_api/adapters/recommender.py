@@ -29,6 +29,7 @@ import importlib
 import json
 import logging
 import math
+import re
 from collections.abc import Callable
 from typing import Any, Protocol
 
@@ -36,6 +37,9 @@ from ..catalog import Catalog
 from ..vocab import STAPLES
 
 log = logging.getLogger(__name__)
+_CONDIMENT = re.compile(
+    r"(sauce|dressing|vinaigrette|marinade|rub|seasoning|syrup|dip|spread|mix)"
+)
 
 
 class Recommender(Protocol):
@@ -83,6 +87,9 @@ class MockRecommender:
             own = ratings.get(r["recipe_id"])
             own_adj = 0.0 if own is None else (own - 3) * 0.05
             score = 0.45 * pantry_ratio + 0.2 * cuisine_hit + 0.15 * liked_hit + 0.2 * pop + own_adj
+            # a feed of dishes, not condiments or drinks (data-v1 has many sauces/beverages)
+            if r.get("course") == "beverages" or _CONDIMENT.search(r["name"].lower()):
+                score *= 0.5
             reasons = []
             if liked_hit:
                 reasons.append("Has ingredients you like")

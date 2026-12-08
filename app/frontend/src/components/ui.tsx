@@ -1,4 +1,4 @@
-import { CakeSlice, ChartNoAxesColumnIncreasing, CircleAlert, Clock, CookingPot, CupSoda, Heart, LoaderCircle, Salad, Sandwich, Soup, Star, X } from 'lucide-react'
+import { CakeSlice, ChartNoAxesColumnIncreasing, CircleAlert, Clock, CookingPot, Croissant, CupSoda, EggFried, Heart, LoaderCircle, Salad, Sandwich, Soup, Star, UtensilsCrossed, X, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
@@ -36,29 +36,93 @@ export function Logo({ className = '', to = '/' }: { className?: string; to?: st
 
 // ---------------------------------------------------------------- imagery
 
-const FALLBACK_TONES = [
-  'from-honey-100 via-cream-100 to-honey-200 text-honey-600',
-  'from-sage-100 via-cream-100 to-sage-200 text-sage-600',
-  'from-cream-200 via-cream-100 to-honey-100 text-honey-700',
-  'from-sage-50 via-cream-100 to-honey-100 text-sage-700',
+/** Cover palettes for recipes without a photo (data-v1 has none). Deterministic per recipe. */
+const COVER_TONES = [
+  'bg-honey-100 text-honey-700',
+  'bg-sage-100 text-sage-700',
+  'bg-cream-200 text-ink-700',
+  'bg-ink-900 text-honey-300',
+  'bg-sage-600 text-cream-50',
+  'bg-honey-300 text-ink-900',
 ]
 
+const COURSES: Record<string, { label: string; icon: LucideIcon }> = {
+  'main-dish': { label: 'Main', icon: UtensilsCrossed },
+  desserts: { label: 'Dessert', icon: CakeSlice },
+  'side-dishes': { label: 'Side', icon: Salad },
+  appetizers: { label: 'Starter', icon: Sandwich },
+  breakfast: { label: 'Breakfast', icon: EggFried },
+  breads: { label: 'Bakery', icon: Croissant },
+  lunch: { label: 'Lunch', icon: Sandwich },
+  'soups-stews': { label: 'Soup & stew', icon: Soup },
+  beverages: { label: 'Drink', icon: CupSoda },
+  salads: { label: 'Salad', icon: Salad },
+}
+
+export const courseLabel = (course?: string | null) => (course ? COURSES[course]?.label ?? pretty(course) : null)
+
 /** Pick a line icon that matches the kind of dish. */
-function dishIcon(name: string) {
+function dishIcon(name: string, course?: string | null): LucideIcon {
+  if (course && COURSES[course]) return COURSES[course].icon
   const n = name.toLowerCase()
   if (/soup|stew|curry|korma|dal|chili|bolognese|masala/.test(n)) return Soup
   if (/salad|bowl|quinoa/.test(n)) return Salad
-  if (/cookie|cake|pudding|pancake|dessert/.test(n)) return CakeSlice
-  if (/smoothie|shake|drink/.test(n)) return CupSoda
+  if (/cookie|cake|pudding|pie|brownie|dessert|muffin/.test(n)) return CakeSlice
+  if (/smoothie|shake|drink|punch|lemonade|tea|coffee|cocktail/.test(n)) return CupSoda
+  if (/bread|roll|bun|scone|croissant|biscuit/.test(n)) return Croissant
+  if (/egg|omelet|pancake|waffle|breakfast/.test(n)) return EggFried
   if (/taco|toast|wrap|pita|burger|sandwich/.test(n)) return Sandwich
   return CookingPot
 }
 
-/** Recipe photo with a designed fallback when the catalogue has no image. */
+type CoverRecipe = Pick<RecipeSummary, 'recipe_id' | 'name' | 'image_url'> & {
+  cuisine?: string | null
+  course?: string | null
+}
+
+/** A designed cookbook-style cover, used when the catalogue has no photo. */
+function RecipeCover({ recipe, size, className, rounded }: {
+  recipe: CoverRecipe; size: 'small' | 'medium' | 'full'; className: string; rounded: string
+}) {
+  const tone = COVER_TONES[recipe.recipe_id % COVER_TONES.length]
+  const Icon = dishIcon(recipe.name, recipe.course)
+  const course = courseLabel(recipe.course)
+  const cuisine = recipe.cuisine ? pretty(recipe.cuisine) : null
+  const kicker = [cuisine, course].filter(Boolean).join(' · ')
+  return (
+    <div aria-hidden className={cx('relative isolate overflow-hidden', tone, rounded, className)}>
+      {/* fine dot texture + soft light, so flat colour reads as a deliberate cover */}
+      <span className="absolute inset-0 -z-10 opacity-[0.12] [background-image:radial-gradient(currentColor_1px,transparent_1.2px)] [background-size:14px_14px]" />
+      <span className="absolute -right-1/4 -top-1/3 -z-10 h-[90%] w-[70%] rounded-full bg-white/10 blur-2xl" />
+      {size === 'small' ? (
+        <span className="flex h-full w-full items-center justify-center">
+          <Icon className="h-6 w-6" strokeWidth={1.5} />
+        </span>
+      ) : size === 'medium' ? (
+        <span className="flex h-full w-full flex-col justify-between p-4">
+          <Icon className="h-7 w-7 opacity-90" strokeWidth={1.4} />
+          {kicker && <span className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] opacity-75">{kicker}</span>}
+        </span>
+      ) : (
+        <span className="relative flex h-full w-full flex-col justify-between p-6 sm:p-8">
+          <Icon className="pointer-events-none absolute -bottom-[12%] -right-[6%] h-[75%] w-auto opacity-[0.12]" strokeWidth={0.9} />
+          <span className="flex items-start justify-between">
+            {kicker ? <span className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{kicker}</span> : <span />}
+          </span>
+          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-current/15 backdrop-blur-sm">
+            <Icon className="h-8 w-8" strokeWidth={1.4} />
+          </span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+/** Recipe photo with a designed cover when the catalogue has no image. */
 export function RecipeImage({
   recipe, size = 'medium', className = '', rounded = 'rounded-2xl',
 }: {
-  recipe: Pick<RecipeSummary, 'recipe_id' | 'name' | 'image_url'> & { cuisine?: string | null }
+  recipe: CoverRecipe
   size?: 'small' | 'medium' | 'full'
   className?: string
   rounded?: string
@@ -69,24 +133,7 @@ export function RecipeImage({
       ? `${recipe.image_url}/${size}`
       : recipe.image_url
     : null
-  if (!src || failed) {
-    const tone = FALLBACK_TONES[recipe.recipe_id % FALLBACK_TONES.length]
-    const Icon = dishIcon(recipe.name)
-    const big = size !== 'small'
-    return (
-      <div aria-hidden
-        className={cx('relative flex flex-col items-center justify-center gap-2 overflow-hidden bg-gradient-to-br', tone, rounded, className)}>
-        <span className="absolute -right-6 -top-6 h-1/2 w-1/2 rounded-full bg-cream-50/50" />
-        <span className="absolute -bottom-8 -left-4 h-1/2 w-1/2 rounded-full bg-cream-50/40" />
-        <span className={cx('relative flex items-center justify-center rounded-full bg-cream-50/80 shadow-soft', big ? 'h-16 w-16' : 'h-10 w-10')}>
-          <Icon className={big ? 'h-8 w-8' : 'h-5 w-5'} strokeWidth={1.5} />
-        </span>
-        {big && recipe.cuisine && (
-          <span className="relative font-display text-sm italic opacity-80">{recipe.cuisine.replace('-', ' ')} kitchen</span>
-        )}
-      </div>
-    )
-  }
+  if (!src || failed) return <RecipeCover recipe={recipe} size={size} className={className} rounded={rounded} />
   return (
     <img src={src} alt={recipe.name} loading="lazy" onError={() => setFailed(true)}
       className={cx('object-cover', rounded, className)} />

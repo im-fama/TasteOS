@@ -445,6 +445,14 @@
             "title": "Allergens",
             "type": "array"
           },
+          "courses": {
+            "description": "Courses present in the catalogue",
+            "items": {
+              "type": "string"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
           "cuisines": {
             "items": {
               "type": "string"
@@ -915,6 +923,18 @@
             ],
             "title": "Avg Rating"
           },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "data-v1 course, e.g. main-dish, desserts",
+            "title": "Course"
+          },
           "cuisine": {
             "anyOf": [
               {
@@ -1047,6 +1067,18 @@
               }
             ],
             "title": "Avg Rating"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "data-v1 course, e.g. main-dish, desserts",
+            "title": "Course"
           },
           "cuisine": {
             "anyOf": [
@@ -1264,11 +1296,6 @@
       },
       "Usage": {
         "properties": {
-          "budget_status": {
-            "default": "ok",
-            "title": "Budget Status",
-            "type": "string"
-          },
           "completion_tokens": {
             "default": 0,
             "title": "Completion Tokens",
@@ -1288,47 +1315,9 @@
             "title": "Model",
             "type": "string"
           },
-          "prompt_hash": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Prompt Hash"
-          },
           "prompt_tokens": {
             "default": 0,
             "title": "Prompt Tokens",
-            "type": "integer"
-          },
-          "prompt_version": {
-            "default": "unknown",
-            "title": "Prompt Version",
-            "type": "string"
-          },
-          "refusal": {
-            "default": false,
-            "title": "Refusal",
-            "type": "boolean"
-          },
-          "refusal_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Refusal Reason"
-          },
-          "retry_count": {
-            "default": 0,
-            "minimum": 0.0,
-            "title": "Retry Count",
             "type": "integer"
           }
         },
@@ -2022,6 +2011,37 @@
                 }
               ],
               "title": "Cuisine"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course"
+            }
+          },
+          {
+            "description": "Hide recipes with these allergens",
+            "in": "query",
+            "name": "exclude_allergen",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Hide recipes with these allergens",
+              "items": {
+                "type": "string"
+              },
+              "title": "Exclude Allergen",
+              "type": "array"
             }
           },
           {

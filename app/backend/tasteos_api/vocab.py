@@ -17,9 +17,13 @@ ALLERGENS: tuple[str, ...] = get_args(Allergen)
 EVENT_TYPES: tuple[str, ...] = get_args(EventType)
 
 CUISINES: tuple[str, ...] = (
+    "african",
     "american",
+    "caribbean",
     "chinese",
+    "european",
     "french",
+    "german",
     "greek",
     "indian",
     "italian",
@@ -28,8 +32,47 @@ CUISINES: tuple[str, ...] = (
     "mediterranean",
     "mexican",
     "middle-eastern",
+    "south-american",
+    "spanish",
     "thai",
+    "vietnamese",
 )
+
+# Food.com / data-v1 cuisine values that map onto the vocabulary above.
+CUISINE_ALIASES: dict[str, str] = {
+    "southern-united-states": "american",
+    "northeastern-united-states": "american",
+    "midwestern": "american",
+    "tex-mex": "mexican",
+    "pakistani": "indian",
+    "moroccan": "african",
+    "ethiopian": "african",
+    "egyptian": "african",
+    "lebanese": "middle-eastern",
+    "turkish": "middle-eastern",
+    "iranian-persian": "middle-eastern",
+    "brazilian": "south-american",
+    "peruvian": "south-american",
+    "argentine": "south-american",
+    "cuban": "caribbean",
+    "jamaican": "caribbean",
+    "puerto-rican": "caribbean",
+    "british-columbian": "american",
+    "english": "european",
+    "irish": "european",
+    "scottish": "european",
+    "scandinavian": "european",
+    "dutch": "european",
+    "polish": "european",
+    "russian": "european",
+    "hungarian": "european",
+    "portuguese": "european",
+    "swiss": "european",
+    "austrian": "european",
+    "belgian": "european",
+    "korean": "korean",
+    "asian": "",
+}
 
 # Ingredients everyone is assumed to have; never reported as "missing".
 STAPLES: frozenset[str] = frozenset({"salt", "black pepper", "water"})

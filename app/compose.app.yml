@@ -1,8 +1,6 @@
-# App slice only: Postgres + API + web. Run from the repo root:
+# App slice only (Postgres + API + web), for working on the app without MLflow/Grafana.
+# The full stack is the root docker-compose.yml. Run from the repo root:
 #   docker compose -f app/compose.app.yml up --build
-# E's root docker-compose.yml can pull this in with:
-#   include:
-#     - app/compose.app.yml
 name: tasteos
 
 services:
@@ -23,7 +21,7 @@ services:
   api:
     build:
       context: ..
-      dockerfile: app/backend/Dockerfile
+      dockerfile: app/Dockerfile
     image: ${REGISTRY:-tasteos}/api:${TAG:-latest}
     environment:
       DATABASE_URL: postgresql+psycopg://tasteos:${POSTGRES_PASSWORD:-tasteos}@db:5432/tasteos
@@ -31,14 +29,14 @@ services:
       MODIFIER_BACKEND: ${MODIFIER_BACKEND:-mock}
       MLFLOW_TRACKING_URI: ${MLFLOW_TRACKING_URI:-}
       MLFLOW_MODEL_URI: ${MLFLOW_MODEL_URI:-models:/tasteos-recommender/Production}
-      MLFLOW_MODIFIER_MODEL_NAME: ${MLFLOW_MODIFIER_MODEL_NAME:-tasteos-modifier}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}   # consumed by C's genai package, not by the app
-      GEMINI_REQUEST_COST_CEILING_USD: ${GEMINI_REQUEST_COST_CEILING_USD:-0.02}
-      GEMINI_DAILY_BUDGET_USD: ${GEMINI_DAILY_BUDGET_USD:-5.0}
       SEED_DEMO: "true"
+      CATALOG_PATH: ${CATALOG_PATH:-/srv/data/processed/recipes.parquet,/srv/data/processed/sample/recipes_sample.parquet}
       SECRET_KEY: ${SECRET_KEY:-dev-insecure-secret-change-me}   # signs login tokens; set a real one when deployed
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}   # if set, /feedback/export needs header X-Admin-Token
       CORS_ORIGINS: http://localhost:${WEB_PORT:-8080}
+    volumes:
+      - ../data/processed:/srv/data/processed:ro
     depends_on:
       db:
         condition: service_healthy

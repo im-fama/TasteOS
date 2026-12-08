@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import csv
 
+import pytest
+
 from tasteos_api.adapters.kb import categories_of, find_swap, forbidden_categories, tag_ingredients
 from tasteos_api.adapters.modifier import MockModifier
 from tasteos_api.catalog import Catalog
@@ -67,8 +69,77 @@ def test_catalog_reads_foodcom_csv(tmp_path):
     cat = Catalog.load(path)
     r = cat.get(42)
     assert (
-        r["cuisine"] == "italian" and r["steps"] == ["boil", "serve"] and "vegan" in r["diet_tags"]
+        r["cuisine"] == "italian" and r["steps"] == ["Boil", "Serve"] and "vegan" in r["diet_tags"]
     )
+    assert r["name"] == "Test Soup"
+
+
+def test_catalog_reads_data_v1_flags():
+    """A's data-v1 rows: is_* flags, lower-case text, Food.com cuisine aliases."""
+    base = {
+        "recipe_id": 7,
+        "minutes": 20,
+        "tags": [],
+        "steps": ["mix , then bake ."],
+        "description": "",
+        "n_ratings": 3,
+        "avg_rating": 4.5,
+        "course": "main-dish",
+        "is_vegetarian": True,
+        "is_pescatarian": True,
+        "is_egg_free": True,
+        "is_nut_free": True,
+    }
+    cat = Catalog(
+        [
+            {
+                **base,
+                "recipe_id": 1,
+                "name": "mom s lentil soup ii",
+                "cuisine": "southern-united-states",
+                "ingredients": ["lentils", "onion"],
+                "is_vegan": True,
+                "is_gluten_free": True,
+                "is_dairy_free": True,
+            },
+            # A says vegan, but the app's tagger sees butter: safety wins, no vegan tag
+            {
+                **base,
+                "recipe_id": 2,
+                "name": "toast",
+                "cuisine": "other",
+                "ingredients": ["bread", "butter"],
+                "is_vegan": True,
+                "is_gluten_free": False,
+                "is_dairy_free": True,
+            },
+            {
+                **base,
+                "recipe_id": 3,
+                "name": "nut bar",
+                "cuisine": "other",
+                "ingredients": ["oats", "dates"],
+                "is_vegan": True,
+                "is_gluten_free": True,
+                "is_dairy_free": True,
+                "is_nut_free": False,
+            },
+        ]
+    )
+    soup, toast, bar = cat.get(1), cat.get(2), cat.get(3)
+    assert soup["name"] == "Mom's Lentil Soup II" and soup["cuisine"] == "american"
+    assert {"vegan", "gluten-free", "halal"} <= set(soup["diet_tags"]) and soup[
+        "course"
+    ] == "main-dish"
+    assert soup["steps"] == ["Mix, then bake."]
+    assert "vegan" not in toast["diet_tags"] and {"gluten", "dairy"} <= set(toast["allergens"])
+    assert toast["cuisine"] is None
+    assert "tree-nut" in bar["allergens"]
+
+
+def test_catalog_load_first_falls_back(tmp_path):
+    cat = Catalog.load_first(f"{tmp_path / 'missing.parquet'}, {tmp_path / 'also-missing.csv'}")
+    assert len(cat) >= 40  # bundled sample
 
 
 def test_every_sample_recipe_can_be_made_vegan():
@@ -110,243 +181,26 @@ def test_tokens_sign_and_expire():
     assert read_token("garbage", "k1") is None
 
 
-def test_genai_guardrail_rejects_diet_and_allergy_violations():
-    from genai.service import _guardrail
-
-    recipe = {
-        "name": "Test",
-        "ingredients": ["chickpeas"],
-        "ingredients_raw": ["chickpeas"],
-        "steps": ["Cook."],
-        "diet_tags": ["vegan"],
-        "allergens": [],
-    }
-    unsafe = {
-        "name": "Test",
-        "ingredients": ["chicken", "milk"],
-        "ingredients_raw": ["chicken", "milk"],
-        "steps": ["Cook chicken with milk."],
-    }
-    guardrail = _guardrail(
-        recipe,
-        unsafe,
-        {
-            "diets": ["vegan"],
-            "allergies": ["dairy"],
-            "exclude_ingredients": [],
-            "missing_ingredients": [],
-        },
-    )
-    assert guardrail["passed"] is False
-    assert any("chicken" in violation for violation in guardrail["violations"])
-    assert unsafe["diet_tags"]
+@pytest.mark.parametrize(
+    "ingredients,name,not_diet",
+    [
+        (["elk roast", "onion"], "elk roast", "vegetarian"),  # mislabelled vegan in data-v1
+        (["chuck roast", "onion soup mix"], "country chuck roast", "vegetarian"),
+        (["cornish hens", "butter"], "baked cornish game hens", "vegetarian"),
+        (["flounder fillets"], "baked flounder", "vegetarian"),
+        (["lemon juice", "olive oil"], "piri piri sauce for chicken", "vegan"),  # from the name
+        (["marshmallows", "coconut"], "rocky road", "halal"),  # gelatin
+        (["vanilla wafers", "prepared vanilla pudding"], "easy tiramisu", "vegan"),
+    ],
+)
+def test_tagger_catches_animal_products(ingredients, name, not_diet):
+    diets, _ = tag_ingredients(ingredients, name)
+    assert not_diet not in diets
 
 
-def test_genai_rules_first_uses_c_substitution_knowledge():
-    from genai.service import _rules_first
-
-    cat = Catalog.load(DEFAULT_CATALOG)
-    baseline = _rules_first(cat.get(100003), {"diets": ["vegan"]})
-    assert "chicken breast" not in baseline["ingredients"]
-    assert "firm tofu" in baseline["ingredients"] or "chickpeas" in baseline["ingredients"]
-    assert "heavy cream" not in baseline["ingredients"]
-    assert "coconut cream" in baseline["ingredients"]
-    assert any(diff["action"] == "replace" for diff in baseline["_diff"])
-
-
-def test_genai_rules_first_honors_missing_and_excluded_items():
-    from genai.service import _rules_first
-
-    cat = Catalog.load(DEFAULT_CATALOG)
-    baseline = _rules_first(
-        cat.get(100002),
-        {
-            "diets": ["gluten-free"],
-            "exclude_ingredients": ["bacon"],
-            "missing_ingredients": ["parmesan"],
-        },
-    )
-    assert "bacon" not in baseline["ingredients"]
-    assert "parmesan" not in baseline["ingredients"]
-    assert "spaghetti" not in baseline["ingredients"]
-    assert any(
-        "gluten" in ingredient or "zucchini" in ingredient for ingredient in baseline["ingredients"]
-    )
-
-
-def test_genai_guardrail_uses_tagged_diets_and_allergens():
-    from genai.service import _guardrail
-
-    recipe = {
-        "name": "Test",
-        "ingredients": ["rice"],
-        "ingredients_raw": ["rice"],
-        "steps": ["Cook."],
-        "diet_tags": ["vegan"],
-        "allergens": [],
-    }
-    unsafe = {
-        "name": "Test",
-        "ingredients": ["rice", "shrimp", "soy sauce"],
-        "ingredients_raw": ["rice", "shrimp", "soy sauce"],
-        "steps": ["Cook all ingredients."],
-    }
-    guardrail = _guardrail(
-        recipe,
-        unsafe,
-        {
-            "diets": ["vegan", "gluten-free"],
-            "allergies": ["shellfish", "soy"],
-            "exclude_ingredients": [],
-            "missing_ingredients": [],
-        },
-    )
-    assert guardrail["passed"] is False
-    assert any("shellfish" in violation for violation in guardrail["violations"])
-    assert any("soy" in violation for violation in guardrail["violations"])
-
-
-def test_genai_mocked_llm_retries_once_after_guardrail_failure():
-    from unittest.mock import patch
-
-    from genai.service import modify
-
-    from tasteos_api.config import DEFAULT_CATALOG
-
-    cat = Catalog.load(DEFAULT_CATALOG)
-    recipe = cat.get(100003)
-    unsafe = {
-        "name": "Unsafe",
-        "ingredients": ["chicken breast", "heavy cream"],
-        "ingredients_raw": ["600 g chicken breast", "120 ml heavy cream"],
-        "steps": ["Cook chicken and cream."],
-        "diff": [],
-    }
-    safe = {
-        "name": "Safe",
-        "ingredients": ["firm tofu", "coconut cream", "tomato", "rice"],
-        "ingredients_raw": ["firm tofu", "coconut cream", "tomato", "rice"],
-        "steps": ["Cook tofu and coconut cream with tomato; serve with rice."],
-        "diff": [],
-    }
-
-    with patch(
-        "genai.service._call_gemini",
-        side_effect=[
-            (unsafe, "gemini-test", 10, 20),
-            (safe, "gemini-test", 10, 20),
-        ],
-    ) as call:
-        out = modify(100003, {"diets": ["vegan"]}, recipe)
-    assert call.call_count == 2
-    assert out["guardrail"]["passed"] is True
-    assert out["fallback_used"] is False
-    assert out["usage"]["prompt_tokens"] == 20
-
-
-def test_genai_llm_failure_returns_rules_fallback():
-    from unittest.mock import patch
-
-    from genai.service import modify
-
-    from tasteos_api.config import DEFAULT_CATALOG
-
-    cat = Catalog.load(DEFAULT_CATALOG)
-    with patch("genai.service._call_gemini", side_effect=RuntimeError("Gemini down")):
-        out = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
-    assert out["fallback_used"] is True
-    assert out["guardrail"]["passed"] is True
-    assert "rules-only" in out["notice"].lower()
-
-
-def test_genai_request_cost_ceiling_returns_rules_fallback():
-    from unittest.mock import patch
-
-    from genai import budget
-    from genai.service import modify
-
-    budget.reset_for_tests()
-    cat = Catalog.load(DEFAULT_CATALOG)
-    with patch.dict(
-        "os.environ",
-        {
-            "GEMINI_REQUEST_COST_CEILING_USD": "0.00000001",
-            "GEMINI_DAILY_BUDGET_USD": "5",
-        },
-    ), patch(
-        "genai.service._call_gemini",
-        return_value=(
-            {
-                "name": "Safe",
-                "ingredients": ["firm tofu", "coconut cream"],
-                "ingredients_raw": ["firm tofu", "coconut cream"],
-                "steps": ["Cook tofu with coconut cream."],
-                "diff": [],
-            },
-            "gemini-test",
-            100,
-            100,
-        ),
-    ) as call:
-        out = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
-    assert call.call_count == 1
-    assert out["fallback_used"] is True
-    assert out["usage"]["refusal"] is True
-    assert out["usage"]["budget_status"] == "request_cost_ceiling"
-    assert out["usage"]["refusal_reason"] == "request_cost_ceiling"
-
-
-def test_genai_daily_budget_shutdown_blocks_future_calls():
-    from unittest.mock import patch
-
-    from genai import budget
-    from genai.service import modify
-
-    budget.reset_for_tests()
-    cat = Catalog.load(DEFAULT_CATALOG)
-    with patch.dict(
-        "os.environ",
-        {
-            "GEMINI_REQUEST_COST_CEILING_USD": "5",
-            "GEMINI_DAILY_BUDGET_USD": "0.00000001",
-        },
-    ), patch(
-        "genai.service._call_gemini",
-        return_value=(
-            {
-                "name": "Safe",
-                "ingredients": ["firm tofu", "coconut cream"],
-                "ingredients_raw": ["firm tofu", "coconut cream"],
-                "steps": ["Cook tofu with coconut cream."],
-                "diff": [],
-            },
-            "gemini-test",
-            100,
-            100,
-        ),
-    ) as call:
-        out = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
-        out2 = modify(100003, {"diets": ["vegan"]}, cat.get(100003))
-    assert call.call_count == 1
-    assert out["usage"]["budget_status"] == "daily_budget_shutdown"
-    assert out2["usage"]["budget_status"] == "daily_budget_shutdown"
-    assert out2["usage"]["refusal_reason"] == "daily_budget_shutdown"
-
-
-def test_genai_golden_set_has_sixty_cases():
-    import json
-    from pathlib import Path
-
-    golden = Path(__file__).resolve().parents[3] / "genai" / "data" / "golden_set-v1.json"
-    payload = json.loads(golden.read_text(encoding="utf-8"))
-    assert payload["version"] == "golden-set-v1"
-    assert payload["case_count"] == 60
-    assert len(payload["cases"]) == 60
-
-
-def test_genai_prompt_is_versioned_and_hashed():
-    from genai.service import PROMPT_HASH, PROMPT_PATH, PROMPT_VERSION
-
-    assert PROMPT_VERSION == "modifier-v1"
-    assert PROMPT_PATH.is_file()
-    assert len(PROMPT_HASH) == 64
+@pytest.mark.parametrize(
+    "ingredient", ["celery ribs", "goat cheese", "butternut squash", "eggplant"]
+)
+def test_tagger_no_false_meat(ingredient):
+    diets, _ = tag_ingredients([ingredient])
+    assert "vegetarian" in diets

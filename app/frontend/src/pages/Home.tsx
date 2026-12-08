@@ -149,7 +149,9 @@ function Featured({ items, onOpen }: { items: RecommendationItem[]; onOpen: (id:
             <HeartButton recipeId={it.recipe.recipe_id} className="h-12 w-12" />
           </div>
           <RecipeMeta recipe={it.recipe} className="mt-2" />
-          <p className="mt-3 text-sm leading-relaxed text-ink-500">{it.recipe.description}</p>
+          {it.recipe.description && (
+            <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-ink-500">{it.recipe.description}</p>
+          )}
           <ul className="mt-4 space-y-1.5 text-sm">
             {it.reasons.slice(0, 3).map((r) => (
               <li key={r} className="flex items-center gap-2 text-ink-700">

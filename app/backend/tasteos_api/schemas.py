@@ -121,6 +121,7 @@ class RecipeSummary(BaseModel):
     description: str = ""
     minutes: int | None = None
     cuisine: str | None = None
+    course: str | None = Field(None, description="data-v1 course, e.g. main-dish, desserts")
     ingredients: list[str]
     diet_tags: list[str]
     allergens: list[str]
@@ -214,12 +215,6 @@ class Usage(BaseModel):
     completion_tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
-    retry_count: int = Field(0, ge=0)
-    refusal: bool = False
-    refusal_reason: str | None = None
-    budget_status: str = "ok"
-    prompt_version: str = "unknown"
-    prompt_hash: str | None = None
 
 
 class ModifiedRecipe(BaseModel):
@@ -297,4 +292,5 @@ class Meta(BaseModel):
     diets: list[str]
     allergens: list[str]
     cuisines: list[str]
+    courses: list[str] = Field(default_factory=list, description="Courses present in the catalogue")
     event_types: list[str]
