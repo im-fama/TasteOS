@@ -17,7 +17,8 @@ def main() -> int:
     with open(path, encoding="utf-8") as f:
         report = json.load(f)
     status = 0 if report["drift_detected"] else 1
-    body = f"tasteos_drift_status {status}\n".encode()
+    psi = report.get("max_psi", 0)
+    body = f"tasteos_drift_status {status}\ntasteos_drift_max_psi {psi}\n".encode()
     urllib.request.urlopen(urllib.request.Request(PUSHGATEWAY, data=body, method="POST"))
     print(f"pushed tasteos_drift_status={status} (max_psi={report.get('max_psi')})")
     return 0
