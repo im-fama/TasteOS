@@ -128,6 +128,9 @@ class RecipeSummary(BaseModel):
     avg_rating: float | None = None
     n_ratings: int = 0
     image_url: str | None = None
+    image_representative: bool = Field(
+        False, description="True when image_url is a photo of this kind of dish, not this recipe"
+    )
 
 
 class Recipe(RecipeSummary):

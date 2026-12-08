@@ -94,6 +94,12 @@ export default function RecipePage() {
         <div className="relative">
           <RecipeImage recipe={recipe} size="full" className="aspect-[4/3] w-full shadow-lift" rounded="rounded-[2rem]" />
           <HeartButton recipeId={recipe.recipe_id} className="absolute right-4 top-4 h-12 w-12" />
+          {recipe.image_representative && (
+            <span data-testid="photo-note" title="Our recipe data has no photos, so this shows a similar dish."
+              className="absolute bottom-4 left-4 rounded-full bg-ink-900/55 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">
+              Representative photo
+            </span>
+          )}
         </div>
         <div>
           {recipe.cuisine && <p className="eyebrow">{pretty(recipe.cuisine)}</p>}

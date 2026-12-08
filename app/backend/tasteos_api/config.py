@@ -9,8 +9,6 @@
 | MODIFIER_BACKEND      | mock                            | mock | python:<module>:<callable>                    |
 | SEED_DEMO             | true                            | Create the 3 demo personas on startup.               |
 | CORS_ORIGINS          | http://localhost:5173           | Comma separated.                                     |
-| APP_USER_ID_OFFSET    | 3000000000                      | Added to app user ids in the feedback export so they |
-|                       |                                 | never collide with Food.com user ids.                |
 | SECRET_KEY            | insecure dev value              | Signs session tokens. Set it in production!          |
 | TOKEN_TTL_HOURS       | 168                             | Session lifetime.                                    |
 | ADMIN_TOKEN           | unset                           | If set, GET /feedback/export requires header         |
@@ -44,7 +42,6 @@ class Settings:
     modifier_backend: str = "mock"
     seed_demo: bool = True
     cors_origins: list[str] = field(default_factory=lambda: ["http://localhost:5173"])
-    app_user_id_offset: int = 3_000_000_000
     secret_key: str = DEV_SECRET
     token_ttl_hours: int = 168
     admin_token: str | None = None
@@ -64,7 +61,6 @@ class Settings:
                 for o in os.getenv("CORS_ORIGINS", ",".join(d.cors_origins)).split(",")
                 if o.strip()
             ],
-            app_user_id_offset=int(os.getenv("APP_USER_ID_OFFSET", d.app_user_id_offset)),
             secret_key=os.getenv("SECRET_KEY") or d.secret_key,
             token_ttl_hours=int(os.getenv("TOKEN_TTL_HOURS", d.token_ttl_hours)),
             admin_token=os.getenv("ADMIN_TOKEN") or None,

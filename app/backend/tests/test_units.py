@@ -204,3 +204,72 @@ def test_tagger_catches_animal_products(ingredients, name, not_diet):
 def test_tagger_no_false_meat(ingredient):
     diets, _ = tag_ingredients([ingredient])
     assert "vegetarian" in diets
+
+
+@pytest.mark.parametrize(
+    "name,course,diets,rule_word",
+    [
+        ("Blueberry Cobblers for Two", "desserts", ["vegetarian"], "cobbler"),
+        ("Greek Style Roasted Chicken Legs Potatoes", "main-dish", [], "chicken"),
+        ("Chocolate Chip Cheesecake", "desserts", ["vegetarian"], "cheesecake"),
+        ("Iced Tea Cake", "desserts", ["vegetarian"], "cake"),  # a cake, not a drink
+    ],
+)
+def test_representative_photo_matches_dish_type(name, course, diets, rule_word):
+    from tasteos_api.photos import RULES, representative_photo
+
+    rule = next(r for r in RULES if r.pattern.fullmatch(rule_word))
+    assert representative_photo(name, course, diets, key=7) in rule.urls
+
+
+def test_representative_photo_never_shows_meat_for_vegetarians():
+    from tasteos_api.photos import RULES, representative_photo
+
+    meat_urls = {u for r in RULES if r.meat for u in r.urls}
+    for name in ["Vegetarian Lasagna", "Veggie Tacos", "Tofu Stir Fry", "Bean Burgers"]:
+        assert representative_photo(name, "main-dish", ["vegetarian"]) not in meat_urls
+
+
+def test_representative_photo_skips_sauces_and_unknowns():
+    from tasteos_api.photos import representative_photo
+
+    assert representative_photo("Hot Dog Chili Sauce", "sauces", []) is None
+    assert representative_photo("Blueberry Cherry Jam", None, ["vegan"]) is None
+    assert representative_photo("Turkish Delight", "desserts", ["vegan"]) is None
+
+
+def test_catalog_marks_representative_photos():
+    c = Catalog(
+        [
+            {"recipe_id": 1, "name": "apple pie", "course": "desserts", "ingredients": ["apple"]},
+            {"recipe_id": 2, "name": "x", "image_url": "https://img/x.jpg", "ingredients": []},
+        ]
+    )
+    assert c.get(1)["image_url"] and c.get(1)["image_representative"] is True
+    assert (
+        c.get(2)["image_url"] == "https://img/x.jpg" and c.get(2)["image_representative"] is False
+    )
+
+
+def test_catalog_reads_data_v2_flags_and_allergen_list():
+    """data-v2 adds is_halal and an `allergens` list; diet flags must still be used."""
+    base = {
+        "name": "veg rice",
+        "ingredients": ["rice", "peas"],
+        "is_vegetarian": True,
+        "is_vegan": True,
+        "is_pescatarian": True,
+        "is_gluten_free": True,
+        "is_dairy_free": True,
+        "is_egg_free": True,
+        "is_nut_free": True,
+    }
+    c = Catalog(
+        [
+            {**base, "recipe_id": 1, "is_halal": True, "allergens": []},
+            {**base, "recipe_id": 2, "is_halal": False, "allergens": ["nuts", "soy"]},
+        ]
+    )
+    assert {"vegan", "vegetarian", "halal"} <= set(c.get(1)["diet_tags"])
+    assert "halal" not in c.get(2)["diet_tags"]  # A says not halal -> never halal
+    assert {"tree-nut", "soy"} <= set(c.get(2)["allergens"])

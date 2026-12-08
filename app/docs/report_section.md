@@ -25,10 +25,10 @@ counted in a metric that should stay at zero. During integration this filter als
 mislabelled recipes in the dataset (for example "elk roast" tagged vegan), which we reported
 back to the data stage.
 
-The app reads A's versioned dataset (data-v1, 49k Food.com recipes) directly, mapping its
-diet flags and cuisines onto the app's vocabulary. Feedback flows back the other way: an
-export job (`GET /feedback/export`, or a CLI) writes events in the same column layout as
-Food.com's interaction file, with app user ids offset so they never collide. This is the
+The app reads A's versioned dataset (data-v1, 49k Food.com recipes; data-v2's halal flag and
+allergen list too) directly, mapping its diet flags and cuisines onto the app's vocabulary. Feedback flows back the other way: an
+export job (`GET /feedback/export`, or a CLI that drops a file into A's inbox) writes ratings
+and clicks in A's feedback-v1 format, which A's ingestion validates row by row. This is the
 input to the drift check and retraining loop. Every recommendation request is logged with its
 request id and model version, so each rating can be attributed to the model that produced it.
 
@@ -51,5 +51,6 @@ as MLflow, Prometheus and Grafana on EC2. The web container serves the built Rea
 nginx and proxies `/api` to the API.
 
 *Limitations.* data-v1 has no ingredient quantities or photos, so recipe pages list ingredient
-names and use designed covers. Recommendation and search scan the catalogue in memory, which
+names, and photos are representative pictures matched by dish type (labelled as such; about
+75% of recipes get one, the rest a designed cover). Recommendation and search scan the catalogue in memory, which
 is fast enough at 49k recipes (about 85 ms per feed) but would need an index beyond that.

@@ -22,26 +22,27 @@ curl -s -X POST localhost:8000/recommend -H "Authorization: Bearer $TOKEN" -H 'c
 Sections marked **ASSUMPTION** are D's best guess. The owner should confirm them or open a PR to correct them.
 
 
-## Feedback export (D → A, used by E's retrain loop) **ASSUMPTION**
+## Feedback export (D → A, used by E's retrain loop)
 
-* HTTP: `GET /feedback/export?since=2026-12-08T00:00:00` returns CSV.
-* CLI: `python -m tasteos_api.export --out data/feedback/feedback_export.csv [--since ...]`
+Format owned by A: [`feedback_schema.md`](https://github.com/im-fama/TasteOS/blob/hafsa/data/contracts/feedback_schema.md)
+(feedback-v1, on `hafsa/data` until it merges). The app writes exactly that format; a test checks
+it, and A's own `clean_feedback()` keeps 100% of a real export.
+
+* HTTP: `GET /feedback/export?since=2026-12-08T00:00:00` returns the CSV
+  (file name `feedback_<YYYYmmdd_HHMMSS>.csv`).
+* CLI (from `app/backend`): `python -m tasteos_api.export [--since ...]` writes the file into
+  `data/feedback/inbox/`, where A's `tasteos_data.feedback` stage picks it up.
 
 | column | example | notes |
 |---|---|---|
-| user_id | 3000000003 | app user id + 3,000,000,000, so it never collides with Food.com ids |
+| event_id | tasteos-42 | stable per event, so re-exports are de-duplicated |
+| user_id | app_3 | A maps it to an int id above every Food.com id |
 | recipe_id | 100001 | |
-| date | 2026-12-08 | same format as Food.com `RAW_interactions.csv` |
-| rating | 5 | 1–5 for `rating` events, empty for implicit ones |
-| review | | |
-| event_type | rating | rating, cooked, skip, click, modify, save, unsave |
-| timestamp | 2026-12-08T14:03:11+00:00 | UTC |
-| request_id | 9f2c… | the `/recommend` call that showed the recipe |
-| model_version | mock-heuristic-v1 | model that served it, for per-model evaluation |
-| source | tasteos_app | |
-
-The first five columns are exactly Food.com's interaction schema, so A can append the
-`rating` rows to the interactions table and treat the rest as implicit signals.
+| event_type | rating | `rating` or `click` only (A ingests nothing else; saves, skips etc. stay in the app) |
+| rating | 5 | 1–5 for ratings, empty for clicks |
+| timestamp | 2026-12-08T14:03:11Z | UTC |
+| diet | vegan | user's main diet in A's names: vegan > vegetarian > pescatarian > halal > gluten_free > dairy_free, else none |
+| model_version | mock-heuristic-v1 | model that served the recommendation, for per-model evaluation |
 
 
 ## Recipe catalogue (owner: A), what the app reads
@@ -71,6 +72,13 @@ which is also what local dev and the tests use.
 Not in data-v1, so the app derives it: **halal** (no pork or alcohol, app tagger) and soy, sesame,
 fish and shellfish allergens. data-v1 has no quantities, so recipe pages show ingredient names
 only. Older formats (`diet_tags`/`allergens` lists, `ingredients_raw`, `image_url`) still work.
+
+**Photos.** data-v1 has no images, so `tasteos_api/photos.py` matches the recipe name to a dish
+type (cobbler, curry, salad, ...) and serves a free-licence photo of that kind of dish
+(TheMealDB, TheCocktailDB, Wikimedia Commons). Such recipes have `image_representative: true` and
+the recipe page labels the photo "Representative photo". Meat and fish photos are never used for
+vegetarian or vegan recipes; sauces and unmatched names keep the illustrated cover. About 75% of
+the sample gets a photo. A real `image_url` column, if A ever adds one, always wins.
 
 ## Recipe search
 
