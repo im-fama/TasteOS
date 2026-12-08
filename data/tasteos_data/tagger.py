@@ -417,7 +417,7 @@ def _normalise(text: str) -> str:
 
 
 def tag_ingredient(text: str) -> set[str]:
-    """Return the categories (meat, fish, dairy, egg, honey, gluten, nuts) an ingredient contains."""
+    """Return the categories (meat, fish, dairy, egg, honey, gluten, nuts) in an ingredient."""
     t = _normalise(text)
     found = set()
     for cat, (pattern, exceptions) in _COMPILED.items():

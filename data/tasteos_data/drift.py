@@ -15,7 +15,7 @@ PSI = 0 means identical. Rule of thumb: < 0.10 stable, 0.10-0.25 moderate,
 
 Usage (from data/):
   python -m tasteos_data.drift                                  # older vs newer Food.com reviews
-  python -m tasteos_data.drift --current feedback/batch.parquet # Wed: compare new feedback to data-v1
+  python -m tasteos_data.drift --current feedback/batch.parquet # Wed: new feedback vs data-v1
 
 Writes reports/drift_report.json and reports/drift_report.md. Exit code is 0 even
 when drift is found: drift is a signal for retraining, not a pipeline error.
