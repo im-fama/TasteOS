@@ -1,0 +1,41 @@
+{
+  "data_version": "data-v1",
+  "git_base_commit": "5eba8c9",
+  "primary_metric": "ndcg_at_10",
+  "selected_model": "Collaborative",
+  "hybrid_weights": {
+    "collaborative": 0.7,
+    "content": 0.25,
+    "popularity": 0.05
+  },
+  "test_results": [
+    {
+      "model": "Collaborative",
+      "precision_at_10": 0.0017958800399084454,
+      "recall_at_10": 0.017958800399084453,
+      "ndcg_at_10": 0.008654813462999362,
+      "catalogue_coverage": 0.06419418183290483
+    },
+    {
+      "model": "Hybrid",
+      "precision_at_10": 0.0015376489230588652,
+      "recall_at_10": 0.015376489230588649,
+      "ndcg_at_10": 0.007763783659364227,
+      "catalogue_coverage": 0.16899811729457254
+    },
+    {
+      "model": "Content-Based",
+      "precision_at_10": 0.00025236222783027175,
+      "recall_at_10": 0.0025236222783027173,
+      "ndcg_at_10": 0.0013290313991568992,
+      "catalogue_coverage": 0.4091746462335769
+    },
+    {
+      "model": "Popularity",
+      "precision_at_10": 0.0001173777803861729,
+      "recall_at_10": 0.001173777803861729,
+      "ndcg_at_10": 0.0005970125417818592,
+      "catalogue_coverage": 0.0003036621657185659
+    }
+  ]
+}

@@ -13,3 +13,9 @@ mlruns/
 mlartifacts/
 .pytest_cache/
 .ruff_cache/
+# Person B generated model artifacts
+models/artifacts/*.joblib
+models/artifacts/*.pkl
+models/artifacts/*.npz
+models/artifacts/*.npy
+models/artifacts/mlruns/
