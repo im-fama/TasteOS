@@ -34,3 +34,20 @@ def modify(recipe_id: int, constraints: dict, recipe: dict) -> dict:
   `tasteos_modify_latency_seconds` and `tasteos_modify_requests_total{guardrail_passed,fallback_used}`
   from whatever C returns in `usage` and `guardrail`.
 
+
+## Metrics
+
+`contracts/metrics.md` says C emits `tasteos_llm_tokens_total{kind}`, `tasteos_llm_cost_usd_total`
+and `tasteos_llm_fallback_total{reason}`. Because `genai` runs inside the API process, both are fine:
+
+* If your package registers these metrics **at import time**, the app sees that and does not touch them.
+* If it does not, the app registers them and fills them from the `usage` dict you return
+  (`prompt_tokens`, `completion_tokens`, `cost_usd`) plus `fallback_used`.
+
+Either way never register them twice (prometheus_client raises on duplicates).
+
+## Packaging
+
+The API image is built from the repo root (`app/Dockerfile`), copies `genai/` and installs
+`genai/requirements.txt` if it exists. Set `MODIFIER_BACKEND=python:genai.service:modify` and
+`GEMINI_API_KEY` in the server's `.env`.

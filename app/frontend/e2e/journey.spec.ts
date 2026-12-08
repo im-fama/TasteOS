@@ -118,6 +118,18 @@ test('explore: search and filter', async ({ page }) => {
   await page.getByTestId('cuisine-filter').getByRole('button', { name: 'Thai' }).click()
   await expect(page).toHaveURL(/cuisine=thai/)
   await expect
-    .poll(async () => (await tiles.allInnerTexts()).map((t) => t.split(/\r?\n/)[0].toLowerCase()))
+    .poll(async () => tiles.evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-cuisine')))]))
     .toEqual(['thai'])
+})
+
+test('explore: "fits my diet" hides unsafe recipes until turned off', async ({ page }) => {
+  await demo(page, 'vegan_vera')
+  await page.goto('/explore?q=chicken')
+  await expect(page.getByTestId('fits-me')).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByTestId('explore-results')).toHaveAttribute('aria-busy', 'false')
+  await expect(page.getByTestId('recipe-tile')).toHaveCount(0)
+  await page.getByTestId('fits-me').click()
+  await expect(page).toHaveURL(/all=1/)
+  await expect(page.getByTestId('recipe-tile').first()).toContainText(/chicken/i)
+  await expect(page.getByTestId('recipe-tile').first()).toContainText(/Can be made vegan/)
 })

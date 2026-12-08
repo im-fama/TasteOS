@@ -32,13 +32,23 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 COLUMNS = [
-    "user_id", "recipe_id", "date", "rating", "review",
-    "event_type", "timestamp", "request_id", "model_version", "source",
+    "user_id",
+    "recipe_id",
+    "date",
+    "rating",
+    "review",
+    "event_type",
+    "timestamp",
+    "request_id",
+    "model_version",
+    "source",
 ]
 
 
 def export_feedback_rows(
-    db: Session, since: datetime | None = None, user_id_offset: int = 3_000_000_000,
+    db: Session,
+    since: datetime | None = None,
+    user_id_offset: int = 3_000_000_000,
     event_types: Iterable[str] | None = None,
 ) -> list[dict[str, Any]]:
     from .db import FeedbackEvent
@@ -53,18 +63,20 @@ def export_feedback_rows(
     rows = []
     for ev in db.scalars(q):
         ts = ev.created_at if ev.created_at.tzinfo else ev.created_at.replace(tzinfo=UTC)
-        rows.append({
-            "user_id": ev.user_id + user_id_offset,
-            "recipe_id": ev.recipe_id,
-            "date": ts.date().isoformat(),
-            "rating": ev.rating if ev.rating is not None else "",
-            "review": ev.review or "",
-            "event_type": ev.event_type,
-            "timestamp": ts.isoformat(),
-            "request_id": ev.request_id or "",
-            "model_version": ev.model_version or "",
-            "source": "tasteos_app",
-        })
+        rows.append(
+            {
+                "user_id": ev.user_id + user_id_offset,
+                "recipe_id": ev.recipe_id,
+                "date": ts.date().isoformat(),
+                "rating": ev.rating if ev.rating is not None else "",
+                "review": ev.review or "",
+                "event_type": ev.event_type,
+                "timestamp": ts.isoformat(),
+                "request_id": ev.request_id or "",
+                "model_version": ev.model_version or "",
+                "source": "tasteos_app",
+            }
+        )
     return rows
 
 
@@ -88,8 +100,12 @@ def main(argv: list[str] | None = None) -> int:
     engine = make_engine(settings.database_url)
     Base.metadata.create_all(engine)
     with make_sessionmaker(engine)() as db:
-        rows = export_feedback_rows(db, since=args.since, user_id_offset=settings.app_user_id_offset,
-                                    event_types=args.event_types)
+        rows = export_feedback_rows(
+            db,
+            since=args.since,
+            user_id_offset=settings.app_user_id_offset,
+            event_types=args.event_types,
+        )
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with args.out.open("w", newline="", encoding="utf-8") as fh:
         write_csv(rows, fh)

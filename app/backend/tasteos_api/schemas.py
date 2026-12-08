@@ -102,7 +102,9 @@ class ProfileOut(ProfileIn):
 
 
 class Pantry(BaseModel):
-    items: list[str] = Field(default_factory=list, max_length=300, examples=[["chickpeas", "rice", "spinach"]])
+    items: list[str] = Field(
+        default_factory=list, max_length=300, examples=[["chickpeas", "rice", "spinach"]]
+    )
 
     @field_validator("items")
     @classmethod
@@ -119,6 +121,7 @@ class RecipeSummary(BaseModel):
     description: str = ""
     minutes: int | None = None
     cuisine: str | None = None
+    course: str | None = Field(None, description="data-v1 course, e.g. main-dish, desserts")
     ingredients: list[str]
     diet_tags: list[str]
     allergens: list[str]
@@ -289,4 +292,5 @@ class Meta(BaseModel):
     diets: list[str]
     allergens: list[str]
     cuisines: list[str]
+    courses: list[str] = Field(default_factory=list, description="Courses present in the catalogue")
     event_types: list[str]

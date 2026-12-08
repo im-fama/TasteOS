@@ -36,3 +36,9 @@ def recommend(user_profile: dict, pantry: list[str], k: int) -> list[dict]:
 * If loading or calling fails, the app falls back to the mock. `/health` shows `degraded` and the
   `model_version` ends in `+fallback`.
 
+
+## Packaging
+
+The API image is built from the repo root (`app/Dockerfile`), copies `models/` and installs
+`models/requirements.txt` if it exists (put `mlflow` there if you use `RECOMMENDER_BACKEND=mlflow`).
+Recipe ids you return must exist in data-v1, which is what the deployed app now serves.

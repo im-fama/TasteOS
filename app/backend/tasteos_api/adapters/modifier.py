@@ -44,7 +44,9 @@ log = logging.getLogger(__name__)
 class Modifier(Protocol):
     version: str
 
-    def modify(self, recipe_id: int, constraints: dict[str, Any], recipe: dict[str, Any]) -> dict[str, Any]: ...
+    def modify(
+        self, recipe_id: int, constraints: dict[str, Any], recipe: dict[str, Any]
+    ) -> dict[str, Any]: ...
 
 
 def _replace_word(text: str, old: str, new: str) -> str:
@@ -88,8 +90,12 @@ class MockModifier:
             swap = find_swap(name, forbidden, avoid=missing | exclude)
             if swap:
                 new_ingr.append(swap)
-                new_raw.append(_replace_word(raw, name, swap) if name in raw.lower() else f"{raw} -> {swap}")
-                diff.append({"action": "replace", "original": name, "replacement": swap, "reason": reason})
+                new_raw.append(
+                    _replace_word(raw, name, swap) if name in raw.lower() else f"{raw} -> {swap}"
+                )
+                diff.append(
+                    {"action": "replace", "original": name, "replacement": swap, "reason": reason}
+                )
                 for i, s in enumerate(steps):
                     updated = _replace_word(s, name, swap)
                     # also catch the head word ("chicken breast" -> "chicken" in steps)
@@ -100,13 +106,19 @@ class MockModifier:
                         steps[i] = updated
                         step_changes += 1
             else:
-                diff.append({"action": "remove", "original": name, "replacement": None, "reason": reason})
+                diff.append(
+                    {"action": "remove", "original": name, "replacement": None, "reason": reason}
+                )
 
         if step_changes:
-            diff.append({
-                "action": "step_change", "original": None, "replacement": None,
-                "reason": f"{step_changes} step(s) rewritten to use the substitutes",
-            })
+            diff.append(
+                {
+                    "action": "step_change",
+                    "original": None,
+                    "replacement": None,
+                    "reason": f"{step_changes} step(s) rewritten to use the substitutes",
+                }
+            )
 
         diet_tags, allergens = tag_ingredients(new_ingr)
         violations = [f"not {d}" for d in diets if d not in diet_tags]
@@ -125,7 +137,11 @@ class MockModifier:
                 "allergens": allergens,
             },
             "diff": diff,
-            "guardrail": {"passed": not violations, "violations": violations, "checked_by": "mock-tagger"},
+            "guardrail": {
+                "passed": not violations,
+                "violations": violations,
+                "checked_by": "mock-tagger",
+            },
             "usage": {
                 "model": "rules-only",
                 "prompt_tokens": 0,

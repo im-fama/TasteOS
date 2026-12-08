@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterable
+from functools import lru_cache
 
 from ..vocab import ALLERGENS, DIETS
 
@@ -66,35 +67,269 @@ EXACT: dict[str, frozenset[str]] = {
     "vegetable stock": frozenset(),
     "beef stock": frozenset({MEAT}),
     "chicken stock": frozenset({POULTRY}),
+    # words that look like meat but are not
+    "celery rib": frozenset(),
+    "celery ribs": frozenset(),
+    "goat cheese": frozenset({DAIRY}),
+    "goat milk": frozenset({DAIRY}),
+    "mincemeat": frozenset(),
+    "coconut meat": frozenset(),
+    "nutmeg": frozenset(),
+    "eggplants": frozenset(),
+    "hamburger bun": frozenset({GLUTEN}),
+    "hamburger buns": frozenset({GLUTEN}),
 }
 
 KEYWORDS: dict[str, frozenset[str]] = {
-    **{k: frozenset({MEAT}) for k in ("beef", "steak", "lamb", "veal", "venison")},
-    **{k: frozenset({POULTRY}) for k in ("chicken", "turkey", "duck")},
-    **{k: frozenset({PORK}) for k in ("pork", "bacon", "ham", "pancetta", "sausage", "chorizo", "prosciutto")},
-    **{k: frozenset({FISH}) for k in ("fish", "salmon", "tuna", "cod", "anchovy", "anchovies", "sardine", "tilapia")},
-    **{k: frozenset({SHELLFISH}) for k in ("shrimp", "prawn", "crab", "lobster", "mussel", "clam", "scallop")},
-    **{k: frozenset({DAIRY}) for k in ("milk", "butter", "cream", "cheese", "yogurt", "parmesan", "mozzarella",
-                                         "feta", "cheddar", "gruyere", "ghee", "ricotta", "paneer", "buttermilk")},
-    **{k: frozenset({EGG}) for k in ("egg", "mayonnaise")},
-    **{k: frozenset({GLUTEN}) for k in ("flour", "bread", "pasta", "spaghetti", "penne", "noodle", "tortilla",
-                                          "couscous", "breadcrumb", "pita", "dough", "barley", "croutons")},
+    **{
+        k: frozenset({MEAT})
+        for k in (
+            "beef",
+            "steak",
+            "lamb",
+            "veal",
+            "venison",
+            "chuck",
+            "elk",
+            "bison",
+            "buffalo",
+            "moose",
+            "boar",
+            "rabbit",
+            "goat",
+            "mutton",
+            "brisket",
+            "sirloin",
+            "tenderloin",
+            "ribeye",
+            "rib eye",
+            "ribs",
+            "short rib",
+            "oxtail",
+            "meat",
+            "meatball",
+            "meatloaf",
+            "corned",
+            "pastrami",
+            "jerky",
+            "liver",
+            "kidney",
+            "tripe",
+            "gelatin",
+            "gelatine",
+            "suet",
+            "roast beef",
+            "pot roast",
+            "hamburger",
+            "burger patty",
+            "bone broth",
+            "beef broth",
+        )
+    },
+    **{
+        k: frozenset({POULTRY})
+        for k in ("chicken", "turkey", "duck", "goose", "hen", "quail", "pheasant", "poultry")
+    },
+    **{
+        k: frozenset({PORK})
+        for k in (
+            "pork",
+            "bacon",
+            "ham",
+            "pancetta",
+            "sausage",
+            "chorizo",
+            "prosciutto",
+            "salami",
+            "pepperoni",
+            "kielbasa",
+            "bratwurst",
+            "hot dog",
+            "frankfurter",
+            "lard",
+            "lardons",
+            "guanciale",
+            "spareribs",
+        )
+    },
+    **{
+        k: frozenset({FISH})
+        for k in (
+            "fish",
+            "salmon",
+            "tuna",
+            "cod",
+            "anchovy",
+            "anchovies",
+            "sardine",
+            "tilapia",
+            "mackerel",
+            "trout",
+            "halibut",
+            "haddock",
+            "snapper",
+            "catfish",
+            "swordfish",
+            "mahi",
+            "herring",
+            "flounder",
+            "pollock",
+            "sea bass",
+            "bonito",
+            "caviar",
+            "roe",
+        )
+    },
+    **{
+        k: frozenset({SHELLFISH})
+        for k in (
+            "shrimp",
+            "prawn",
+            "crab",
+            "lobster",
+            "mussel",
+            "clam",
+            "scallop",
+            "oyster",
+            "squid",
+            "calamari",
+            "octopus",
+            "crawfish",
+            "crayfish",
+            "langoustine",
+        )
+    },
+    **{
+        k: frozenset({DAIRY})
+        for k in (
+            "milk",
+            "butter",
+            "cream",
+            "cheese",
+            "yogurt",
+            "parmesan",
+            "mozzarella",
+            "feta",
+            "cheddar",
+            "gruyere",
+            "ghee",
+            "ricotta",
+            "paneer",
+            "buttermilk",
+            "whey",
+            "custard",
+        )
+    },
+    **{k: frozenset({EGG}) for k in ("egg", "mayonnaise", "meringue")},
+    **{
+        k: frozenset({GLUTEN})
+        for k in (
+            "flour",
+            "bread",
+            "pasta",
+            "spaghetti",
+            "penne",
+            "noodle",
+            "tortilla",
+            "couscous",
+            "breadcrumb",
+            "pita",
+            "dough",
+            "barley",
+            "croutons",
+            "biscuit",
+            "cracker",
+            "bulgur",
+            "semolina",
+            "rye",
+            "wheat",
+        )
+    },
     **{k: frozenset({PEANUT}) for k in ("peanut",)},
-    **{k: frozenset({TREE_NUT}) for k in ("almond", "cashew", "walnut", "pecan", "pistachio", "hazelnut", "pine nut")},
+    **{
+        k: frozenset({TREE_NUT})
+        for k in (
+            "almond",
+            "cashew",
+            "walnut",
+            "pecan",
+            "pistachio",
+            "hazelnut",
+            "pine nut",
+            "macadamia",
+        )
+    },
     **{k: frozenset({SOY}) for k in ("tofu", "soy", "edamame", "tempeh", "miso")},
     **{k: frozenset({SESAME}) for k in ("sesame", "tahini")},
     **{k: frozenset({HONEY}) for k in ("honey",)},
-    **{k: frozenset({ALCOHOL}) for k in ("wine", "beer", "mirin", "rum", "brandy", "sake")},
+    **{
+        k: frozenset({ALCOHOL})
+        for k in (
+            "wine",
+            "beer",
+            "mirin",
+            "rum",
+            "brandy",
+            "sake",
+            "vodka",
+            "tequila",
+            "whiskey",
+            "bourbon",
+            "liqueur",
+            "sherry",
+        )
+    },
 }
-_KEYWORD_RE = [
-    (re.compile(rf"\b{re.escape(k)}(s|es)?\b"), cats) for k, cats in KEYWORDS.items()
-]
+# Packaged / processed ingredients common in Food.com recipes.
+KEYWORDS.update(
+    {
+        # gelatin is usually pork-derived: not vegan, vegetarian or halal
+        **{k: frozenset({PORK}) for k in ("gelatin", "gelatine", "marshmallow", "jello", "jell-o")},
+        **{
+            k: frozenset({DAIRY})
+            for k in (
+                "mascarpone",
+                "pudding",
+                "whipped topping",
+                "cool whip",
+                "half-and-half",
+                "brie",
+                "gouda",
+                "provolone",
+                "pecorino",
+                "romano",
+                "queso",
+                "casein",
+                "creme fraiche",
+            )
+        },
+        **{
+            k: frozenset({GLUTEN})
+            for k in (
+                "wafer",
+                "graham",
+                "cookie",
+                "cake mix",
+                "pretzel",
+                "phyllo",
+                "pastry",
+                "stuffing",
+                "crouton",
+                "panko",
+            )
+        },
+        "ladyfinger": frozenset({GLUTEN, EGG}),
+    }
+)
+ANIMAL = frozenset({MEAT, POULTRY, PORK, FISH, SHELLFISH})
+_KEYWORD_RE = [(re.compile(rf"\b{re.escape(k)}(s|es)?\b"), cats) for k, cats in KEYWORDS.items()]
 
 
 def normalise(name: str) -> str:
     return re.sub(r"\s+", " ", name.strip().lower())
 
 
+@lru_cache(maxsize=65536)
 def categories_of(ingredient: str) -> frozenset[str]:
     name = normalise(ingredient)
     if name in EXACT:
@@ -110,11 +345,18 @@ def categories_of(ingredient: str) -> frozenset[str]:
     return frozenset(cats)
 
 
-def tag_ingredients(ingredients: Iterable[str]) -> tuple[list[str], list[str]]:
-    """Return (diet_tags, allergens) for a list of normalised ingredient names."""
+def tag_ingredients(ingredients: Iterable[str], name: str = "") -> tuple[list[str], list[str]]:
+    """Return (diet_tags, allergens) for a list of normalised ingredient names.
+
+    The recipe name is also scanned for animal products ("... sauce for chicken"): conservative
+    on purpose, a diet tag is a safety promise.
+    """
     cats: set[str] = set()
     for ing in ingredients:
         cats |= categories_of(ing)
+    if name:
+        n = re.sub(r"(goat cheese|celery ribs?|mincemeat|coconut meat)", "", normalise(name))
+        cats |= categories_of(n) & ANIMAL
     diets = [d for d in DIETS if not (DIET_FORBIDS[d] & cats)]
     allergens = [a for a in ALLERGENS if a in cats]
     return diets, allergens
@@ -217,9 +459,7 @@ SWAPS: dict[str, list[str]] = {
 }
 
 
-def find_swap(
-    ingredient: str, forbidden: frozenset[str], avoid: Iterable[str] = ()
-) -> str | None:
+def find_swap(ingredient: str, forbidden: frozenset[str], avoid: Iterable[str] = ()) -> str | None:
     """First substitute that is not forbidden and not something the user lacks."""
     avoid_set = {normalise(a) for a in avoid}
     for cand in SWAPS.get(normalise(ingredient), []):

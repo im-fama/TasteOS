@@ -79,7 +79,10 @@ export const api = {
   // public
   meta: () => req<Meta>('/meta'),
   personas: () => req<User[]>('/auth/personas'),
-  recipes: (p: { q?: string; diet?: string[]; cuisine?: string; limit?: number; offset?: number } = {}) =>
+  recipes: (p: {
+    q?: string; diet?: string[]; cuisine?: string; course?: string; exclude_allergen?: string[]
+    limit?: number; offset?: number
+  } = {}) =>
     req<RecipePage>(`/recipes${qs(p)}`),
   recipe: (id: number) => req<Recipe>(`/recipes/${id}`),
   ingredients: (q: string) => req<{ items: string[] }>(`/ingredients${qs({ q, limit: 10 })}`),

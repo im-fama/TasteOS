@@ -1,10 +1,11 @@
-import { ArrowRight, Bookmark, ChefHat, Leaf, ShieldCheck, ShoppingBasket, Sparkles, Star, WandSparkles } from 'lucide-react'
+import { ArrowRight, Check, ChefHat, Clock, Heart, Leaf, ShieldCheck, ShoppingBasket, Sparkles, Star, WandSparkles } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
-import { Button, Logo, RecipeImage, RecipeMeta } from '../components/ui'
+import { SHOWCASE } from '../brand'
+import { Button, Logo } from '../components/ui'
 import { useSession } from '../session'
-import type { RecipeSummary, User } from '../types'
+import type { User } from '../types'
 
 const FEATURES = [
   { icon: ChefHat, title: 'Learns your taste', body: 'Every rating, save and skip makes your next recommendations better.' },
@@ -24,17 +25,15 @@ const PERSONA_NOTE: Record<string, string> = { vegan_vera: 'Vegan', gf_gabe: 'Gl
 export default function Landing() {
   const nav = useNavigate()
   const { signIn } = useSession()
-  const [recipes, setRecipes] = useState<RecipeSummary[]>([])
   const [personas, setPersonas] = useState<User[]>([])
+  const [total, setTotal] = useState<number | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
+  const [heroFailed, setHeroFailed] = useState(false)
 
   useEffect(() => {
-    api.recipes({ limit: 100 }).then((r) => setRecipes(r.items.filter((x) => x.image_url))).catch(() => {})
     api.personas().then(setPersonas).catch(() => {})
+    api.recipes({ limit: 1 }).then((r) => setTotal(r.total)).catch(() => {})
   }, [])
-
-  const hero = recipes.find((r) => r.recipe_id === 100018) ?? recipes[0]
-  const strip = recipes.filter((r) => r.recipe_id !== hero?.recipe_id).slice(0, 6)
 
   const tryDemo = async (username: string) => {
     setBusy(username)
@@ -92,53 +91,67 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* featured card, inspired by a recipe app home screen */}
+        {/* product preview: what a recommendation looks like in the app */}
         <div className="relative animate-fade-up [animation-delay:120ms]">
           <div className="absolute -right-10 -top-10 h-72 w-72 rounded-full bg-honey-200/50 blur-3xl" aria-hidden />
           <div className="absolute -bottom-10 -left-8 h-64 w-64 rounded-full bg-sage-100 blur-3xl" aria-hidden />
-          {hero ? (
-            <div className="card relative p-4">
-              <RecipeImage recipe={hero} size="full" className="aspect-[4/3] w-full" rounded="rounded-[1.4rem]" />
-              <div className="flex items-end justify-between gap-4 px-2 pb-1 pt-5">
-                <div>
-                  <h3 className="text-2xl font-semibold">{hero.name}</h3>
-                  <RecipeMeta recipe={hero} className="mt-2" />
-                </div>
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-honey-300 text-ink-900 shadow-soft">
-                  <Bookmark className="h-5 w-5" />
-                </span>
-              </div>
-              <div className="absolute -left-6 top-10 hidden rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
-                <p className="text-xs text-ink-500">Pantry match</p>
-                <p className="font-display text-xl font-semibold text-sage-600">6 / 7</p>
-              </div>
-              <div className="absolute -right-5 bottom-28 hidden items-center gap-2 rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:flex">
-                <WandSparkles className="h-4 w-4 text-honey-600" />
-                <span className="text-sm font-semibold">Made vegan in 2s</span>
-              </div>
+          <div className="card relative mx-auto max-w-md p-4" aria-label="Example recommendation">
+            <div className="relative">
+              {heroFailed ? (
+                <div className="aspect-[4/3] w-full rounded-[1.4rem] bg-gradient-to-br from-honey-200 via-cream-200 to-sage-200" />
+              ) : (
+                <img src={SHOWCASE.hero.image} alt={SHOWCASE.hero.name} onError={() => setHeroFailed(true)}
+                  className="aspect-[4/3] w-full rounded-[1.4rem] object-cover" />
+              )}
+              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-xs font-semibold backdrop-blur">
+                <Sparkles className="h-3.5 w-3.5 text-honey-600" /> Top pick for you
+              </span>
+              <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-cream-50/90 backdrop-blur">
+                <Heart className="h-4 w-4 fill-honey-500 text-honey-500" />
+              </span>
             </div>
-          ) : (
-            <div className="card aspect-[4/3.6] animate-pulse" />
-          )}
+            <div className="px-2 pb-2 pt-5">
+              <p className="eyebrow">Indian · Main</p>
+              <h3 className="mt-1 text-2xl font-semibold">{SHOWCASE.hero.name}</h3>
+              <p className="mt-2 flex items-center gap-3 text-sm text-ink-500">
+                <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{SHOWCASE.hero.minutes} min</span>
+                <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-honey-400 text-honey-400" />4.8</span>
+              </p>
+              <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
+                {['Matches 6 of 7 ingredients in your pantry', 'Fits your vegan diet', 'You like Indian food'].map((r) => (
+                  <li key={r} className="flex items-center gap-2"><Check className="h-4 w-4 text-sage-600" />{r}</li>
+                ))}
+              </ul>
+            </div>
+            <div className="absolute -left-6 top-24 hidden rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
+              <p className="text-xs text-ink-500">Pantry match</p>
+              <p className="font-display text-xl font-semibold text-sage-600">6 / 7</p>
+            </div>
+            <div className="absolute -right-8 top-[42%] hidden max-w-[13rem] rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
+              <p className="flex items-center gap-2 text-sm font-semibold"><WandSparkles className="h-4 w-4 text-honey-600" /> Made gluten-free</p>
+              <p className="mt-1 text-xs text-ink-500"><span className="line-through">soy sauce</span> → tamari · safety check passed</p>
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* photo strip */}
-      {strip.length > 0 && (
-        <section className="border-y border-cream-200 bg-cream-50 py-8">
-          <div className="mx-auto flex max-w-6xl gap-4 overflow-x-auto px-5 [scrollbar-width:none]">
-            {strip.map((r) => (
-              <div key={r.recipe_id} className="flex min-w-[15rem] items-center gap-3 rounded-2xl bg-cream-100 p-2 pr-4">
-                <RecipeImage recipe={r} size="small" className="h-14 w-14" rounded="rounded-xl" />
-                <div className="min-w-0">
-                  <p className="truncate font-display font-semibold">{r.name}</p>
-                  <p className="text-xs text-ink-500">{r.minutes} min · {r.cuisine && r.cuisine.replace('-', ' ')}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      {/* numbers band */}
+      <section className="border-y border-cream-200 bg-cream-50">
+        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 text-center sm:grid-cols-4">
+          {[
+            [total != null ? total.toLocaleString() : '—', 'recipes to choose from'],
+            ['6', 'diets supported'],
+            ['9', 'allergens filtered'],
+            ['Every', 'rating retrains the model'],
+          ].map(([n, label]) => (
+            <div key={label}>
+              <dt className="sr-only">{label}</dt>
+              <dd className="font-display text-3xl font-semibold text-ink-900">{n}</dd>
+              <dd className="mt-1 text-sm text-ink-500">{label}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
 
       {/* features */}
       <section id="features" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-24">
@@ -206,7 +219,7 @@ export default function Landing() {
       <footer className="border-t border-cream-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-500">
           <Logo className="text-xl" />
-          <p>Built as an end-to-end MLOps project · Recipe photos via TheMealDB and Wikimedia Commons</p>
+          <p>An end-to-end MLOps project · Recipe data: Food.com · Photos: TheMealDB, Wikimedia Commons</p>
         </div>
       </footer>
     </div>

@@ -29,6 +29,7 @@ import importlib
 import json
 import logging
 import math
+import re
 from collections.abc import Callable
 from typing import Any, Protocol
 
@@ -36,12 +37,17 @@ from ..catalog import Catalog
 from ..vocab import STAPLES
 
 log = logging.getLogger(__name__)
+_CONDIMENT = re.compile(
+    r"(sauce|dressing|vinaigrette|marinade|rub|seasoning|syrup|dip|spread|mix)"
+)
 
 
 class Recommender(Protocol):
     version: str
 
-    def recommend(self, user_profile: dict[str, Any], pantry: list[str], k: int) -> list[dict[str, Any]]: ...
+    def recommend(
+        self, user_profile: dict[str, Any], pantry: list[str], k: int
+    ) -> list[dict[str, Any]]: ...
 
 
 class MockRecommender:
@@ -55,7 +61,9 @@ class MockRecommender:
     def __init__(self, catalog: Catalog):
         self.catalog = catalog
 
-    def recommend(self, user_profile: dict[str, Any], pantry: list[str], k: int) -> list[dict[str, Any]]:
+    def recommend(
+        self, user_profile: dict[str, Any], pantry: list[str], k: int
+    ) -> list[dict[str, Any]]:
         pantry_set = {p.lower() for p in pantry}
         diets = set(user_profile.get("diets", []))
         allergies = set(user_profile.get("allergies", []))
@@ -79,13 +87,20 @@ class MockRecommender:
             own = ratings.get(r["recipe_id"])
             own_adj = 0.0 if own is None else (own - 3) * 0.05
             score = 0.45 * pantry_ratio + 0.2 * cuisine_hit + 0.15 * liked_hit + 0.2 * pop + own_adj
+            # a feed of dishes, not condiments or drinks (data-v1 has many sauces/beverages)
+            if r.get("course") == "beverages" or _CONDIMENT.search(r["name"].lower()):
+                score *= 0.5
             reasons = []
             if liked_hit:
                 reasons.append("Has ingredients you like")
             if own is not None and own >= 4:
                 reasons.append("You rated this highly before")
             scored.append(
-                {"recipe_id": r["recipe_id"], "score": round(max(0.0, min(score, 1.0)), 4), "reasons": reasons}
+                {
+                    "recipe_id": r["recipe_id"],
+                    "score": round(max(0.0, min(score, 1.0)), 4),
+                    "reasons": reasons,
+                }
             )
         scored.sort(key=lambda x: (-x["score"], x["recipe_id"]))
         return scored[:k]
@@ -116,7 +131,9 @@ class MlflowRecommender:
         import pandas as pd
 
         out = self.model.predict(
-            pd.DataFrame([{"user_profile": json.dumps(user_profile), "pantry": json.dumps(pantry), "k": k}])
+            pd.DataFrame(
+                [{"user_profile": json.dumps(user_profile), "pantry": json.dumps(pantry), "k": k}]
+            )
         )
         if hasattr(out, "to_dict"):
             out = out.to_dict(orient="records")
@@ -130,7 +147,9 @@ def _import_callable(spec: str) -> Callable:
     return getattr(importlib.import_module(module), attr)
 
 
-def load_recommender(backend: str, catalog: Catalog, mlflow_model_uri: str) -> tuple[Recommender, str | None]:
+def load_recommender(
+    backend: str, catalog: Catalog, mlflow_model_uri: str
+) -> tuple[Recommender, str | None]:
     """Return (recommender, error). On any failure falls back to the mock so the
     app stays up; the error is reported by /health."""
     try:

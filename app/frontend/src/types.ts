@@ -29,6 +29,7 @@ export interface Meta {
   diets: string[]
   allergens: string[]
   cuisines: string[]
+  courses: string[]
   event_types: string[]
 }
 
@@ -38,6 +39,7 @@ export interface RecipeSummary {
   description: string
   minutes: number | null
   cuisine: string | null
+  course?: string | null
   ingredients: string[]
   diet_tags: string[]
   allergens: string[]

@@ -445,6 +445,14 @@
             "title": "Allergens",
             "type": "array"
           },
+          "courses": {
+            "description": "Courses present in the catalogue",
+            "items": {
+              "type": "string"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
           "cuisines": {
             "items": {
               "type": "string"
@@ -915,6 +923,18 @@
             ],
             "title": "Avg Rating"
           },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "data-v1 course, e.g. main-dish, desserts",
+            "title": "Course"
+          },
           "cuisine": {
             "anyOf": [
               {
@@ -1047,6 +1067,18 @@
               }
             ],
             "title": "Avg Rating"
+          },
+          "course": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "data-v1 course, e.g. main-dish, desserts",
+            "title": "Course"
           },
           "cuisine": {
             "anyOf": [
@@ -1979,6 +2011,37 @@
                 }
               ],
               "title": "Cuisine"
+            }
+          },
+          {
+            "in": "query",
+            "name": "course",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Course"
+            }
+          },
+          {
+            "description": "Hide recipes with these allergens",
+            "in": "query",
+            "name": "exclude_allergen",
+            "required": false,
+            "schema": {
+              "default": [],
+              "description": "Hide recipes with these allergens",
+              "items": {
+                "type": "string"
+              },
+              "title": "Exclude Allergen",
+              "type": "array"
             }
           },
           {

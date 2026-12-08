@@ -26,8 +26,14 @@ for (const [label, viewport] of [['desktop', { width: 1440, height: 900 }], ['mo
   await shot('04-home')
   await page.goto(base + '/explore')
   await shot('05-explore')
-  await page.goto(base + '/recipes/100003')
-  // Vera is vegan, so 'Vegan' is already pre-selected from her profile
+  // open the top recommendation (works with the bundled sample and with A's data-v1)
+  await page.goto(base + '/home')
+  await page.getByTestId('recipe-name').first().click()
+  await page.waitForURL(/recipes/)
+  await shot('06a-recipe')
+  if (await page.getByTestId('run-modify').isDisabled()) {
+    await page.getByTestId('modify-allergies').getByRole('button').first().click()
+  }
   await page.getByTestId('run-modify').click()
   await page.getByTestId('modify-result').waitFor()
   await shot('06-recipe-modified')
