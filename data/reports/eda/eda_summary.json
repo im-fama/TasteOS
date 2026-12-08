@@ -1,0 +1,225 @@
+{
+  "ratings": {
+    "interactions": 786115,
+    "mean_rating": 4.695,
+    "share": {
+      "1 star": 0.0106,
+      "2 stars": 0.0119,
+      "3 stars": 0.0318,
+      "4 stars": 0.1466,
+      "5 stars": 0.7449,
+      "no stars": 0.0543
+    }
+  },
+  "sparsity": {
+    "users": 181994,
+    "recipes_with_reviews": 49397,
+    "density": 8.744368254039527e-05,
+    "sparsity_pct": 99.9913,
+    "median_reviews_per_user": 1.0,
+    "median_reviews_per_recipe": 8.0,
+    "users_with_1_review_pct": 73.56,
+    "top1pct_users_share_of_reviews_pct": 44.15
+  },
+  "cold_start": {
+    "users with < 5 reviews": 0.8974,
+    "recipes with < 5 reviews": 0.0,
+    "test users unseen in train": 0.9446,
+    "test recipes unseen in train": 0.034,
+    "catalogue recipes with no reviews": 0.1254
+  },
+  "cuisines": {
+    "recipes_by_source": {
+      "Food.com": 49397,
+      "Indian Food": 6295,
+      "TheMealDB": 790
+    },
+    "distinct_cuisines": 114,
+    "no_cuisine_tag_pct": 55.34,
+    "top": {
+      "american": 5236,
+      "italian": 1992,
+      "european": 1932,
+      "southern-united-states": 1790,
+      "mexican": 1790,
+      "indian": 1556,
+      "continental": 1000,
+      "asian": 986,
+      "north-indian": 814,
+      "greek": 650,
+      "south-indian": 601,
+      "chinese": 551,
+      "french": 529,
+      "middle-eastern": 496,
+      "african": 392,
+      "caribbean": 387,
+      "thai": 363,
+      "german": 338,
+      "spanish": 277,
+      "tex-mex": 216
+    }
+  },
+  "diet_coverage": {
+    "Food.com": {
+      "vegetarian": 0.5793,
+      "pescatarian": 0.6392,
+      "vegan": 0.1538,
+      "halal": 0.7959,
+      "gluten-free": 0.4752,
+      "dairy-free": 0.3897,
+      "egg-free": 0.7007,
+      "nut-free": 0.8669
+    },
+    "Indian Food": {
+      "vegetarian": 0.8955,
+      "pescatarian": 0.922,
+      "vegan": 0.4253,
+      "halal": 0.9849,
+      "gluten-free": 0.6651,
+      "dairy-free": 0.5315,
+      "egg-free": 0.9041,
+      "nut-free": 0.8192
+    },
+    "TheMealDB": {
+      "vegetarian": 0.4886,
+      "pescatarian": 0.5633,
+      "vegan": 0.1367,
+      "halal": 0.7772,
+      "gluten-free": 0.4937,
+      "dairy-free": 0.5278,
+      "egg-free": 0.6456,
+      "nut-free": 0.881
+    }
+  },
+  "allergens": {
+    "Food.com": {
+      "gluten": 0.5248,
+      "dairy": 0.6103,
+      "egg": 0.2993,
+      "nuts": 0.1331,
+      "soy": 0.0638,
+      "sesame": 0.0279,
+      "fish": 0.0741,
+      "shellfish": 0.0319
+    },
+    "Indian Food": {
+      "gluten": 0.3349,
+      "dairy": 0.4685,
+      "egg": 0.0959,
+      "nuts": 0.1808,
+      "soy": 0.0546,
+      "sesame": 0.072,
+      "fish": 0.0175,
+      "shellfish": 0.0129
+    },
+    "TheMealDB": {
+      "gluten": 0.5063,
+      "dairy": 0.4722,
+      "egg": 0.3544,
+      "nuts": 0.119,
+      "soy": 0.0899,
+      "sesame": 0.0519,
+      "fish": 0.1101,
+      "shellfish": 0.0785
+    }
+  },
+  "ingredients": {
+    "unique_raw_strings": 34241,
+    "unique_after_normalisation": 13736,
+    "reduction_pct": 59.88,
+    "mentions": 518234,
+    "singletons": 7042,
+    "coverage_of_mentions": {
+      "top_50": 0.4965,
+      "top_100": 0.6097,
+      "top_500": 0.8336,
+      "top_1000": 0.8991
+    },
+    "top": {
+      "salt": 24704,
+      "garlic": 14160,
+      "butter": 13403,
+      "sugar": 13402,
+      "onion": 13227,
+      "black pepper": 12668,
+      "egg": 11657,
+      "water": 9932,
+      "vegetable oil": 7781,
+      "milk": 7039,
+      "olive oil": 6969,
+      "flour": 6297,
+      "tomato": 5080,
+      "lemon juice": 4813,
+      "all-purpose flour": 4686,
+      "brown sugar": 4648,
+      "baking powder": 4382,
+      "cinnamon": 4359,
+      "salt pepper": 4242,
+      "cumin": 3907
+    }
+  },
+  "recipes": {
+    "minutes_median": 38.0,
+    "minutes_p90": 135.0,
+    "calories_median": 303.4,
+    "n_ingredients_median": 8.0
+  },
+  "timeline": {
+    "first_year": 2000,
+    "last_year": 2018,
+    "peak_year": 2008,
+    "per_year": {
+      "2000": 59,
+      "2001": 1834,
+      "2002": 14918,
+      "2003": 22868,
+      "2004": 33186,
+      "2005": 48742,
+      "2006": 64725,
+      "2007": 100981,
+      "2008": 115344,
+      "2009": 106936,
+      "2010": 71210,
+      "2011": 44972,
+      "2012": 36698,
+      "2013": 32238,
+      "2014": 20724,
+      "2015": 18026,
+      "2016": 14252,
+      "2017": 21954,
+      "2018": 16448
+    }
+  },
+  "cleaning": {
+    "rows_dropped": {
+      "recipes:duplicate_id": 0,
+      "recipes:missing_name": 0,
+      "recipes:unparseable_list": 0,
+      "recipes:bad_nutrition_length": 0,
+      "recipes:ingredient_count_out_of_range": 15,
+      "recipes:too_few_steps": 0,
+      "recipes:minutes_out_of_range": 355,
+      "recipes:nutrition_outlier": 233,
+      "recipes:bad_submitted_date": 0,
+      "interactions:missing_ids": 0,
+      "interactions:recipe_not_in_clean_set": 7469,
+      "interactions:bad_date": 0,
+      "interactions:bad_rating": 0,
+      "interactions:duplicate_user_recipe": 0
+    }
+  },
+  "figures": [
+    "01_rating_distribution.png",
+    "02_reviews_per_user.png",
+    "03_reviews_per_recipe.png",
+    "04_cold_start.png",
+    "05_cuisines.png",
+    "06_diet_coverage.png",
+    "07_allergens.png",
+    "08_top_ingredients.png",
+    "09_ingredient_coverage.png",
+    "10_cooking_time.png",
+    "11_reviews_per_year.png",
+    "12_cleaning_dropped_rows.png"
+  ]
+}

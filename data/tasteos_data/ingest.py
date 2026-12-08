@@ -68,7 +68,10 @@ def main(argv: list[str] | None = None) -> dict:
     p.add_argument("--raw-dir", default="raw")
     p.add_argument("--out-dir", default="interim")
     p.add_argument(
-        "--n-recipes", type=int, default=None, help="override params.yaml ingest.n_recipes"
+        "--n-recipes",
+        type=int,
+        default=None,
+        help="override params.yaml ingest.n_recipes",
     )
     args = p.parse_args(argv)
     params = load_params()["ingest"]
@@ -92,7 +95,7 @@ def main(argv: list[str] | None = None) -> dict:
         "subset_interactions": len(int_sub),
         "n_recipes_param": n,
     }
-    (out / "ingest_stats.json").write_text(json.dumps(stats, indent=2))
+    (out / "ingest_stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     print(json.dumps(stats, indent=2))
     return stats
 

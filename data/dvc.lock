@@ -17,8 +17,8 @@ stages:
       size: 1965
     - path: tasteos_data/ingest.py
       hash: md5
-      md5: 372062550d9af34b3f75a8750d0bee78
-      size: 3485
+      md5: ccf2795caa694bfad980fc345a5150b5
+      size: 3531
     params:
       params.yaml:
         ingest:
@@ -49,16 +49,20 @@ stages:
       size: 64161429
     - path: tasteos_data/clean.py
       hash: md5
-      md5: 18c37c5ca6cafc4c618f1a960ece5c75
-      size: 8865
+      md5: 4d5a8a355419801f62b2e6dca2b91af4
+      size: 9310
+    - path: tasteos_data/normalize.py
+      hash: md5
+      md5: ce4e7434a966209c75233012a9dc6efa
+      size: 11203
     - path: tasteos_data/schema.py
       hash: md5
-      md5: b15555cac23d7abf209734ea08f59067
-      size: 8344
+      md5: 1de7e5a08c0ce4be101a974fb77d2374
+      size: 11297
     - path: tasteos_data/tagger.py
       hash: md5
-      md5: c61f97eeb54563ce889468d7bb1013f6
-      size: 12410
+      md5: c866fc61bf615648cff979ed83fa1d19
+      size: 15680
     params:
       params.yaml:
         clean:
@@ -77,17 +81,17 @@ stages:
       size: 131704920
     - path: processed/recipes.parquet
       hash: md5
-      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
-      size: 24873322
+      md5: 4dc500cbfd38d4cd8520841eb0a19236
+      size: 25793457
     - path: processed/sample
       hash: md5
-      md5: 779024f33d5404094375b5e29d704ca9.dir
-      size: 3091313
+      md5: 2299866333c1b09e50de95423ff8d792.dir
+      size: 3122781
       nfiles: 2
     - path: processed/stats.json
       hash: md5
-      md5: d7006555e8713ffd4fd7d10b8ec303a8
-      size: 1205
+      md5: b305639e89baa5a4546d5bfe4ad8453e
+      size: 1229
   validate_raw:
     cmd: python -m tasteos_data.validate raw
     deps:
@@ -101,8 +105,8 @@ stages:
       size: 294520189
     - path: tasteos_data/validate.py
       hash: md5
-      md5: 6347653b7711cf584b69ee213b03b6af
-      size: 8440
+      md5: 9732c736c9777a7e87979adac33a4885
+      size: 9234
     params:
       params.yaml:
         validate:
@@ -128,6 +132,9 @@ stages:
             is_gluten_free:
             - 0.05
             - 0.8
+            is_halal:
+            - 0.3
+            - 0.98
     outs:
     - path: reports/validation_raw.json
       hash: md5
@@ -142,16 +149,20 @@ stages:
       size: 131704920
     - path: processed/recipes.parquet
       hash: md5
-      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
-      size: 24873322
+      md5: 4dc500cbfd38d4cd8520841eb0a19236
+      size: 25793457
+    - path: tasteos_data/pandera_schemas.py
+      hash: md5
+      md5: 41800fd6472ad8fbee1c9421cce2b06a
+      size: 2370
     - path: tasteos_data/schema.py
       hash: md5
-      md5: b15555cac23d7abf209734ea08f59067
-      size: 8344
+      md5: 1de7e5a08c0ce4be101a974fb77d2374
+      size: 11297
     - path: tasteos_data/validate.py
       hash: md5
-      md5: 6347653b7711cf584b69ee213b03b6af
-      size: 8440
+      md5: 9732c736c9777a7e87979adac33a4885
+      size: 9234
     params:
       params.yaml:
         validate:
@@ -177,11 +188,14 @@ stages:
             is_gluten_free:
             - 0.05
             - 0.8
+            is_halal:
+            - 0.3
+            - 0.98
     outs:
     - path: reports/validation_processed.json
       hash: md5
-      md5: 8196a23adca31bb764f2cc0cfa597993
-      size: 1378
+      md5: 4460f9d67b7a45ec07cbf3343ff2c874
+      size: 1746
   drift_report:
     cmd: python -m tasteos_data.drift
     deps:
@@ -195,16 +209,16 @@ stages:
       size: 131704920
     - path: processed/recipes.parquet
       hash: md5
-      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
-      size: 24873322
+      md5: 4dc500cbfd38d4cd8520841eb0a19236
+      size: 25793457
     - path: reports/validation_processed.json
       hash: md5
-      md5: 8196a23adca31bb764f2cc0cfa597993
-      size: 1378
+      md5: 4460f9d67b7a45ec07cbf3343ff2c874
+      size: 1746
     - path: tasteos_data/drift.py
       hash: md5
-      md5: e4682e782a0b6425be08821c041f759e
-      size: 10105
+      md5: d3204cd0474dbc729afd5e458020d0bf
+      size: 12043
     params:
       params.yaml:
         drift:
@@ -216,16 +230,20 @@ stages:
     outs:
     - path: reports/drift.prom
       hash: md5
-      md5: 3385ee6327a0429cb5f1cd965b872299
+      md5: d00ecb94eb3b487e2107b94c2df1a5d0
       size: 1427
+    - path: reports/drift_evidently.html
+      hash: md5
+      md5: e1b672e02417382023aba7406428da84
+      size: 3186732
     - path: reports/drift_report.json
       hash: md5
-      md5: 0fe5919a59c785fe67fb68045dc22718
-      size: 12139
+      md5: 5a9c9583832449ec795308840a928e4b
+      size: 12137
     - path: reports/drift_report.md
       hash: md5
-      md5: 55829b2396a73b225e2675807a5ff1b0
-      size: 615
+      md5: 4453ea5fca5cdeb802d97a271bc7dc3a
+      size: 616
   ingest_feedback:
     cmd: python -m tasteos_data.feedback
     deps:
@@ -236,16 +254,16 @@ stages:
       nfiles: 1
     - path: processed/recipes.parquet
       hash: md5
-      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
-      size: 24873322
+      md5: 4dc500cbfd38d4cd8520841eb0a19236
+      size: 25793457
     - path: reports/validation_processed.json
       hash: md5
-      md5: 8196a23adca31bb764f2cc0cfa597993
-      size: 1378
+      md5: 4460f9d67b7a45ec07cbf3343ff2c874
+      size: 1746
     - path: tasteos_data/feedback.py
       hash: md5
-      md5: a7f9d61603efbbdf4084b54cd637cc27
-      size: 10230
+      md5: ce751a59949989e9e78f1c69691c25ed
+      size: 10619
     params:
       params.yaml:
         feedback:
@@ -263,3 +281,115 @@ stages:
       hash: md5
       md5: eb4c454c3102231d92aa3c4220a66e98
       size: 609
+  ingest_external:
+    cmd: python -m tasteos_data.external
+    deps:
+    - path: raw/external
+      hash: md5
+      md5: b9f8a620c64e8144a05800df05404d61.dir
+      size: 26311883
+      nfiles: 2
+    - path: tasteos_data/external.py
+      hash: md5
+      md5: 1995740ee453bc1acb1415cad85aa2a3
+      size: 9429
+    - path: tasteos_data/normalize.py
+      hash: md5
+      md5: ce4e7434a966209c75233012a9dc6efa
+      size: 11203
+    - path: tasteos_data/tagger.py
+      hash: md5
+      md5: c866fc61bf615648cff979ed83fa1d19
+      size: 15680
+    params:
+      params.yaml:
+        external:
+          min_rows:
+            indian_food: 5000
+            themealdb: 200
+    outs:
+    - path: processed/catalogue_extra.parquet
+      hash: md5
+      md5: 01e137dc2bbcd25f77cc5c4ef18db53b
+      size: 5515473
+    - path: reports/external_ingest.json
+      hash: md5
+      md5: e195ab0097a9812f1c2616ea094eb2fa
+      size: 613
+    - path: reports/tagger_crosscheck.json
+      hash: md5
+      md5: c9e0b3c76370ca604464140760e9bef1
+      size: 994
+  split:
+    cmd: python -m tasteos_data.split
+    deps:
+    - path: processed/feedback_interactions.parquet
+      hash: md5
+      md5: e85026be5dc7542bfcc4545f0d049450
+      size: 2664
+    - path: processed/interactions.parquet
+      hash: md5
+      md5: 4a296130c95187f53381c6e0cc81b7f2
+      size: 131704920
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 4460f9d67b7a45ec07cbf3343ff2c874
+      size: 1746
+    - path: tasteos_data/split.py
+      hash: md5
+      md5: 046c69da6354299a1592d1400d4384fc
+      size: 3887
+    params:
+      params.yaml:
+        split:
+          train_frac: 0.8
+          val_frac: 0.1
+          feedback_to_train: true
+          min_history: 5
+    outs:
+    - path: processed/splits
+      hash: md5
+      md5: 7d1bc7e1b7ed144b3323357727d64606.dir
+      size: 136428116
+      nfiles: 3
+    - path: reports/split_stats.json
+      hash: md5
+      md5: 203fd4141073c57941e1700bf08561c9
+      size: 687
+  eda:
+    cmd: python -m tasteos_data.eda
+    deps:
+    - path: processed/catalogue_extra.parquet
+      hash: md5
+      md5: 01e137dc2bbcd25f77cc5c4ef18db53b
+      size: 5515473
+    - path: processed/interactions.parquet
+      hash: md5
+      md5: 4a296130c95187f53381c6e0cc81b7f2
+      size: 131704920
+    - path: processed/recipes.parquet
+      hash: md5
+      md5: 4dc500cbfd38d4cd8520841eb0a19236
+      size: 25793457
+    - path: processed/stats.json
+      hash: md5
+      md5: b305639e89baa5a4546d5bfe4ad8453e
+      size: 1229
+    - path: reports/split_stats.json
+      hash: md5
+      md5: 203fd4141073c57941e1700bf08561c9
+      size: 687
+    - path: tasteos_data/eda.py
+      hash: md5
+      md5: 7403681098bb1d8c6810f75168833cd3
+      size: 23386
+    params:
+      params.yaml:
+        eda:
+          top_n: 20
+    outs:
+    - path: reports/eda
+      hash: md5
+      md5: 532ddddc4c6643959d29619a0be50157.dir
+      size: 525276
+      nfiles: 14

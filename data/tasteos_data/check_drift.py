@@ -6,9 +6,8 @@ Python:
     if result.drifted: ...retrain...
 
 Shell (exit codes make it easy to use from bash or GitHub Actions):
-    python -m tasteos_data.check_drift            # 0 = no drift, 10 = drift detected, 1 = error
-    python -m tasteos_data.check_drift --force    # always report drift
-                                                  # (demo / testing the retrain path)
+    python -m tasteos_data.check_drift          # 0 no drift, 10 drift, 1 error
+    python -m tasteos_data.check_drift --force  # always 10 (test the retrain path)
 
 "Drifted" means at least one feature has PSI above params.yaml drift.psi_fail
 (0.25). "insufficient_data" (fewer than drift.min_rows new ratings) counts as
@@ -49,7 +48,7 @@ def check_drift(
 ) -> DriftResult:
     report_path = Path(report_dir) / "drift_report.json"
     if from_report:
-        report = json.loads(report_path.read_text())
+        report = json.loads(report_path.read_text(encoding="utf-8"))
     else:
         argv = ["--processed-dir", processed_dir, "--report-dir", report_dir]
         if current:
@@ -63,7 +62,8 @@ def check_drift(
         reason = report.get("note", "not enough new data")
     elif drifted:
         reason = (
-            f"{report['worst_feature']} PSI {report['max_psi']} > {report['thresholds']['fail']}"
+            f"{report['worst_feature']} PSI {report['max_psi']} >"
+            f" {report['thresholds']['fail']}"
         )
     else:
         reason = f"max PSI {report['max_psi']} <= {report['thresholds']['fail']}"
@@ -87,7 +87,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report-dir", default="reports")
     ap.add_argument("--current")
     ap.add_argument(
-        "--from-report", action="store_true", help="read the last report instead of recomputing"
+        "--from-report",
+        action="store_true",
+        help="read the last report instead of recomputing",
     )
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--json", action="store_true", help="print the result as one JSON line")

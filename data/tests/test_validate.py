@@ -59,13 +59,22 @@ def test_cli_writes_report_and_exit_code(raw_dir, tmp_path, monkeypatch):
     i.loc[:5, "rating"] = 7
     i.to_csv(raw_dir / "RAW_interactions.csv", index=False)
     assert validate.main(["raw", "--raw-dir", str(raw_dir), "--report-dir", str(tmp_path)]) == 1
-    report = json.loads((tmp_path / "validation_raw.json").read_text())
+    report = json.loads((tmp_path / "validation_raw.json").read_text(encoding="utf-8"))
     assert report["passed"] is False and report["n_failed"] >= 1
 
 
 @pytest.fixture
 def processed(raw_dir, tmp_path):
-    ingest.main(["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / "i"), "--n-recipes", "7"])
+    ingest.main(
+        [
+            "--raw-dir",
+            str(raw_dir),
+            "--out-dir",
+            str(tmp_path / "i"),
+            "--n-recipes",
+            "7",
+        ]
+    )
     clean.main(["--in-dir", str(tmp_path / "i"), "--out-dir", str(tmp_path / "p")])
     return pd.read_parquet(tmp_path / "p" / "recipes.parquet"), pd.read_parquet(
         tmp_path / "p" / "interactions.parquet"
@@ -80,3 +89,15 @@ def test_catches_orphan_interaction(processed):
     r, i = processed
     i.loc[0, "recipe_id"] = 999999
     assert "no_orphan_interactions" in _failed(validate.check_processed(r, i, PROC_P))
+
+
+def test_pandera_catches_bad_values(processed):
+    from tasteos_data import pandera_schemas
+
+    r, i = processed
+    assert pandera_schemas.validate(r, "recipes")[0]
+    r.loc[0, "calories"] = -1.0
+    ok, msg = pandera_schemas.validate(r, "recipes")
+    assert not ok and "calories" in msg
+    i2 = pd.concat([i, i.head(1)], ignore_index=True)
+    assert not pandera_schemas.validate(i2, "interactions")[0]  # duplicate (user, recipe)

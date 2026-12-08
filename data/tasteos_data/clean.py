@@ -20,7 +20,8 @@ import pandas as pd
 
 from . import schema
 from .config import load_params
-from .tagger import FLAG_COLUMNS, tag_recipe
+from .normalize import normalize_list
+from .tagger import FLAG_COLUMNS, allergens, tag_recipe
 
 NUTRITION_COLS = [
     "calories",
@@ -74,7 +75,7 @@ COURSES = [
 
 
 def parse_list(value) -> list | None:
-    """Food.com stores lists as Python literals: "['a', 'b']". Return None if unparseable."""
+    """Parse a Food.com list literal like "['a', 'b']"; None if unparseable."""
     if isinstance(value, list):
         return value
     if not isinstance(value, str):
@@ -110,7 +111,8 @@ def clean_recipes(df: pd.DataFrame, p: dict, drops: dict) -> pd.DataFrame:
     for col in ["tags", "steps", "ingredients", "nutrition"]:
         df[col] = df[col].map(parse_list)
     df = drop(
-        df[["tags", "steps", "ingredients", "nutrition"]].isna().any(axis=1), "unparseable_list"
+        df[["tags", "steps", "ingredients", "nutrition"]].isna().any(axis=1),
+        "unparseable_list",
     )
     df = drop(df["nutrition"].map(len) != 7, "bad_nutrition_length")
 
@@ -157,6 +159,8 @@ def clean_recipes(df: pd.DataFrame, p: dict, drops: dict) -> pd.DataFrame:
     df["course"] = df["tags"].map(lambda t: first_match(t, COURSES))
     flags = pd.DataFrame(df["ingredients"].map(tag_recipe).tolist(), index=df.index)
     df = df.join(flags[FLAG_COLUMNS])
+    df["ingredients_norm"] = df["ingredients"].map(normalize_list)
+    df["allergens"] = df["ingredients"].map(allergens)
 
     df["recipe_id"] = df["recipe_id"].astype("int64")
     df["contributor_id"] = df["contributor_id"].astype("int64")
@@ -248,7 +252,7 @@ def main(argv: list[str] | None = None) -> dict:
         "diet_flag_rate": {c: round(float(recipes[c].mean()), 3) for c in FLAG_COLUMNS},
         "top_cuisines": recipes["cuisine"].value_counts().head(10).to_dict(),
     }
-    (out / "stats.json").write_text(json.dumps(stats, indent=2))
+    (out / "stats.json").write_text(json.dumps(stats, indent=2), encoding="utf-8")
     print(json.dumps(stats, indent=2))
     return stats
 

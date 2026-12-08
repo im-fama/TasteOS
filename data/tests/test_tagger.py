@@ -21,15 +21,18 @@ from tasteos_data.tagger import find_violations, tag_ingredient, tag_recipe
         ("all-purpose flour", {"gluten"}),
         ("almond flour", {"nuts"}),
         ("rice noodles", set()),
-        ("soy sauce", {"gluten"}),
-        ("tamari", set()),
+        ("soy sauce", {"gluten", "soy"}),
+        ("tamari", {"soy"}),
         ("worcestershire sauce", {"fish"}),
         ("honey", {"honey"}),
         ("honeydew melon", set()),
         ("cream of tartar", set()),
         ("hamburger buns", {"gluten"}),
         ("swiss chard", set()),
-        ("butter and coconut milk", {"dairy"}),  # an exception must not hide a real match
+        (
+            "butter and coconut milk",
+            {"dairy"},
+        ),  # an exception must not hide a real match
     ],
 )
 def test_tag_ingredient(ingredient, expected):
@@ -55,3 +58,49 @@ def test_find_violations_for_guardrail():
 def test_unknown_diet_raises():
     with pytest.raises(ValueError):
         find_violations(["x"], "keto")
+
+
+@pytest.mark.parametrize(
+    "ingredient, expected_cats",
+    [
+        ("shrimp", {"shellfish"}),
+        ("oyster sauce", {"shellfish"}),
+        ("oyster mushrooms", set()),
+        ("firm tofu", {"soy"}),
+        ("tahini", {"sesame"}),
+        ("dry white wine", {"haram"}),
+        ("red wine vinegar", set()),
+        ("bacon", {"meat", "haram"}),
+        ("turkey bacon", {"meat"}),
+        ("chicken sausage", {"meat"}),
+        ("gelatin", {"meat", "haram"}),
+        ("vanilla extract", set()),
+        ("ginger ale", set()),
+        ("portobello mushrooms", set()),
+    ],
+)
+def test_new_categories(ingredient, expected_cats):
+    assert tag_ingredient(ingredient) == expected_cats
+
+
+def test_halal_flag():
+    assert tag_recipe(["chicken", "rice", "onion"])["is_halal"]
+    assert not tag_recipe(["pork chops", "apples"])["is_halal"]
+    assert not tag_recipe(["beef", "red wine"])["is_halal"]
+
+
+def test_allergens_list():
+    from tasteos_data.tagger import allergens
+
+    assert allergens(["shrimp", "soy sauce", "sesame oil", "butter"]) == [
+        "gluten",
+        "dairy",
+        "soy",
+        "sesame",
+        "shellfish",
+    ]
+    assert allergens(["rice", "carrots"]) == []
+
+
+def test_shellfish_breaks_vegetarian():
+    assert not tag_recipe(["shrimp", "rice"])["is_vegetarian"]

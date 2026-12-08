@@ -502,12 +502,12 @@
         {
           "bin": "False",
           "reference": 0.8619,
-          "current": 0.8731
+          "current": 0.873
         },
         {
           "bin": "True",
           "reference": 0.1381,
-          "current": 0.1269
+          "current": 0.127
         }
       ]
     },
@@ -517,12 +517,12 @@
       "bins": [
         {
           "bin": "False",
-          "reference": 0.4419,
+          "reference": 0.4418,
           "current": 0.4173
         },
         {
           "bin": "True",
-          "reference": 0.5581,
+          "reference": 0.5582,
           "current": 0.5827
         }
       ]

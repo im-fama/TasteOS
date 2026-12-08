@@ -4,7 +4,7 @@ D's export writes CSV files into data/feedback/inbox/. This stage checks every
 row against the feedback contract (contracts/feedback_schema.md), drops bad rows
 with a count per rule, and writes:
 
-  processed/feedback_events.parquet        every valid event (ratings and clicks) for KPIs
+  processed/feedback_events.parquet        every valid event (ratings, clicks)
   processed/feedback_interactions.parquet  rating events in the SAME schema as
                                            processed/interactions.parquet, so B's
                                            train.py can concat the two files
@@ -41,17 +41,32 @@ COLUMNS = [
         "event_id",
         "str",
         True,
-        "Unique id for the event (uuid4 is fine). Used to drop duplicates across exports.",
+        ("Unique id for the event (uuid4 is fine). Used to drop duplicates across" " exports."),
     ),
     (
         "user_id",
         "str",
         True,
-        "App user id or persona name, e.g. 'persona_vegan_1'. Mapped to an int id on ingest.",
+        ("App user id or persona name, e.g. 'persona_vegan_1'. Mapped to an int id" " on ingest."),
     ),
-    ("recipe_id", "int", True, "Food.com recipe id. Must exist in processed/recipes.parquet."),
-    ("event_type", "str", True, f"One of {EVENT_TYPES}. 'click' = user opened the recipe."),
-    ("rating", "int", False, "1-5 stars. Required when event_type = 'rating', empty for clicks."),
+    (
+        "recipe_id",
+        "int",
+        True,
+        "Food.com recipe id. Must exist in processed/recipes.parquet.",
+    ),
+    (
+        "event_type",
+        "str",
+        True,
+        f"One of {EVENT_TYPES}. 'click' = user opened the recipe.",
+    ),
+    (
+        "rating",
+        "int",
+        False,
+        "1-5 stars. Required when event_type = 'rating', empty for clicks.",
+    ),
     ("timestamp", "str", True, "ISO 8601 in UTC, e.g. 2026-12-09T14:03:22Z."),
     (
         "diet",
@@ -70,7 +85,7 @@ COLUMN_NAMES = [c[0] for c in COLUMNS]
 
 
 def app_user_to_int(user_id: str) -> int:
-    """Stable int id for an app user, in a range that never collides with Food.com ids."""
+    """Stable int id for an app user, never colliding with Food.com ids."""
     return APP_USER_OFFSET + zlib.crc32(str(user_id).encode())
 
 
@@ -89,7 +104,7 @@ def clean_feedback(
     missing = [c for c in COLUMN_NAMES if c not in df.columns]
     if missing:
         raise ValueError(
-            f"feedback file is missing columns {missing}; see contracts/feedback_schema.md"
+            f"feedback file is missing columns {missing}; see" " contracts/feedback_schema.md"
         )
     df = df[COLUMN_NAMES]
 
@@ -104,7 +119,10 @@ def clean_feedback(
 
     df["rating"] = pd.to_numeric(df["rating"], errors="coerce")
     is_rating = df["event_type"] == "rating"
-    drop(is_rating & ~df["rating"].isin([1, 2, 3, 4, 5]), "rating_missing_or_out_of_range")
+    drop(
+        is_rating & ~df["rating"].isin([1, 2, 3, 4, 5]),
+        "rating_missing_or_out_of_range",
+    )
     df.loc[df["event_type"] == "click", "rating"] = float("nan")
 
     df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce", utc=True, format="ISO8601")
@@ -133,7 +151,7 @@ def to_interactions(events: pd.DataFrame) -> pd.DataFrame:
         {
             "user_id": r["user_int_id"].astype("int64"),
             "recipe_id": r["recipe_id"].astype("int64"),
-            "date": r["timestamp"].dt.tz_convert(None).dt.normalize().astype("datetime64[ns]"),
+            "date": (r["timestamp"].dt.tz_convert(None).dt.normalize().astype("datetime64[ns]")),
             "rating": r["rating"].astype(float),
             "review": "",
         }
@@ -189,10 +207,12 @@ def main(argv: list[str] | None = None) -> int:
         "bad_share": round(bad_share, 4),
         "passed": bad_share <= p["max_bad_share"],
     }
-    (reports / "feedback_ingest.json").write_text(json.dumps(report, indent=2))
+    (reports / "feedback_ingest.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
     print(json.dumps(report, indent=2))
     if not report["passed"]:
-        print(f"feedback ingest FAILED: {bad_share:.1%} bad rows (limit {p['max_bad_share']:.0%})")
+        print(
+            f"feedback ingest FAILED: {bad_share:.1%} bad rows (limit" f" {p['max_bad_share']:.0%})"
+        )
         return 1
 
     events.to_parquet(proc / "feedback_events.parquet", index=False)
@@ -204,17 +224,24 @@ def to_markdown() -> str:
     lines = [
         f"# TasteOS feedback format ({FEEDBACK_VERSION})",
         "",
-        "> **Branch rule:** do not merge into `main` until the last day. "
-        "Push all code to `hafsa/data`.",
+        (
+            "> **Branch rule:** do not merge into `main` until the last day. Push all"
+            " code to `hafsa/data`."
+        ),
         "",
-        "Owner: A (Data & Pipeline). Producer: D (feedback export job). "
-        "Consumer: A's `tasteos_data.feedback` stage.",
+        (
+            "Owner: A (Data & Pipeline). Producer: D (feedback export job). Consumer:"
+            " A's `tasteos_data.feedback` stage."
+        ),
         "Generated from `data/tasteos_data/feedback.py`, do not edit by hand.",
         "",
         "## Where files go",
         "",
         "D's export job writes one CSV per export into `data/feedback/inbox/`, named",
-        "`feedback_<YYYYmmdd_HHMMSS>.csv`. UTF-8, comma-separated, header row, one row per event.",
+        (
+            "`feedback_<YYYYmmdd_HHMMSS>.csv`. UTF-8, comma-separated, header row, one"
+            " row per event."
+        ),
         "Old files stay in the inbox; duplicates are removed by `event_id`.",
         "",
         "## Columns (in this order)",
@@ -236,14 +263,20 @@ def to_markdown() -> str:
         "",
         "## What happens on ingest",
         "",
-        "- Bad rows are dropped and counted per rule in `reports/feedback_ingest.json`.",
+        ("- Bad rows are dropped and counted per rule in" " `reports/feedback_ingest.json`."),
         "- If more than 5% of rows are bad, the stage fails and retraining stops.",
-        "- Ratings become rows in `processed/feedback_interactions.parquet` "
-        "with the same schema as",
-        "  `processed/interactions.parquet`. App users get int ids above 10,000,000,000, "
-        "so they never collide with Food.com users.",
-        "- The drift report compares these ratings with data-v1 "
-        "once there are at least 500 of them.",
+        (
+            "- Ratings become rows in `processed/feedback_interactions.parquet` with"
+            " the same schema as"
+        ),
+        (
+            "  `processed/interactions.parquet`. App users get int ids above"
+            " 10,000,000,000, so they never collide with Food.com users."
+        ),
+        (
+            "- The drift report compares these ratings with data-v1 once there are at"
+            " least 500 of them."
+        ),
         "",
     ]
     return "\n".join(lines)

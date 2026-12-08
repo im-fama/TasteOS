@@ -117,8 +117,8 @@ def main(argv: list[str] | None = None) -> Path:
     out = inbox / f"feedback_sim_{tag}_{now.strftime('%Y%m%d_%H%M%S')}.csv"
     df.to_csv(out, index=False)
     print(
-        f"wrote {len(df)} events ({(df.event_type == 'rating').sum()} ratings) "
-        f"from {args.n_users} users -> {out}"
+        f"wrote {len(df)} events ({(df.event_type == 'rating').sum()} ratings) from"
+        f" {args.n_users} users -> {out}"
     )
     return out
 

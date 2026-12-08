@@ -1,0 +1,33 @@
+{
+  "sources": {
+    "indian_food": {
+      "status": "ok",
+      "rows": 6295,
+      "min_rows": 5000
+    },
+    "themealdb": {
+      "status": "ok",
+      "rows": 790,
+      "min_rows": 200
+    }
+  },
+  "rows": 7085,
+  "cuisines": {
+    "indian": 1018,
+    "continental": 1000,
+    "north-indian": 814,
+    "south-indian": 601,
+    "italian": 256,
+    "other": 190,
+    "maharashtrian": 160,
+    "bengali": 158,
+    "kerala": 145,
+    "tamil-nadu": 144,
+    "karnataka": 143,
+    "fusion": 131,
+    "mexican": 124,
+    "andhra": 113,
+    "rajasthani": 106
+  },
+  "passed": true
+}

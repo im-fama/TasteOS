@@ -9,7 +9,13 @@ NOW = pd.Timestamp("2026-12-09T12:00:00Z")
 
 
 def _event(
-    i, user="u1", recipe=1, etype="rating", rating=5, ts="2026-12-09T10:00:00Z", diet="vegan"
+    i,
+    user="u1",
+    recipe=1,
+    etype="rating",
+    rating=5,
+    ts="2026-12-09T10:00:00Z",
+    diet="vegan",
 ):
     return {
         "event_id": f"e{i}",
@@ -78,7 +84,16 @@ def test_app_user_ids_are_stable():
 # ------------------------------------------------------- end-to-end on fixture
 @pytest.fixture
 def processed(raw_dir, tmp_path):
-    ingest.main(["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / "i"), "--n-recipes", "7"])
+    ingest.main(
+        [
+            "--raw-dir",
+            str(raw_dir),
+            "--out-dir",
+            str(tmp_path / "i"),
+            "--n-recipes",
+            "7",
+        ]
+    )
     clean.main(["--in-dir", str(tmp_path / "i"), "--out-dir", str(tmp_path / "p")])
     return tmp_path / "p"
 
@@ -189,7 +204,7 @@ def test_check_drift_exit_codes_and_force(processed, tmp_path, params):
 
 def test_prometheus_metrics_text(processed, tmp_path, params):
     report = drift.main(["--processed-dir", str(processed), "--report-dir", str(tmp_path / "r")])
-    text = (tmp_path / "r" / "drift.prom").read_text()
+    text = (tmp_path / "r" / "drift.prom").read_text(encoding="utf-8")
     assert "data_drift_detected 0" in text
     assert "data_drift_status -1" in text  # insufficient data on the tiny fixture
     full = drift.drift_metrics_text(

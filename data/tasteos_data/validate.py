@@ -25,7 +25,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import schema
+from . import pandera_schemas, schema
 from .config import load_params
 from .ingest import RAW_INTERACTION_COLS, RAW_RECIPE_COLS
 
@@ -122,7 +122,11 @@ def check_raw(recipes: pd.DataFrame, interactions: pd.DataFrame, p: dict) -> lis
             else 0.0
         )
         out.append(
-            Check(f"{name}_parseable", rate >= p["min_parse_rate"], f"{rate:.2%} valid dates")
+            Check(
+                f"{name}_parseable",
+                rate >= p["min_parse_rate"],
+                f"{rate:.2%} valid dates",
+            )
         )
 
     for name, s in [
@@ -151,7 +155,7 @@ def check_raw(recipes: pd.DataFrame, interactions: pd.DataFrame, p: dict) -> lis
 def check_processed(recipes: pd.DataFrame, interactions: pd.DataFrame, p: dict) -> list[Check]:
     out: list[Check] = []
     r = recipes.copy()
-    for c in ("tags", "ingredients", "steps"):
+    for c in ("tags", "ingredients", "ingredients_norm", "steps", "allergens"):
         r[c] = r[c].map(list)
     for table, df in (("recipes", r), ("interactions", interactions)):
         try:
@@ -159,8 +163,16 @@ def check_processed(recipes: pd.DataFrame, interactions: pd.DataFrame, p: dict) 
             out.append(Check(f"{table}_schema_{schema.SCHEMA_VERSION}", True, "matches contract"))
         except schema.SchemaError as e:
             out.append(
-                Check(f"{table}_schema_{schema.SCHEMA_VERSION}", False, str(e).replace("\n", " "))
+                Check(
+                    f"{table}_schema_{schema.SCHEMA_VERSION}",
+                    False,
+                    str(e).replace("\n", " "),
+                )
             )
+
+    for table, df in (("recipes", recipes), ("interactions", interactions)):
+        ok, msg = pandera_schemas.validate(df, table)
+        out.append(Check(f"pandera_{table}", ok, msg))
 
     lo, hi = p["recipes_rows_range"]
     out.append(
@@ -180,7 +192,11 @@ def check_processed(recipes: pd.DataFrame, interactions: pd.DataFrame, p: dict) 
 
     orphans = int((~interactions["recipe_id"].isin(set(recipes["recipe_id"]))).sum())
     out.append(
-        Check("no_orphan_interactions", orphans == 0, f"{orphans} interactions without a recipe")
+        Check(
+            "no_orphan_interactions",
+            orphans == 0,
+            f"{orphans} interactions without a recipe",
+        )
     )
 
     mean_rating = float(interactions["rating"].mean())
@@ -218,7 +234,9 @@ def write_report(checks: list[Check], stage: str, out_dir: Path) -> dict:
         "n_failed": sum(not c.passed for c in checks),
         "checks": [asdict(c) for c in checks],
     }
-    (out_dir / f"validation_{stage}.json").write_text(json.dumps(report, indent=2))
+    (out_dir / f"validation_{stage}.json").write_text(
+        json.dumps(report, indent=2), encoding="utf-8"
+    )
     return report
 
 
@@ -247,12 +265,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.stage == "raw":
         d = Path(args.raw_dir)
         checks = check_raw(
-            pd.read_csv(d / "RAW_recipes.csv"), pd.read_csv(d / "RAW_interactions.csv"), p
+            pd.read_csv(d / "RAW_recipes.csv"),
+            pd.read_csv(d / "RAW_interactions.csv"),
+            p,
         )
     else:
         d = Path(args.processed_dir)
         checks = check_processed(
-            pd.read_parquet(d / "recipes.parquet"), pd.read_parquet(d / "interactions.parquet"), p
+            pd.read_parquet(d / "recipes.parquet"),
+            pd.read_parquet(d / "interactions.parquet"),
+            p,
         )
 
     report = write_report(checks, args.stage, Path(args.report_dir))

@@ -1,0 +1,47 @@
+# Data slice CI (owner: A). Runs A's tests on every push to hafsa/data and on PRs that touch data/.
+# Branch rule: do not merge into main until the last day; all data work is pushed to hafsa/data.
+name: data-ci
+on:
+  push:
+    branches: [hafsa/data]
+    paths: ["data/**", "contracts/**", ".github/workflows/data-ci.yml"]
+  pull_request:
+    paths: ["data/**", "contracts/**"]
+  schedule:
+    - cron: "17 3 * * 1"   # Mondays 03:17 UTC: check TheMealDB API ingestion still works
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: data } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: data/requirements.txt }
+      - run: pip install -r requirements.txt ruff black
+      - name: Lint (uses the repo's ruff/black config)
+        run: ruff check . && black --check .
+      - name: Unit, validation and pipeline tests
+        run: pytest -q
+      - name: Contracts match the code
+        run: |
+          python -m tasteos_data.schema --markdown > /tmp/data_schema.md
+          python -m tasteos_data.feedback --markdown > /tmp/feedback_schema.md
+          diff -u ../contracts/data_schema.md /tmp/data_schema.md
+          diff -u ../contracts/feedback_schema.md /tmp/feedback_schema.md
+
+  api-ingestion:
+    # Scheduled demo of API ingestion: fetch TheMealDB and run the external gate on it.
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: data } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.11", cache: pip, cache-dependency-path: data/requirements.txt }
+      - run: pip install -r requirements.txt
+      - run: python -m tasteos_data.fetch themealdb
+      - run: python -m tasteos_data.external --out-dir /tmp/processed --report-dir /tmp/reports
+      - uses: actions/upload-artifact@v4
+        with: { name: themealdb-ingest, path: /tmp/reports/ }

@@ -1,6 +1,6 @@
 # Drift report: reviews before 2016-01-01 vs from 2016-01-01
 
-Reference rows: 733,461 · Current rows: 52,654
+Reference rows: 733,461 Â· Current rows: 52,654
 Overall: **stable** (max PSI 0.0714 on `course`)
 Thresholds: moderate > 0.1, major > 0.25
 

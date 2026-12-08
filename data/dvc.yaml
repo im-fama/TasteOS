@@ -1,11 +1,12 @@
 # Run from data/:  dvc repro      Graph:  dvc dag
 #
-#   validate_raw -> ingest -> clean -> validate_processed -> ingest_feedback -> drift_report
+#   validate_raw -> ingest -> clean -> validate_processed -> ingest_feedback -> split -> drift_report
+#   raw/external (Indian Food, TheMealDB) -> ingest_external
+#   eda <- clean + ingest_external + split
 #
+# Gates (validate_raw, validate_processed, ingest_feedback, ingest_external) exit 1 on bad
+# data and stop the pipeline. drift_report never fails: drift is a signal for retrain.py (E).
 # feedback/inbox/ holds D's feedback exports (small CSVs, committed to git).
-#
-# A failing validation stage exits 1 and stops the pipeline, so bad data never
-# reaches training. drift_report never fails; it records drift for retrain.py (E).
 stages:
   validate_raw:
     cmd: python -m tasteos_data.validate raw
@@ -42,6 +43,7 @@ stages:
       - interim/interactions_subset.csv
       - tasteos_data/clean.py
       - tasteos_data/tagger.py
+      - tasteos_data/normalize.py
       - tasteos_data/schema.py
     params:
       - clean
@@ -60,11 +62,29 @@ stages:
       - processed/recipes.parquet
       - processed/interactions.parquet
       - tasteos_data/validate.py
+      - tasteos_data/pandera_schemas.py
       - tasteos_data/schema.py
     params:
       - validate
     metrics:
       - reports/validation_processed.json:
+          cache: false
+
+  ingest_external:
+    cmd: python -m tasteos_data.external
+    deps:
+      - raw/external
+      - tasteos_data/external.py
+      - tasteos_data/normalize.py
+      - tasteos_data/tagger.py
+    params:
+      - external
+    outs:
+      - processed/catalogue_extra.parquet
+    metrics:
+      - reports/external_ingest.json:
+          cache: false
+      - reports/tagger_crosscheck.json:
           cache: false
 
   ingest_feedback:
@@ -81,6 +101,21 @@ stages:
       - processed/feedback_interactions.parquet
     metrics:
       - reports/feedback_ingest.json:
+          cache: false
+
+  split:
+    cmd: python -m tasteos_data.split
+    deps:
+      - processed/interactions.parquet
+      - processed/feedback_interactions.parquet
+      - reports/validation_processed.json
+      - tasteos_data/split.py
+    params:
+      - split
+    outs:
+      - processed/splits
+    metrics:
+      - reports/split_stats.json:
           cache: false
 
   drift_report:
@@ -101,3 +136,20 @@ stages:
           cache: false
       - reports/drift.prom:
           cache: false
+      - reports/drift_evidently.html:
+          cache: false
+
+  eda:
+    cmd: python -m tasteos_data.eda
+    deps:
+      - processed/recipes.parquet
+      - processed/interactions.parquet
+      - processed/catalogue_extra.parquet
+      - processed/stats.json
+      - reports/split_stats.json
+      - tasteos_data/eda.py
+    params:
+      - eda
+    outs:
+      - reports/eda:
+          cache: false        # small PNGs + EDA.md, committed to git for the report

@@ -14,7 +14,16 @@ def processed(raw_dir, tmp_path):
 
 
 def test_subset_keeps_most_interacted(raw_dir, tmp_path):
-    ingest.main(["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / "i"), "--n-recipes", "2"])
+    ingest.main(
+        [
+            "--raw-dir",
+            str(raw_dir),
+            "--out-dir",
+            str(tmp_path / "i"),
+            "--n-recipes",
+            "2",
+        ]
+    )
     ids = pd.read_csv(tmp_path / "i" / "recipes_subset.csv")["id"].tolist()
     assert ids == [1, 2]  # 4 and 3 interactions
 
@@ -22,10 +31,17 @@ def test_subset_keeps_most_interacted(raw_dir, tmp_path):
 def test_subset_is_deterministic(raw_dir, tmp_path):
     for name in ("a", "b"):
         ingest.main(
-            ["--raw-dir", str(raw_dir), "--out-dir", str(tmp_path / name), "--n-recipes", "5"]
+            [
+                "--raw-dir",
+                str(raw_dir),
+                "--out-dir",
+                str(tmp_path / name),
+                "--n-recipes",
+                "5",
+            ]
         )
-    a = (tmp_path / "a" / "recipes_subset.csv").read_text()
-    assert a == (tmp_path / "b" / "recipes_subset.csv").read_text()
+    a = (tmp_path / "a" / "recipes_subset.csv").read_text(encoding="utf-8")
+    assert a == (tmp_path / "b" / "recipes_subset.csv").read_text(encoding="utf-8")
 
 
 def test_outputs_match_schema(processed):
@@ -41,7 +57,7 @@ def test_outputs_match_schema(processed):
 def test_bad_rows_dropped(processed):
     ids = set(pd.read_parquet(processed / "recipes.parquet")["recipe_id"])
     assert ids == {1, 2, 6}
-    stats = json.loads((processed / "stats.json").read_text())
+    stats = json.loads((processed / "stats.json").read_text(encoding="utf-8"))
     d = stats["rows_dropped"]
     assert d["recipes:minutes_out_of_range"] == 1
     assert d["recipes:nutrition_outlier"] == 1

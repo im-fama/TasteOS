@@ -14,8 +14,8 @@ PSI = 0 means identical. Rule of thumb: < 0.10 stable, 0.10-0.25 moderate,
 > 0.25 major shift. See data/README.md for a worked example.
 
 Usage (from data/):
-  python -m tasteos_data.drift                                  # older vs newer Food.com reviews
-  python -m tasteos_data.drift --current feedback/batch.parquet # new feedback vs data-v1
+  python -m tasteos_data.drift              # app feedback vs data, or old vs new
+  python -m tasteos_data.drift --current f  # any interactions file vs all of the data
 
 Writes reports/drift_report.json and reports/drift_report.md. Exit code is 0 even
 when drift is found: drift is a signal for retraining, not a pipeline error.
@@ -60,7 +60,11 @@ def psi_numeric(ref: pd.Series, cur: pd.Series, n_bins: int) -> tuple[float, lis
     e = np.histogram(ref, edges)[0] / len(ref)
     a = np.histogram(cur, edges)[0] / len(cur)
     bins = [
-        {"bin": f"{lo:g} to {hi:g}", "reference": round(float(x), 4), "current": round(float(y), 4)}
+        {
+            "bin": f"{lo:g} to {hi:g}",
+            "reference": round(float(x), 4),
+            "current": round(float(y), 4),
+        }
         for lo, hi, x, y in zip(edges[:-1], edges[1:], e, a)
     ]
     return _psi(e, a), bins
@@ -106,7 +110,11 @@ def drift_report(ref: pd.DataFrame, cur: pd.DataFrame, p: dict, label: str = "")
             if col in NUMERIC
             else psi_categorical(ref[col], cur[col])
         )
-        report["features"][col] = {"psi": round(psi, 4), "status": status_for(psi, p), "bins": bins}
+        report["features"][col] = {
+            "psi": round(psi, 4),
+            "status": status_for(psi, p),
+            "bins": bins,
+        }
     worst = max(report["features"].items(), key=lambda kv: kv[1]["psi"])
     report["max_psi"] = worst[1]["psi"]
     report["worst_feature"] = worst[0]
@@ -126,7 +134,10 @@ def to_markdown(r: dict) -> str:
             if r.get("max_psi") is not None
             else ""
         ),
-        f"Thresholds: moderate > {r['thresholds']['warn']}, major > {r['thresholds']['fail']}",
+        (
+            f"Thresholds: moderate > {r['thresholds']['warn']}, major >"
+            f" {r['thresholds']['fail']}"
+        ),
         "",
     ]
     if r["features"]:
@@ -152,7 +163,8 @@ def main(argv: list[str] | None = None) -> dict:
     )
     ap.add_argument("--processed-dir", default="processed")
     ap.add_argument(
-        "--current", help="interactions file (parquet/csv) to compare against all of data-v1"
+        "--current",
+        help="interactions file (parquet/csv) to compare against all of data-v1",
     )
     ap.add_argument("--report-dir", default="reports")
     args = ap.parse_args(argv)
@@ -169,7 +181,7 @@ def main(argv: list[str] | None = None) -> dict:
         cur = build_profile(_read(Path(args.current)), recipes)
         label = f"data-v1 vs {Path(args.current).name}"
     elif feedback is not None and len(feedback) >= p["min_rows"]:
-        # Normal mode once the app has collected enough ratings: new feedback vs all of data-v1
+        # Normal mode once the app has enough ratings: new feedback vs all data
         ref = build_profile(interactions, recipes)
         cur = build_profile(feedback, recipes)
         label = "data-v1 vs app feedback"
@@ -182,11 +194,49 @@ def main(argv: list[str] | None = None) -> dict:
     report = drift_report(ref, cur, p, label)
     out = Path(args.report_dir)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "drift_report.json").write_text(json.dumps(report, indent=2))
-    (out / "drift_report.md").write_text(to_markdown(report))
+    (out / "drift_report.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
+    (out / "drift_report.md").write_text(to_markdown(report), encoding="utf-8")
     write_drift_metrics(report, out / "drift.prom")
+    write_evidently_html(ref, cur, out / "drift_evidently.html", label)
     print(to_markdown(report))
     return report
+
+
+# ------------------------------------------------------------------ Evidently
+def write_evidently_html(
+    ref: pd.DataFrame, cur: pd.DataFrame, path: Path, label: str, max_rows: int = 50_000
+) -> bool:
+    """Visual drift report with Evidently (charts per feature).
+
+    The pass/fail decision stays with PSI above,
+    so the decision does not depend on Evidently's version-specific defaults."""
+    cols = [c for c in NUMERIC + CATEGORICAL if c in ref and c in cur]
+    try:
+        from evidently.metric_preset import DataDriftPreset
+        from evidently.report import Report
+    except ImportError:
+        path.write_text(
+            f"<html><body><h1>Drift: {label}</h1><p>Evidently is not installed (pip"
+            " install evidently==0.4.40). The PSI report in drift_report.md is the"
+            " decision.</p></body></html>",
+            encoding="utf-8",
+        )
+        return False
+    if min(len(ref), len(cur)) == 0:
+        path.write_text(
+            f"<html><body><h1>Drift: {label}</h1><p>Not enough data.</p></body></html>",
+            encoding="utf-8",
+        )
+        return False
+    r = ref[cols].sample(min(len(ref), max_rows), random_state=0)
+    c = cur[cols].sample(min(len(cur), max_rows), random_state=0)
+    for col in CATEGORICAL:
+        if col in cols:
+            r[col], c[col] = r[col].astype(str), c[col].astype(str)
+    rep = Report(metrics=[DataDriftPreset()])
+    rep.run(reference_data=r, current_data=c)
+    rep.save_html(str(path))
+    return True
 
 
 # ------------------------------------------------------------------ Prometheus
@@ -196,34 +246,45 @@ METRIC_PREFIX = "data_drift"
 
 
 def drift_metrics_text(report: dict, timestamp: float | None = None) -> str:
-    """Drift result in Prometheus text format (for the textfile collector or E's /metrics)."""
+    """Drift result in Prometheus text format (textfile collector or /metrics)."""
     import time
 
     ts = timestamp if timestamp is not None else time.time()
-    max_psi = report["max_psi"] if report.get("max_psi") is not None else "NaN"
     status_code = {"stable": 0, "moderate": 1, "major": 2, "insufficient_data": -1}[
         report["status"]
     ]
     lines = [
-        f"# HELP {METRIC_PREFIX}_detected 1 if the latest drift report found major drift, else 0.",
+        (
+            f"# HELP {METRIC_PREFIX}_detected 1 if the latest drift report found major"
+            " drift, else 0."
+        ),
         f"# TYPE {METRIC_PREFIX}_detected gauge",
         f"{METRIC_PREFIX}_detected {int(bool(report['drift_detected']))}",
-        f"# HELP {METRIC_PREFIX}_status 0 stable, 1 moderate, 2 major, -1 insufficient data.",
+        (f"# HELP {METRIC_PREFIX}_status 0 stable, 1 moderate, 2 major, -1" " insufficient data."),
         f"# TYPE {METRIC_PREFIX}_status gauge",
         f"{METRIC_PREFIX}_status {status_code}",
-        f"# HELP {METRIC_PREFIX}_max_psi Highest PSI across features in the latest report.",
+        (f"# HELP {METRIC_PREFIX}_max_psi Highest PSI across features in the latest" " report."),
         f"# TYPE {METRIC_PREFIX}_max_psi gauge",
-        f"{METRIC_PREFIX}_max_psi {max_psi}",
+        (
+            f"{METRIC_PREFIX}_max_psi"
+            f" {report['max_psi'] if report.get('max_psi') is not None else 'NaN'}"
+        ),
         f"# HELP {METRIC_PREFIX}_feature_psi PSI per feature in the latest report.",
         f"# TYPE {METRIC_PREFIX}_feature_psi gauge",
         *[
             f'{METRIC_PREFIX}_feature_psi{{feature="{k}"}} {v["psi"]}'
             for k, v in sorted(report["features"].items())
         ],
-        f"# HELP {METRIC_PREFIX}_current_rows Rows in the current window of the latest report.",
+        (
+            f"# HELP {METRIC_PREFIX}_current_rows Rows in the current window of the"
+            " latest report."
+        ),
         f"# TYPE {METRIC_PREFIX}_current_rows gauge",
         f"{METRIC_PREFIX}_current_rows {report['n_current']}",
-        f"# HELP {METRIC_PREFIX}_last_run_timestamp_seconds Unix time of the latest drift report.",
+        (
+            f"# HELP {METRIC_PREFIX}_last_run_timestamp_seconds Unix time of the latest"
+            " drift report."
+        ),
         f"# TYPE {METRIC_PREFIX}_last_run_timestamp_seconds gauge",
         f"{METRIC_PREFIX}_last_run_timestamp_seconds {ts:.0f}",
     ]
@@ -232,7 +293,7 @@ def drift_metrics_text(report: dict, timestamp: float | None = None) -> str:
 
 def write_drift_metrics(report: dict, path: Path) -> None:
     tmp = path.with_suffix(".prom.tmp")
-    tmp.write_text(drift_metrics_text(report))
+    tmp.write_text(drift_metrics_text(report), encoding="utf-8")
     tmp.replace(path)  # atomic, so Prometheus never reads a half-written file
 
 

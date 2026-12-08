@@ -1,18 +1,28 @@
 {
   "stage": "processed",
   "passed": true,
-  "n_checks": 10,
+  "n_checks": 13,
   "n_failed": 0,
   "checks": [
     {
-      "name": "recipes_schema_data-v1",
+      "name": "recipes_schema_data-v2",
       "passed": true,
       "detail": "matches contract"
     },
     {
-      "name": "interactions_schema_data-v1",
+      "name": "interactions_schema_data-v2",
       "passed": true,
       "detail": "matches contract"
+    },
+    {
+      "name": "pandera_recipes",
+      "passed": true,
+      "detail": "matches pandera schema"
+    },
+    {
+      "name": "pandera_interactions",
+      "passed": true,
+      "detail": "matches pandera schema"
     },
     {
       "name": "recipes_row_count",
@@ -48,6 +58,11 @@
       "name": "is_gluten_free_rate_plausible",
       "passed": true,
       "detail": "47.5% of recipes (expected 5%-80%)"
+    },
+    {
+      "name": "is_halal_rate_plausible",
+      "passed": true,
+      "detail": "79.6% of recipes (expected 30%-98%)"
     },
     {
       "name": "no_future_dates",

@@ -21,7 +21,7 @@ Old files stay in the inbox; duplicates are removed by `event_id`.
 | `event_type` | str | yes | One of ['rating', 'click']. 'click' = user opened the recipe. |
 | `rating` | int | no | 1-5 stars. Required when event_type = 'rating', empty for clicks. |
 | `timestamp` | str | yes | ISO 8601 in UTC, e.g. 2026-12-09T14:03:22Z. |
-| `diet` | str | no | User's selected diet at the time: one of ['none', 'vegetarian', 'pescatarian', 'vegan', 'gluten_free', 'dairy_free', 'egg_free', 'nut_free']. Empty = 'none'. |
+| `diet` | str | no | User's selected diet at the time: one of ['none', 'vegetarian', 'pescatarian', 'vegan', 'halal', 'gluten_free', 'dairy_free', 'egg_free', 'nut_free']. Empty = 'none'. |
 | `model_version` | str | no | MLflow model version that produced the recommendation, e.g. 'hybrid:3'. |
 
 ## Example
