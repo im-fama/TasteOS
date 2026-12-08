@@ -1,6 +1,7 @@
 """Stage 1: select the TasteOS subset from the raw Food.com dump.
 
-Input  : raw/RAW_recipes.csv, raw/RAW_interactions.csv  (Kaggle: shuyangli94/food-com-recipes-and-user-interactions)
+Input  : raw/RAW_recipes.csv, raw/RAW_interactions.csv
+         (Kaggle: shuyangli94/food-com-recipes-and-user-interactions)
 Output : interim/recipes_subset.csv, interim/interactions_subset.csv
 
 Subset rule: the `n_recipes` recipes with the most interactions (ties broken by

@@ -128,22 +128,29 @@ def to_markdown() -> str:
     lines = [
         f"# TasteOS processed data schema ({SCHEMA_VERSION})",
         "",
-        "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, do not edit by hand.",
-        "Any change to this file needs a PR reviewed by B and C, and a new data tag (data-v2, ...).",
+        "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, "
+        "do not edit by hand.",
+        "Any change to this file needs a PR reviewed by B and C, "
+        "and a new data tag (data-v2, ...).",
         "",
         "## Files",
         "",
         "| File | Contents |",
         "|---|---|",
         "| `data/processed/recipes.parquet` | One row per recipe (about 50k). |",
-        "| `data/processed/interactions.parquet` | One row per (user, recipe) review, only for recipes in recipes.parquet. |",
-        "| `data/processed/sample/recipes_sample.parquet` | 1,000 recipes for quick local work and unit tests. |",
-        "| `data/processed/sample/interactions_sample.parquet` | Interactions for those 1,000 recipes. |",
+        "| `data/processed/interactions.parquet` | One row per (user, recipe) review, "
+        "only for recipes in recipes.parquet. |",
+        "| `data/processed/sample/recipes_sample.parquet` | "
+        "1,000 recipes for quick local work and unit tests. |",
+        "| `data/processed/sample/interactions_sample.parquet` | "
+        "Interactions for those 1,000 recipes. |",
         "| `data/processed/stats.json` | Row counts, rows dropped per rule, diet-flag rates. |",
         "",
-        "Load with `pd.read_parquet(path)`. List columns come back as numpy arrays; use `list(x)` if you need a Python list.",
+        "Load with `pd.read_parquet(path)`. List columns come back as numpy arrays; "
+        "use `list(x)` if you need a Python list.",
         "",
-        "Diet flags come from `tasteos_data.tagger`. Import that module rather than re-implementing the rules,",
+        "Diet flags come from `tasteos_data.tagger`. "
+        "Import that module rather than re-implementing the rules,",
         "so the recommender filters and the GenAI guardrail agree on what 'vegan' means.",
         "",
     ]
@@ -160,9 +167,8 @@ def to_markdown() -> str:
                 if c.min is None and c.max is None
                 else f"{'' if c.min is None else c.min} to {'' if c.max is None else c.max}"
             )
-            lines.append(
-                f"| `{c.name}` | {c.dtype} | {'yes' if c.nullable else 'no'} | {rng} | {c.description} |"
-            )
+            nullable = "yes" if c.nullable else "no"
+            lines.append(f"| `{c.name}` | {c.dtype} | {nullable} | {rng} | {c.description} |")
         lines.append("")
     return "\n".join(lines)
 
