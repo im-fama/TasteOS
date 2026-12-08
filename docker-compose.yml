@@ -1,12 +1,34 @@
 # Whole stack: `docker compose up -d --build`
-# API :8000 | MLflow :5000 | Prometheus :9090 | Grafana :3000
+# Web app :8080 | API :8000 | MLflow :5000 | Prometheus :9090 | Grafana :3000
 services:
   api:
-    build: ./app
+    # built from the repo root so B's models/ and C's genai/ are importable (see app/Dockerfile)
+    build:
+      context: .
+      dockerfile: app/Dockerfile
     ports: ["8000:8000"]
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      # full data-v1 if `dvc pull` has run, else A's committed sample, else the app's bundled sample
+      - CATALOG_PATH=/srv/data/processed/recipes.parquet,/srv/data/processed/sample/recipes_sample.parquet
+      - SECRET_KEY=${SECRET_KEY:?set SECRET_KEY in .env}
+      - ADMIN_TOKEN=${ADMIN_TOKEN:-}
+      - RECOMMENDER_BACKEND=${RECOMMENDER_BACKEND:-mock}
+      - MLFLOW_MODEL_URI=${MLFLOW_MODEL_URI:-models:/tasteos-recommender/Production}
+      - MODIFIER_BACKEND=${MODIFIER_BACKEND:-mock}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - CORS_ORIGINS=${PUBLIC_URL:-http://localhost:8080}
+    volumes:
+      - ./data/processed:/srv/data/processed:ro
     depends_on: [mlflow, postgres]
+    restart: unless-stopped
+
+  web:
+    # React app (D); nginx serves it and proxies /api/* to the api service
+    build: ./app/frontend
+    ports: ["8080:80"]
+    depends_on: [api]
     restart: unless-stopped
 
   postgres:
