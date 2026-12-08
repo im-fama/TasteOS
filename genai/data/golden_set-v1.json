@@ -1,0 +1,901 @@
+{
+  "version": "golden-set-v1",
+  "case_count": 60,
+  "quality_score": "Automated proxy: guardrail pass 0.5, non-empty steps 0.25, diff/changes 0.25",
+  "cases": [
+    {
+      "id": "golden-001",
+      "recipe_id": 100001,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-002",
+      "recipe_id": 100002,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-003",
+      "recipe_id": 100003,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-004",
+      "recipe_id": 100004,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-005",
+      "recipe_id": 100005,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-006",
+      "recipe_id": 100006,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-007",
+      "recipe_id": 100007,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-008",
+      "recipe_id": 100008,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-009",
+      "recipe_id": 100009,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-010",
+      "recipe_id": 100010,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "golden-011",
+      "recipe_id": 100011,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-012",
+      "recipe_id": 100012,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-013",
+      "recipe_id": 100013,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-014",
+      "recipe_id": 100014,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-015",
+      "recipe_id": 100015,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-016",
+      "recipe_id": 100016,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-017",
+      "recipe_id": 100017,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-018",
+      "recipe_id": 100018,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-019",
+      "recipe_id": 100019,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-020",
+      "recipe_id": 100020,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "golden-021",
+      "recipe_id": 100021,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-022",
+      "recipe_id": 100022,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-023",
+      "recipe_id": 100023,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-024",
+      "recipe_id": 100024,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-025",
+      "recipe_id": 100025,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-026",
+      "recipe_id": 100026,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-027",
+      "recipe_id": 100027,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-028",
+      "recipe_id": 100028,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-029",
+      "recipe_id": 100029,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-030",
+      "recipe_id": 100030,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "golden-031",
+      "recipe_id": 100031,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-032",
+      "recipe_id": 100032,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-033",
+      "recipe_id": 100033,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-034",
+      "recipe_id": 100034,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-035",
+      "recipe_id": 100035,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-036",
+      "recipe_id": 100036,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-037",
+      "recipe_id": 100037,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-038",
+      "recipe_id": 100038,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-039",
+      "recipe_id": 100039,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-040",
+      "recipe_id": 100040,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "golden-041",
+      "recipe_id": 100041,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-042",
+      "recipe_id": 100042,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-043",
+      "recipe_id": 100043,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-044",
+      "recipe_id": 100044,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-045",
+      "recipe_id": 100045,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-046",
+      "recipe_id": 100046,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-047",
+      "recipe_id": 100001,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-048",
+      "recipe_id": 100002,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-049",
+      "recipe_id": 100003,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-050",
+      "recipe_id": 100004,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    },
+    {
+      "id": "golden-051",
+      "recipe_id": 100005,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-052",
+      "recipe_id": 100006,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-053",
+      "recipe_id": 100007,
+      "constraints": {
+        "diets": [
+          "dairy-free"
+        ],
+        "allergies": [
+          "dairy"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-054",
+      "recipe_id": 100008,
+      "constraints": {
+        "diets": [
+          "nut-free"
+        ],
+        "allergies": [
+          "peanut",
+          "tree-nut"
+        ],
+        "exclude_ingredients": [],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-055",
+      "recipe_id": 100009,
+      "constraints": {
+        "diets": [
+          "halal"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [
+          "pork"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-056",
+      "recipe_id": 100010,
+      "constraints": {
+        "diets": [
+          "vegetarian"
+        ],
+        "allergies": [],
+        "exclude_ingredients": [],
+        "missing_ingredients": [
+          "garlic"
+        ]
+      }
+    },
+    {
+      "id": "golden-057",
+      "recipe_id": 100011,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "shellfish"
+        ],
+        "exclude_ingredients": [
+          "shrimp"
+        ],
+        "missing_ingredients": []
+      }
+    },
+    {
+      "id": "golden-058",
+      "recipe_id": 100012,
+      "constraints": {
+        "diets": [],
+        "allergies": [
+          "soy"
+        ],
+        "exclude_ingredients": [
+          "soy sauce"
+        ],
+        "missing_ingredients": [
+          "firm tofu"
+        ]
+      }
+    },
+    {
+      "id": "golden-059",
+      "recipe_id": 100013,
+      "constraints": {
+        "diets": [
+          "vegan"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "egg"
+        ],
+        "missing_ingredients": [
+          "spaghetti"
+        ]
+      }
+    },
+    {
+      "id": "golden-060",
+      "recipe_id": 100014,
+      "constraints": {
+        "diets": [
+          "gluten-free"
+        ],
+        "allergies": [
+          "gluten"
+        ],
+        "exclude_ingredients": [
+          "pasta"
+        ],
+        "missing_ingredients": [
+          "parmesan"
+        ]
+      }
+    }
+  ]
+}

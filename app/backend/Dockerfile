@@ -8,10 +8,11 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /srv
 RUN useradd --create-home --uid 1000 app
 
-COPY requirements.txt .
+COPY app/backend/requirements.txt .
 RUN pip install -r requirements.txt
 
-COPY tasteos_api ./tasteos_api
+COPY app/backend/tasteos_api ./tasteos_api
+COPY genai ./genai
 
 USER app
 EXPOSE 8000

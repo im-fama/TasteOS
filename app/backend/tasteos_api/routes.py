@@ -352,6 +352,11 @@ def modify(body: ModifyRequest, request: Request, db: Session = Depends(get_db),
         out = st.fallback_modifier.modify(body.recipe_id, constraints, recipe)
         out["notice"] = "The AI rewriter is unavailable, so this is a rules-only version."
         version = st.fallback_modifier.version + "+fallback"
+        out.setdefault("usage", {})
+        out["usage"].setdefault("retry_count", 0)
+        out["usage"].setdefault("refusal", True)
+        out["usage"].setdefault("refusal_reason", "modifier_exception")
+        out["usage"].setdefault("budget_status", "ok")
     elapsed = time.perf_counter() - t0
 
     resp = ModifyResponse(
@@ -371,7 +376,12 @@ def modify(body: ModifyRequest, request: Request, db: Session = Depends(get_db),
     metrics.MODIFY_TOKENS.labels("prompt").inc(resp.usage.prompt_tokens)
     metrics.MODIFY_TOKENS.labels("completion").inc(resp.usage.completion_tokens)
     metrics.MODIFY_COST.inc(resp.usage.cost_usd)
-    metrics.MODIFY_LATENCY.observe(elapsed)
+    metrics.MODIFY_LATENCY.observe(resp.usage.latency_ms / 1000)
+    metrics.MODIFY_RETRIES.inc(resp.usage.retry_count)
+    if resp.usage.refusal:
+        metrics.MODIFY_REFUSALS.labels(resp.usage.refusal_reason or "unknown").inc()
+    if resp.usage.budget_status in {"daily_budget_shutdown", "request_cost_ceiling"}:
+        metrics.MODIFY_BUDGET_SHUTDOWN.inc()
     log.info("modify", extra={"request_id": rid, "recipe_id": body.recipe_id, "modifier": version,
                               "guardrail_passed": resp.guardrail.passed, "cost_usd": resp.usage.cost_usd})
     return resp

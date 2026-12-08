@@ -1,0 +1,83 @@
+{
+  "golden_set": "golden-set-v1",
+  "variants": {
+    "rules-only": {
+      "case_count": 60,
+      "constraint_satisfaction_rate": 1.0,
+      "quality_score": 0.8458,
+      "avg_latency_ms": 0.0,
+      "total_cost_usd": 0.0,
+      "retry_count": 0,
+      "refusal_rate": 0.0,
+      "human_quality_score": null,
+      "failure_cases": []
+    },
+    "llm-only": {
+      "case_count": 60,
+      "constraint_satisfaction_rate": 0.6167,
+      "quality_score": 0.5583,
+      "avg_latency_ms": 1.73,
+      "total_cost_usd": 0.0,
+      "retry_count": 0,
+      "refusal_rate": 1.0,
+      "human_quality_score": null,
+      "failure_cases": [
+        "golden-002",
+        "golden-003",
+        "golden-005",
+        "golden-006",
+        "golden-009",
+        "golden-011",
+        "golden-015",
+        "golden-021",
+        "golden-022",
+        "golden-026",
+        "golden-028",
+        "golden-029",
+        "golden-030",
+        "golden-033",
+        "golden-036",
+        "golden-039",
+        "golden-040",
+        "golden-041",
+        "golden-045",
+        "golden-046",
+        "golden-049",
+        "golden-051",
+        "golden-056"
+      ]
+    },
+    "llm-rules": {
+      "case_count": 60,
+      "constraint_satisfaction_rate": 1.0,
+      "quality_score": 0.8458,
+      "avg_latency_ms": 3.01,
+      "total_cost_usd": 0.0,
+      "retry_count": 0,
+      "refusal_rate": 1.0,
+      "human_quality_score": null,
+      "failure_cases": []
+    }
+  },
+  "promotion": {
+    "candidate": "llm-rules",
+    "promote": false,
+    "decision": "reject",
+    "thresholds": {
+      "min_constraint_satisfaction": 0.95,
+      "min_quality_score": 0.8,
+      "max_refusal_rate": 0.05
+    },
+    "measured": {
+      "case_count": 60,
+      "constraint_satisfaction_rate": 1.0,
+      "quality_score": 0.8458,
+      "avg_latency_ms": 3.01,
+      "total_cost_usd": 0.0,
+      "retry_count": 0,
+      "refusal_rate": 1.0,
+      "human_quality_score": null,
+      "failure_cases": []
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "version": "human-ratings-template-v1",
+  "scale": "1-5 or normalized 0-1",
+  "ratings": {
+    "golden-001": null
+  }
+}

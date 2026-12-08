@@ -5,7 +5,7 @@ description = "TasteOS application backend (FastAPI)"
 requires-python = ">=3.11"
 
 [tool.pytest.ini_options]
-pythonpath = ["."]
+pythonpath = [".", "../.."]
 testpaths = ["tests"]
 addopts = "-q"
 

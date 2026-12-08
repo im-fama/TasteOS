@@ -267,7 +267,9 @@ def test_metrics_exposed(client, vera):
     client.post("/recommend", json={"user_id": vera["id"], "k": 3})
     text = client.get("/metrics").text
     for name in ("tasteos_api_requests_total", "tasteos_api_latency_seconds", "tasteos_recommend_score",
-                 "tasteos_recommend_impressions_total", "tasteos_modify_cost_usd_total"):
+                 "tasteos_recommend_impressions_total", "tasteos_modify_cost_usd_total",
+                 "tasteos_modify_retries_total", "tasteos_modify_refusals_total",
+                 "tasteos_modify_budget_shutdowns_total"):
         assert name in text
 
 

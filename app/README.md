@@ -83,7 +83,10 @@ CI suggestion for E (all of these must pass on every PR):
 | `CATALOG_PATH` | bundled sample | point at A's processed `recipes.parquet/.csv` |
 | `RECOMMENDER_BACKEND` | `mock` | `mlflow` or `python:models.serve:recommend` |
 | `MLFLOW_MODEL_URI` | `models:/tasteos-recommender/Production` | |
+| `MLFLOW_MODIFIER_MODEL_NAME` | `tasteos-modifier` | C model card/pyfunc registration name |
 | `MODIFIER_BACKEND` | `mock` | `python:genai.service:modify` |
+| `GEMINI_REQUEST_COST_CEILING_USD` | `0.02` | Maximum estimated cost for one C LLM call |
+| `GEMINI_DAILY_BUDGET_USD` | `5.0` | Daily Gemini spend before C shuts off LLM calls |
 | `SEED_DEMO` | `true` | creates vegan_vera, gf_gabe and omni_omar |
 | `SECRET_KEY` | dev value (warns at startup) | signs login tokens. **Set a long random value when deployed** |
 | `TOKEN_TTL_HOURS` | `168` | how long a login lasts |

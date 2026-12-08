@@ -51,3 +51,16 @@ MODIFY_LATENCY = Histogram(
     "Modification latency",
     buckets=(0.05, 0.1, 0.25, 0.5, 1, 2, 5, 10, 20),
 )
+MODIFY_RETRIES = Counter(
+    "tasteos_modify_retries_total",
+    "Guardrail and JSON retry calls made by the recipe modifier",
+)
+MODIFY_REFUSALS = Counter(
+    "tasteos_modify_refusals_total",
+    "Modification calls refused or replaced by fallback",
+    ["reason"],
+)
+MODIFY_BUDGET_SHUTDOWN = Counter(
+    "tasteos_modify_budget_shutdowns_total",
+    "Modification calls blocked by the Gemini budget",
+)

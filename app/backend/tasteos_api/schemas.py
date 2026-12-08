@@ -212,6 +212,12 @@ class Usage(BaseModel):
     completion_tokens: int = 0
     cost_usd: float = 0.0
     latency_ms: float = 0.0
+    retry_count: int = Field(0, ge=0)
+    refusal: bool = False
+    refusal_reason: str | None = None
+    budget_status: str = "ok"
+    prompt_version: str = "unknown"
+    prompt_hash: str | None = None
 
 
 class ModifiedRecipe(BaseModel):

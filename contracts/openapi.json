@@ -1264,6 +1264,11 @@
       },
       "Usage": {
         "properties": {
+          "budget_status": {
+            "default": "ok",
+            "title": "Budget Status",
+            "type": "string"
+          },
           "completion_tokens": {
             "default": 0,
             "title": "Completion Tokens",
@@ -1283,9 +1288,47 @@
             "title": "Model",
             "type": "string"
           },
+          "prompt_hash": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt Hash"
+          },
           "prompt_tokens": {
             "default": 0,
             "title": "Prompt Tokens",
+            "type": "integer"
+          },
+          "prompt_version": {
+            "default": "unknown",
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "refusal": {
+            "default": false,
+            "title": "Refusal",
+            "type": "boolean"
+          },
+          "refusal_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Reason"
+          },
+          "retry_count": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Retry Count",
             "type": "integer"
           }
         },
