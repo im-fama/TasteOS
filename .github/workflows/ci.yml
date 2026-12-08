@@ -2,6 +2,7 @@ name: CI
 
 on:
   pull_request:
+  workflow_dispatch:
   push:
     branches: [main]
 
@@ -34,4 +35,5 @@ jobs:
           docker compose config -q
       - name: Build API image
         run: docker build -t tasteos-api ./app
+
 

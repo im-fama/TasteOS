@@ -1,0 +1,35 @@
+name: Auto-fix lint
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  autofix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install ruff==0.6.9 black==24.8.0
+      - run: |
+          ruff check . --fix || true
+          black .
+      - name: Commit fixes and re-run CI
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git config user.name "lint-bot"
+            git config user.email "lint-bot@users.noreply.github.com"
+            git commit -am "style: auto-fix lint [bot]"
+            git push
+            gh workflow run ci.yml --ref "${{ github.ref_name }}"
+          fi
