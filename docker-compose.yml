@@ -45,7 +45,7 @@ services:
     command: >
       mlflow server --host 0.0.0.0 --port 5000
       --backend-store-uri sqlite:////mlflow/mlflow.db
-      --default-artifact-root /mlflow/artifacts
+      --artifacts-destination /mlflow/artifacts --serve-artifacts
     ports: ["5000:5000"]
     volumes: ["mlflowdata:/mlflow"]
     restart: unless-stopped
@@ -81,4 +81,5 @@ volumes:
   mlflowdata:
   promdata:
   grafanadata:
+
 
