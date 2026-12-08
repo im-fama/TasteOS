@@ -422,11 +422,9 @@ def test_llm_usage_metrics_reflect_modify_response(client, vera):
         - metric_value(before, 'tasteos_llm_tokens_total{kind="completion"}')
         == 45
     )
-    assert (
-        metric_value(text, "tasteos_llm_cost_usd_total")
-        - metric_value(before, "tasteos_llm_cost_usd_total")
-        == pytest.approx(0.00123)
-    )
+    assert metric_value(text, "tasteos_llm_cost_usd_total") - metric_value(
+        before, "tasteos_llm_cost_usd_total"
+    ) == pytest.approx(0.00123)
 
 
 def test_export_admin_token(tmp_path):
