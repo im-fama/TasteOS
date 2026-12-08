@@ -1,10 +1,12 @@
 # data/ (owner: A, Data & Pipeline)
 
-Turns the raw Food.com dump into the versioned, schema-checked TasteOS dataset.
+> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
+
+Turns the raw Food.com dump into the versioned, schema-checked TasteOS dataset, and turns app feedback into new training data plus a drift signal.
 
 ```
-raw/RAW_*.csv ─validate_raw─> ingest ─> clean ─> validate_processed ─> drift_report
-                 (gate)                             (gate)               (signal)
+raw/RAW_*.csv ─validate_raw─> ingest ─> clean ─> validate_processed ─> ingest_feedback ─> drift_report
+                 (gate)                             (gate)          (gate, D's exports)   (signal)
 ```
 `dvc dag` draws this graph. A failing gate exits 1, which stops `dvc repro` and fails CI.
 
@@ -13,11 +15,30 @@ raw/RAW_*.csv ─validate_raw─> ingest ─> clean ─> validate_processed ─>
 | `validate_raw` | 15 named checks on the Kaggle files: columns present, row counts, unique ids, list and date fields parse (≥ 99%), ratings in 0–5, null rates, no orphan reviews. Report: `reports/validation_raw.json`. |
 | `ingest` | Keeps the 50,000 most-reviewed recipes (deterministic: ties broken by id) and their interactions. |
 | `clean` | Parses Food.com list strings, normalises text, splits nutrition into 7 columns, drops outliers (minutes > 2 days, calories > 5000, 1-ingredient recipes, broken rows), turns raw rating 0 into null (review without stars), keeps the latest review per (user, recipe), adds cuisine, course, 7 diet flags and rating summary, then validates against `schema.py`. Nothing is written if validation fails. |
-
 | `validate_processed` | Schema contract, row-count range, no orphan interactions, plausible mean rating and diet-flag rates, no future dates. Report: `reports/validation_processed.json`. |
-| `drift_report` | PSI per feature between a reference and a current window. Writes `reports/drift_report.json` and `.md`. Never fails the pipeline: drift is a signal for retraining. |
+| `ingest_feedback` | Reads D's CSV exports from `feedback/inbox/`, checks each row against `contracts/feedback_schema.md`, drops bad rows with a count per rule, and writes app ratings in the interactions schema. Fails if more than 5% of rows are bad. Report: `reports/feedback_ingest.json`. |
+| `drift_report` | PSI per feature, reference vs current. Once the app has ≥ 500 ratings it compares **app feedback vs all of data-v1**; before that, older vs newer Food.com reviews. Writes `reports/drift_report.json`, `.md` and `drift.prom` (Prometheus metrics). Never fails the pipeline: drift is a signal for retraining. |
 
 Every dropped row is counted per rule in `processed/stats.json`. All thresholds live in `params.yaml`.
+
+## For E: the feedback loop in four commands
+
+```bash
+python -m tasteos_data.simulate --mode shifted --diet vegan   # demo only: a new all-vegan cohort lands in feedback/inbox/
+dvc repro                                                     # ingest_feedback + drift_report (+ anything upstream that changed)
+python -m tasteos_data.check_drift --from-report              # exit 0 = no drift, 10 = drift -> retrain
+python -m tasteos_data.check_drift --force                    # always exit 10, to test the retrain/reject path
+```
+
+From Python (`retrain.py`): `from tasteos_data.check_drift import check_drift; r = check_drift(from_report=True); r.drifted, r.reason`.
+
+`--mode baseline` writes users who behave like data-v1 instead; the check then reports no drift. Delete the simulated files from `feedback/inbox/` after a demo run.
+
+Monitoring: `reports/drift.prom` holds `data_drift_detected`, `data_drift_status`, `data_drift_max_psi`, `data_drift_feature_psi{feature=...}`, `data_drift_current_rows` and `data_drift_last_run_timestamp_seconds`. Alert rules for Prometheus: `monitoring/drift_alerts.yml` (DataDriftDetected, DataDriftModerate, DriftReportStale). To rename metrics to match E's contract, change `METRIC_PREFIX` in `drift.py` and the rule file.
+
+## For B: training data
+
+Training data after feedback = `processed/interactions.parquet` + `processed/feedback_interactions.parquet` (same columns, concat them). App users have ids above 10,000,000,000.
 
 ## Demo: the gate catching a bad file
 
@@ -85,7 +106,7 @@ cd data
 pip install -r requirements.txt
 # put RAW_recipes.csv and RAW_interactions.csv in data/raw/
 dvc repro          # or: python -m tasteos_data.ingest && python -m tasteos_data.clean
-pytest -q          # 49 tests: tagger, subset rule, cleaning, schema, validation, drift
+pytest -q          # 58 tests: tagger, subset rule, cleaning, schema, validation, drift, feedback loop
 ```
 
 Settings (subset size, outlier thresholds, sample size) live in `params.yaml`.

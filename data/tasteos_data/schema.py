@@ -128,6 +128,9 @@ def to_markdown() -> str:
     lines = [
         f"# TasteOS processed data schema ({SCHEMA_VERSION})",
         "",
+        "> **Branch rule:** do not merge into `main` until the last day. "
+        "Push all code to `hafsa/data`.",
+        "",
         "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, "
         "do not edit by hand.",
         "Any change to this file needs a PR reviewed by B and C, "
@@ -145,6 +148,10 @@ def to_markdown() -> str:
         "| `data/processed/sample/interactions_sample.parquet` | "
         "Interactions for those 1,000 recipes. |",
         "| `data/processed/stats.json` | Row counts, rows dropped per rule, diet-flag rates. |",
+        "| `data/processed/feedback_interactions.parquet` | App ratings in the interactions schema "
+        "below (user ids above 10,000,000,000). Training data = interactions + this file. |",
+        "| `data/processed/feedback_events.parquet` | Every valid app event (ratings and clicks). "
+        "Format: `contracts/feedback_schema.md`. |",
         "",
         "Load with `pd.read_parquet(path)`. List columns come back as numpy arrays; "
         "use `list(x)` if you need a Python list.",

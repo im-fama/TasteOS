@@ -1,0 +1,28 @@
+# HELP data_drift_detected 1 if the latest drift report found major drift, else 0.
+# TYPE data_drift_detected gauge
+data_drift_detected 0
+# HELP data_drift_status 0 stable, 1 moderate, 2 major, -1 insufficient data.
+# TYPE data_drift_status gauge
+data_drift_status 0
+# HELP data_drift_max_psi Highest PSI across features in the latest report.
+# TYPE data_drift_max_psi gauge
+data_drift_max_psi 0.0714
+# HELP data_drift_feature_psi PSI per feature in the latest report.
+# TYPE data_drift_feature_psi gauge
+data_drift_feature_psi{feature="calories"} 0.0108
+data_drift_feature_psi{feature="course"} 0.0714
+data_drift_feature_psi{feature="cuisine"} 0.0147
+data_drift_feature_psi{feature="is_gluten_free"} 0.0134
+data_drift_feature_psi{feature="is_vegan"} 0.0011
+data_drift_feature_psi{feature="is_vegetarian"} 0.0025
+data_drift_feature_psi{feature="minutes"} 0.0106
+data_drift_feature_psi{feature="n_ingredients"} 0.0109
+data_drift_feature_psi{feature="protein_pdv"} 0.0115
+data_drift_feature_psi{feature="rating"} 0.0531
+data_drift_feature_psi{feature="sugar_pdv"} 0.0114
+# HELP data_drift_current_rows Rows in the current window of the latest report.
+# TYPE data_drift_current_rows gauge
+data_drift_current_rows 52654
+# HELP data_drift_last_run_timestamp_seconds Unix time of the latest drift report.
+# TYPE data_drift_last_run_timestamp_seconds gauge
+data_drift_last_run_timestamp_seconds 1796718523

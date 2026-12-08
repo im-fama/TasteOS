@@ -15,7 +15,7 @@ PSI = 0 means identical. Rule of thumb: < 0.10 stable, 0.10-0.25 moderate,
 
 Usage (from data/):
   python -m tasteos_data.drift                                  # older vs newer Food.com reviews
-  python -m tasteos_data.drift --current feedback/batch.parquet # Wed: new feedback vs data-v1
+  python -m tasteos_data.drift --current feedback/batch.parquet # new feedback vs data-v1
 
 Writes reports/drift_report.json and reports/drift_report.md. Exit code is 0 even
 when drift is found: drift is a signal for retraining, not a pipeline error.
@@ -161,10 +161,18 @@ def main(argv: list[str] | None = None) -> dict:
     recipes = pd.read_parquet(d / "recipes.parquet")
     interactions = pd.read_parquet(d / "interactions.parquet")
 
+    feedback_file = d / "feedback_interactions.parquet"
+    feedback = pd.read_parquet(feedback_file) if feedback_file.exists() else None
+
     if args.current:
         ref = build_profile(interactions, recipes)
         cur = build_profile(_read(Path(args.current)), recipes)
         label = f"data-v1 vs {Path(args.current).name}"
+    elif feedback is not None and len(feedback) >= p["min_rows"]:
+        # Normal mode once the app has collected enough ratings: new feedback vs all of data-v1
+        ref = build_profile(interactions, recipes)
+        cur = build_profile(feedback, recipes)
+        label = "data-v1 vs app feedback"
     else:
         split = pd.Timestamp(p["split_date"])
         ref = build_profile(interactions[interactions["date"] < split], recipes)
@@ -176,8 +184,56 @@ def main(argv: list[str] | None = None) -> dict:
     out.mkdir(parents=True, exist_ok=True)
     (out / "drift_report.json").write_text(json.dumps(report, indent=2))
     (out / "drift_report.md").write_text(to_markdown(report))
+    write_drift_metrics(report, out / "drift.prom")
     print(to_markdown(report))
     return report
+
+
+# ------------------------------------------------------------------ Prometheus
+# Names follow the schedule's default contract ({service}_...). If E's /metrics
+# contract uses other names, change them here only.
+METRIC_PREFIX = "data_drift"
+
+
+def drift_metrics_text(report: dict, timestamp: float | None = None) -> str:
+    """Drift result in Prometheus text format (for the textfile collector or E's /metrics)."""
+    import time
+
+    ts = timestamp if timestamp is not None else time.time()
+    max_psi = report["max_psi"] if report.get("max_psi") is not None else "NaN"
+    status_code = {"stable": 0, "moderate": 1, "major": 2, "insufficient_data": -1}[
+        report["status"]
+    ]
+    lines = [
+        f"# HELP {METRIC_PREFIX}_detected 1 if the latest drift report found major drift, else 0.",
+        f"# TYPE {METRIC_PREFIX}_detected gauge",
+        f"{METRIC_PREFIX}_detected {int(bool(report['drift_detected']))}",
+        f"# HELP {METRIC_PREFIX}_status 0 stable, 1 moderate, 2 major, -1 insufficient data.",
+        f"# TYPE {METRIC_PREFIX}_status gauge",
+        f"{METRIC_PREFIX}_status {status_code}",
+        f"# HELP {METRIC_PREFIX}_max_psi Highest PSI across features in the latest report.",
+        f"# TYPE {METRIC_PREFIX}_max_psi gauge",
+        f"{METRIC_PREFIX}_max_psi {max_psi}",
+        f"# HELP {METRIC_PREFIX}_feature_psi PSI per feature in the latest report.",
+        f"# TYPE {METRIC_PREFIX}_feature_psi gauge",
+        *[
+            f'{METRIC_PREFIX}_feature_psi{{feature="{k}"}} {v["psi"]}'
+            for k, v in sorted(report["features"].items())
+        ],
+        f"# HELP {METRIC_PREFIX}_current_rows Rows in the current window of the latest report.",
+        f"# TYPE {METRIC_PREFIX}_current_rows gauge",
+        f"{METRIC_PREFIX}_current_rows {report['n_current']}",
+        f"# HELP {METRIC_PREFIX}_last_run_timestamp_seconds Unix time of the latest drift report.",
+        f"# TYPE {METRIC_PREFIX}_last_run_timestamp_seconds gauge",
+        f"{METRIC_PREFIX}_last_run_timestamp_seconds {ts:.0f}",
+    ]
+    return "\n".join(lines) + "\n"
+
+
+def write_drift_metrics(report: dict, path: Path) -> None:
+    tmp = path.with_suffix(".prom.tmp")
+    tmp.write_text(drift_metrics_text(report))
+    tmp.replace(path)  # atomic, so Prometheus never reads a half-written file
 
 
 if __name__ == "__main__":

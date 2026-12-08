@@ -17,8 +17,8 @@ stages:
       size: 1965
     - path: tasteos_data/ingest.py
       hash: md5
-      md5: f6cb2062e207e6ee0455981e92755fee
-      size: 3384
+      md5: 372062550d9af34b3f75a8750d0bee78
+      size: 3485
     params:
       params.yaml:
         ingest:
@@ -53,12 +53,12 @@ stages:
       size: 8865
     - path: tasteos_data/schema.py
       hash: md5
-      md5: 7b420c8d233be10c6d58ab870f5085cc
-      size: 7680
+      md5: b15555cac23d7abf209734ea08f59067
+      size: 8344
     - path: tasteos_data/tagger.py
       hash: md5
-      md5: 1d62b934c1dad8c68ee4bbb771e1a5d8
-      size: 11948
+      md5: c61f97eeb54563ce889468d7bb1013f6
+      size: 12410
     params:
       params.yaml:
         clean:
@@ -146,8 +146,8 @@ stages:
       size: 24873322
     - path: tasteos_data/schema.py
       hash: md5
-      md5: 7b420c8d233be10c6d58ab870f5085cc
-      size: 7680
+      md5: b15555cac23d7abf209734ea08f59067
+      size: 8344
     - path: tasteos_data/validate.py
       hash: md5
       md5: 6347653b7711cf584b69ee213b03b6af
@@ -185,6 +185,10 @@ stages:
   drift_report:
     cmd: python -m tasteos_data.drift
     deps:
+    - path: processed/feedback_interactions.parquet
+      hash: md5
+      md5: e85026be5dc7542bfcc4545f0d049450
+      size: 2664
     - path: processed/interactions.parquet
       hash: md5
       md5: 4a296130c95187f53381c6e0cc81b7f2
@@ -199,8 +203,8 @@ stages:
       size: 1378
     - path: tasteos_data/drift.py
       hash: md5
-      md5: 88bbd5d961dc934ff13b96e1623a2eed
-      size: 7063
+      md5: e4682e782a0b6425be08821c041f759e
+      size: 10105
     params:
       params.yaml:
         drift:
@@ -210,6 +214,10 @@ stages:
           psi_fail: 0.25
           min_rows: 500
     outs:
+    - path: reports/drift.prom
+      hash: md5
+      md5: 3385ee6327a0429cb5f1cd965b872299
+      size: 1427
     - path: reports/drift_report.json
       hash: md5
       md5: 0fe5919a59c785fe67fb68045dc22718
@@ -218,3 +226,40 @@ stages:
       hash: md5
       md5: 55829b2396a73b225e2675807a5ff1b0
       size: 615
+  ingest_feedback:
+    cmd: python -m tasteos_data.feedback
+    deps:
+    - path: feedback/inbox
+      hash: md5
+      md5: 6ffbaaad7b4ac6e1afabed19a80b2560.dir
+      size: 0
+      nfiles: 1
+    - path: processed/recipes.parquet
+      hash: md5
+      md5: bceb8eb6fbea1bdf8a7c591dca2057d8
+      size: 24873322
+    - path: reports/validation_processed.json
+      hash: md5
+      md5: 8196a23adca31bb764f2cc0cfa597993
+      size: 1378
+    - path: tasteos_data/feedback.py
+      hash: md5
+      md5: a7f9d61603efbbdf4084b54cd637cc27
+      size: 10230
+    params:
+      params.yaml:
+        feedback:
+          max_bad_share: 0.05
+    outs:
+    - path: processed/feedback_events.parquet
+      hash: md5
+      md5: 6840c45132dc969f0bd92ebfe213a65a
+      size: 4469
+    - path: processed/feedback_interactions.parquet
+      hash: md5
+      md5: e85026be5dc7542bfcc4545f0d049450
+      size: 2664
+    - path: reports/feedback_ingest.json
+      hash: md5
+      md5: eb4c454c3102231d92aa3c4220a66e98
+      size: 609

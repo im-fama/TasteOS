@@ -35,3 +35,6 @@ drift:
   psi_warn: 0.10          # PSI 0.10-0.25 = moderate shift
   psi_fail: 0.25          # PSI > 0.25 = major shift -> drift fails
   min_rows: 500           # fewer rows in either window -> report "insufficient data"
+
+feedback:
+  max_bad_share: 0.05     # more than 5% bad rows in D's export -> stage fails

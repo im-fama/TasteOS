@@ -5,3 +5,5 @@
 /processed/interactions.parquet
 __pycache__/
 .pytest_cache/
+/processed/feedback_events.parquet
+/processed/feedback_interactions.parquet

@@ -1,6 +1,8 @@
 # Run from data/:  dvc repro      Graph:  dvc dag
 #
-#   validate_raw -> ingest -> clean -> validate_processed -> drift_report
+#   validate_raw -> ingest -> clean -> validate_processed -> ingest_feedback -> drift_report
+#
+# feedback/inbox/ holds D's feedback exports (small CSVs, committed to git).
 #
 # A failing validation stage exits 1 and stops the pipeline, so bad data never
 # reaches training. drift_report never fails; it records drift for retrain.py (E).
@@ -65,10 +67,27 @@ stages:
       - reports/validation_processed.json:
           cache: false
 
+  ingest_feedback:
+    cmd: python -m tasteos_data.feedback
+    deps:
+      - feedback/inbox
+      - reports/validation_processed.json
+      - processed/recipes.parquet
+      - tasteos_data/feedback.py
+    params:
+      - feedback
+    outs:
+      - processed/feedback_events.parquet
+      - processed/feedback_interactions.parquet
+    metrics:
+      - reports/feedback_ingest.json:
+          cache: false
+
   drift_report:
     cmd: python -m tasteos_data.drift
     deps:
       - reports/validation_processed.json
+      - processed/feedback_interactions.parquet
       - processed/recipes.parquet
       - processed/interactions.parquet
       - tasteos_data/drift.py
@@ -79,4 +98,6 @@ stages:
           cache: false
     outs:
       - reports/drift_report.md:
+          cache: false
+      - reports/drift.prom:
           cache: false
