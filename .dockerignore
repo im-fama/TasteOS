@@ -1,0 +1,16 @@
+# Build context for app/Dockerfile is the repo root: keep it small.
+.git
+**/.venv
+**/__pycache__
+**/*.pyc
+**/node_modules
+**/*.db
+**/*.log
+.env
+.env.*
+data
+mlruns
+mlartifacts
+app/frontend
+app/backend/tests
+infra

@@ -1,0 +1,7 @@
+{
+  "raw_recipes": 231637,
+  "raw_interactions": 1132367,
+  "subset_recipes": 50000,
+  "subset_interactions": 793584,
+  "n_recipes_param": 50000
+}

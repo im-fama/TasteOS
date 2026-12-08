@@ -1,0 +1,11 @@
+# API runtime dependencies (also pulled into the root requirements-dev.txt for CI).
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+sqlalchemy==2.1.10
+psycopg[binary]==3.3.9
+pydantic==2.14.4
+prometheus-client==0.26.0
+# reads A's data-v1 parquet; same pins as the root requirements-dev.txt
+pandas==2.2.3
+pyarrow==18.1.0
+numpy==2.1.3
