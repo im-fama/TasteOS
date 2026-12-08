@@ -104,3 +104,34 @@ def test_allergens_list():
 
 def test_shellfish_breaks_vegetarian():
     assert not tag_recipe(["shrimp", "rice"])["is_vegetarian"]
+
+
+# Regression cases from the hand spot-check (reports/spotcheck): each was tagged as
+# fitting a diet it breaks.
+@pytest.mark.parametrize(
+    "ingredients, flag",
+    [
+        (["2 Gelatine Leafs", "350g Raspberries"], "is_vegetarian"),
+        (["salad dressing", "vinegar", "sugar", "celery seed"], "is_vegan"),
+        (["banana", "low-fat graham crackers", "fat-free cool whip"], "is_vegan"),
+        (["fat-free vanilla pudding"], "is_vegan"),
+        (["breadsticks", "parmesan cheese"], "is_gluten_free"),
+        (["4 Tawa Paratha - leftover or fresh", "2 teaspoons Ghee"], "is_gluten_free"),
+        (["2 cups whole wheat atta", "water"], "is_gluten_free"),
+    ],
+)
+def test_spotcheck_unsafe_errors_fixed(ingredients, flag):
+    assert tag_recipe(ingredients)[flag] is False
+
+
+@pytest.mark.parametrize(
+    "ingredients, flag",
+    [
+        (["rice flour", "akki roti"], "is_gluten_free"),
+        (["rice vermicelli", "carrot"], "is_gluten_free"),
+        (["ranch style beans", "onion"], "is_vegan"),
+        (["rotisserie seasoning", "potato"], "is_gluten_free"),
+    ],
+)
+def test_new_rules_do_not_overreach(ingredients, flag):
+    assert tag_recipe(ingredients)[flag] is True

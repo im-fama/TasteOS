@@ -134,7 +134,7 @@ cd data
 pip install -r requirements.txt
 dvc pull           # or, first time: python -m tasteos_data.fetch all  (needs a Kaggle API token)
 dvc repro          # runs only the stages whose inputs changed
-pytest -q          # 109 tests: tagger, normalisation, subset, cleaning, schema, Pandera, validation, external sources, split, EDA, drift, feedback loop
+pytest -q          # 120 tests: tagger, normalisation, subset, cleaning, schema, Pandera, validation, external sources, split, EDA, drift, feedback loop
 ```
 
 Settings (subset size, outlier thresholds, sample size) live in `params.yaml`.

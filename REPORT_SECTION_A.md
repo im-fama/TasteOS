@@ -3,8 +3,7 @@
 > **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
 
 Draft v2, Tue Dec 8: numbers are from the data-v2 run (`data/reports/eda/EDA.md`, `data/processed/stats.json`,
-`data/reports/*.json`). Still open before C merges the report (Thu 8pm): B's metric numbers (§1) and the hand spot-check
-(§3). Figures referenced as (Fig. x) are the PNGs in `data/reports/eda/`.
+`data/reports/*.json`). Still open before C merges the report (Thu 8pm): B's metric numbers (§1). Figures referenced as (Fig. x) are the PNGs in `data/reports/eda/`.
 
 ---
 
@@ -39,7 +38,7 @@ The EDA runs as a pipeline stage (`dvc repro eda`), so every number below is reg
 
 - **Ratings are skewed and sparse.** 74.5% of ratings are 5 stars (mean 4.695; Fig. 1). Only 8.7 in 100,000 user × recipe pairs are rated (99.991% empty); 73.6% of users left exactly one review and the top 1% of users wrote 44.2% of reviews (Fig. 2–3). Implication: plain rating prediction would learn "everything is 5 stars", so B ranks with implicit feedback and evaluates with ranking metrics.
 - **Cold start is large on the user side.** 89.7% of users have fewer than 5 reviews, and 94.5% of test users never appear in train (Fig. 4). Recipes are the opposite: because we kept the most-reviewed recipes, almost none (0.0%) has fewer than 5 reviews and only 3.4% of test recipes are unseen in train; the 7,085 content-only recipes (12.5% of the catalogue) have no reviews at all. Implication: the hybrid model needs content features (ingredients, tags) and a popularity fallback for new users, not collaborative filtering alone.
-- **Coverage.** 114 distinct cuisines, though 55.3% of recipes carry no cuisine tag. Food.com has only 538 recipes tagged Indian; the Indian dataset adds 6,295 South Asian recipes (Fig. 5). Diet fit differs by source (Fig. 6): 57.9% of Food.com recipes are vegetarian vs 89.5% of Indian Food, and 79.6% vs 98.5% are halal. Allergen prevalence: Fig. 7 (e.g. dairy in 61.0% of Food.com recipes, nuts in 18.1% of Indian Food).
+- **Coverage.** 114 distinct cuisines, though 55.3% of recipes carry no cuisine tag. Food.com has only 538 recipes tagged Indian; the Indian dataset adds 6,295 South Asian recipes (Fig. 5). Diet fit differs by source (Fig. 6): 57.9% of Food.com recipes are vegetarian vs 89.5% of Indian Food, and 79.6% vs 98.5% are halal. Allergen prevalence: Fig. 7 (e.g. dairy in 61.6% of Food.com recipes, nuts in 18.1% of Indian Food).
 - **Ingredient vocabulary.** 34,241 raw ingredient strings shrink to 13,736 canonical names after normalisation (59.9% fewer); the top 100 ingredients cover 61.0% of all mentions (Fig. 8–9). Implication: a compact vocabulary for content features and pantry matching.
 - **Time.** Reviews peak in 2008 (115,344) and thin out after (Fig. 11), which sets the time-based split dates.
 
@@ -63,11 +62,11 @@ Cleaning removed 8,072 rows (603 recipes, 7,469 interactions), mostly reviews of
 
 **Contracts.** The processed schema and the feedback format (`contracts/`) are generated from the same code that enforces them. Diet rules live in one module (`tagger.py`) that the recommender filters and the GenAI guardrail both import.
 
-**Diet tagger accuracy.** Rules are deliberately conservative (an unclear ingredient counts as not fitting). Checked two ways: (1) against the Indian dataset's own labels, our vegetarian flag agrees on 98.5% of 5,998 recipes (precision 99.4%), with 33 unsafe errors, i.e. non-vegetarian by the dataset's label but tagged vegetarian (`reports/tagger_crosscheck.json`). Some of these are label noise in the source (e.g. a recipe for boiling root vegetables), others are real misses such as eggs, which the dataset counts as non-vegetarian; (2) a hand spot-check of 100 recipes across all three sources: [FILL: per-flag accuracy and unsafe errors] (`reports/spotcheck/tagger_spotcheck_results.md`). Halal means "no pork, lard, gelatin or alcohol"; rules cannot check slaughter.
+**Diet tagger accuracy.** Rules are deliberately conservative (an unclear ingredient counts as not fitting). Checked two ways: (1) against the Indian dataset's own labels, our vegetarian flag agrees on 98.5% of 5,998 recipes (precision 99.4%), with 33 unsafe errors, i.e. non-vegetarian by the dataset's label but tagged vegetarian (`reports/tagger_crosscheck.json`). Some of these are label noise in the source (e.g. a recipe for boiling root vegetables), others are real misses such as eggs, which the dataset counts as non-vegetarian; (2) a hand spot-check of 100 recipes across all three sources (50 Food.com, 30 Indian Food, 20 TheMealDB): vegetarian 99% (1 unsafe error), vegan 98% (2), gluten-free 98% (2), halal 99% (0 unsafe, 1 over-cautious) (`reports/spotcheck/tagger_spotcheck_results.md`). The 5 unsafe errors came from spellings and processed ingredients the rules did not expand: "gelatine leafs" (caught for halal but not vegetarian), "salad dressing" and "Cool Whip" (hidden egg and dairy), and "breadsticks" and "tawa paratha" (wheat). We added rules for these (the "gelatine" spelling; mayonnaise-based dressings as egg; whipped toppings, caseinates and pudding as dairy; graham crackers as honey; breadsticks and South Asian wheat breads and flours such as paratha, roti, atta and sooji as gluten, with rice and millet rotis excepted), plus regression tests. Re-scored on the same 100 labels, unsafe errors fall from 5 to 0 and vegetarian, vegan and gluten-free reach 100%, halal stays at 99% (`reports/spotcheck/tagger_spotcheck_rescored_results.md`); because the fixes came from this sample, this is not an independent estimate. The fix lowers the vegan share of Food.com recipes from 15.4% to 15.0% and gluten-free Indian Food from 66.5% to 65.0%. Halal means "no pork, lard, gelatin or alcohol"; rules cannot check slaughter.
 
 **Validation in action.** A corrupted copy of the raw data (5% invalid ratings, 3% unreadable ingredient lists, 2% bad dates) fails 3 of 15 checks and stops the pipeline with exit code 1 (figure: `screenshots/bad_file_demo.png`).
 
-**Tests.** 109 tests (tagger, normalisation, cleaning, schema, Pandera, both gates, external sources, split, EDA, drift, feedback) run in CI on every push (`data-ci` workflow), which also checks that the contracts match the code.
+**Tests.** 120 tests (tagger, normalisation, cleaning, schema, Pandera, both gates, external sources, split, EDA, drift, feedback) run in CI on every push (`data-ci` workflow), which also checks that the contracts match the code.
 
 ## 8. Monitoring (data side)
 

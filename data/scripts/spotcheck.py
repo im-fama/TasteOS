@@ -10,6 +10,10 @@ Step 2, open it in Excel or Google Sheets. For every row, read the ingredients a
 fill the four human_* columns with 1 (fits the diet) or 0 (does not). Leave notes
 if unsure. Save as CSV.
 
+Step 4 (after a rule change and `dvc repro`), re-score the same labels:
+    python scripts/spotcheck.py rescore
+    -> reports/spotcheck/tagger_spotcheck_rescored_results.json and .md
+
 Step 3, score it:
     python scripts/spotcheck.py score
     -> reports/spotcheck/tagger_spotcheck_results.json and .md (accuracy per flag, plus
@@ -78,8 +82,11 @@ def make(n: int, seed: int) -> None:
     )
 
 
-def score() -> None:
-    df = pd.read_csv(SHEET)
+def score(
+    df: pd.DataFrame | None = None, stem: str = "tagger_spotcheck_results", note: str = ""
+) -> None:
+    if df is None:
+        df = pd.read_csv(SHEET)
     res = {"rows": len(df), "flags": {}}
     for f in FLAGS:
         h = pd.to_numeric(df[f"human_{f}"], errors="coerce")
@@ -99,7 +106,7 @@ def score() -> None:
         sys.exit(
             "No human_* labels found yet. Fill them in first (1 = fits the diet, 0 =" " does not)."
         )
-    (OUT / "tagger_spotcheck_results.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
+    (OUT / f"{stem}.json").write_text(json.dumps(res, indent=2), encoding="utf-8")
     lines = [
         "# Diet tagger spot-check",
         "",
@@ -112,6 +119,7 @@ def score() -> None:
             f"{res['rows']} recipes checked by hand (stratified: about 50% Food.com,"
             " 30% Indian Food, 20% TheMealDB)."
         ),
+        *(["", note] if note else []),
         "",
         "| Flag | Labelled | Accuracy | Unsafe errors | Over-cautious errors |",
         "|---|---|---|---|---|",
@@ -128,16 +136,58 @@ def score() -> None:
             " the error that matters for users."
         ),
     ]
-    (OUT / "tagger_spotcheck_results.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (OUT / f"{stem}.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
+
+
+def current_predictions() -> pd.DataFrame:
+    """Diet flags for every recipe as the pipeline tags them now (after `dvc repro`)."""
+    rec = pd.read_parquet("processed/recipes.parquet", columns=["recipe_id", *FLAGS])
+    rec["source"] = "foodcom"
+    parts = [rec]
+    extra_f = Path("processed/catalogue_extra.parquet")
+    if extra_f.exists():
+        parts.append(pd.read_parquet(extra_f, columns=["recipe_id", "source", *FLAGS]))
+    cur = pd.concat(parts, ignore_index=True)
+    cur["recipe_id"] = cur["recipe_id"].astype(str)
+    return cur
+
+
+def rescore() -> None:
+    """Score the same hand labels against the current tagger, after a rule change.
+
+    The sheet and its original results stay as they are (the "before" record);
+    results go to tagger_spotcheck_rescored_results.json and .md.
+    """
+    df = pd.read_csv(SHEET)
+    cur = current_predictions().set_index(["source", "recipe_id"])
+    key = list(zip(df["source"], df["recipe_id"].astype(str)))
+    missing = [k for k in key if k not in cur.index]
+    if missing:
+        sys.exit(f"{len(missing)} sheet rows are not in processed data, e.g. {missing[:3]}")
+    for f in FLAGS:
+        df[f"pred_{f}"] = cur.loc[key, f].astype(int).to_numpy()
+    score(
+        df,
+        stem="tagger_spotcheck_rescored_results",
+        note=(
+            "Re-scored against the current rules, after fixing the unsafe errors found"
+            " in this same sample: not an independent test."
+        ),
+    )
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    ap.add_argument("action", choices=["make", "score"])
+    ap.add_argument("action", choices=["make", "score", "rescore"])
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--seed", type=int, default=42)
     a = ap.parse_args()
-    make(a.n, a.seed) if a.action == "make" else score()
+    if a.action == "make":
+        make(a.n, a.seed)
+    elif a.action == "score":
+        score()
+    else:
+        rescore()

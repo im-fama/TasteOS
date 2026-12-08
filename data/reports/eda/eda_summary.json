@@ -63,11 +63,11 @@
     "Food.com": {
       "vegetarian": 0.5793,
       "pescatarian": 0.6392,
-      "vegan": 0.1538,
+      "vegan": 0.1501,
       "halal": 0.7959,
-      "gluten-free": 0.4752,
-      "dairy-free": 0.3897,
-      "egg-free": 0.7007,
+      "gluten-free": 0.4744,
+      "dairy-free": 0.3843,
+      "egg-free": 0.6886,
       "nut-free": 0.8669
     },
     "Indian Food": {
@@ -75,27 +75,27 @@
       "pescatarian": 0.922,
       "vegan": 0.4253,
       "halal": 0.9849,
-      "gluten-free": 0.6651,
+      "gluten-free": 0.6505,
       "dairy-free": 0.5315,
-      "egg-free": 0.9041,
+      "egg-free": 0.9039,
       "nut-free": 0.8192
     },
     "TheMealDB": {
-      "vegetarian": 0.4886,
-      "pescatarian": 0.5633,
+      "vegetarian": 0.4861,
+      "pescatarian": 0.5608,
       "vegan": 0.1367,
       "halal": 0.7772,
-      "gluten-free": 0.4937,
-      "dairy-free": 0.5278,
+      "gluten-free": 0.4924,
+      "dairy-free": 0.5241,
       "egg-free": 0.6456,
       "nut-free": 0.881
     }
   },
   "allergens": {
     "Food.com": {
-      "gluten": 0.5248,
-      "dairy": 0.6103,
-      "egg": 0.2993,
+      "gluten": 0.5256,
+      "dairy": 0.6157,
+      "egg": 0.3114,
       "nuts": 0.1331,
       "soy": 0.0638,
       "sesame": 0.0279,
@@ -103,9 +103,9 @@
       "shellfish": 0.0319
     },
     "Indian Food": {
-      "gluten": 0.3349,
+      "gluten": 0.3495,
       "dairy": 0.4685,
-      "egg": 0.0959,
+      "egg": 0.0961,
       "nuts": 0.1808,
       "soy": 0.0546,
       "sesame": 0.072,
@@ -113,8 +113,8 @@
       "shellfish": 0.0129
     },
     "TheMealDB": {
-      "gluten": 0.5063,
-      "dairy": 0.4722,
+      "gluten": 0.5076,
+      "dairy": 0.4759,
       "egg": 0.3544,
       "nuts": 0.119,
       "soy": 0.0899,

@@ -52,12 +52,12 @@
     {
       "name": "is_vegan_rate_plausible",
       "passed": true,
-      "detail": "15.4% of recipes (expected 1%-40%)"
+      "detail": "15.0% of recipes (expected 1%-40%)"
     },
     {
       "name": "is_gluten_free_rate_plausible",
       "passed": true,
-      "detail": "47.5% of recipes (expected 5%-80%)"
+      "detail": "47.4% of recipes (expected 5%-80%)"
     },
     {
       "name": "is_halal_rate_plausible",

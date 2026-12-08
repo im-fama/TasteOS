@@ -496,18 +496,18 @@
       ]
     },
     "is_vegan": {
-      "psi": 0.0011,
+      "psi": 0.0008,
       "status": "stable",
       "bins": [
         {
           "bin": "False",
-          "reference": 0.8619,
-          "current": 0.873
+          "reference": 0.8657,
+          "current": 0.8751
         },
         {
           "bin": "True",
-          "reference": 0.1381,
-          "current": 0.127
+          "reference": 0.1343,
+          "current": 0.1249
         }
       ]
     },
@@ -528,18 +528,18 @@
       ]
     },
     "is_gluten_free": {
-      "psi": 0.0134,
+      "psi": 0.0132,
       "status": "stable",
       "bins": [
         {
           "bin": "False",
-          "reference": 0.5566,
-          "current": 0.6136
+          "reference": 0.5572,
+          "current": 0.6137
         },
         {
           "bin": "True",
-          "reference": 0.4434,
-          "current": 0.3864
+          "reference": 0.4428,
+          "current": 0.3863
         }
       ]
     }
