@@ -1,4 +1,3 @@
-
 import sys
 from pathlib import Path
 
@@ -15,24 +14,12 @@ from tasteos_data.tagger import DIETS, find_violations
 
 class TasteOSRecommender:
 
-    def __init__(
-        self,
-        model_path,
-        recipes,
-        popularity_model_path=None
-    ):
+    def __init__(self, model_path, recipes, popularity_model_path=None):
         self.model = joblib.load(model_path)
 
-        self.popularity = (
-            joblib.load(popularity_model_path)
-            if popularity_model_path
-            else None
-        )
+        self.popularity = joblib.load(popularity_model_path) if popularity_model_path else None
 
-        self.recipes = recipes.set_index(
-            "recipe_id",
-            drop=False
-        )
+        self.recipes = recipes.set_index("recipe_id", drop=False)
 
     def recommend(self, user_profile, pantry=None, k=10):
 
@@ -46,50 +33,31 @@ class TasteOSRecommender:
         if diet is not None and diet not in DIETS:
             raise ValueError(f"Unsupported diet: {diet}")
 
-        raw_scores = (
-            self.model.score(user_id)
-            if user_id is not None
-            else None
-        )
+        raw_scores = self.model.score(user_id) if user_id is not None else None
 
         if raw_scores is None:
             if self.popularity is None:
                 return []
 
             candidates = [
-                (
-                    int(recipe_id),
-                    float(row["popularity_score"])
-                )
-                for recipe_id, row
-                in self.popularity.ranking.iterrows()
+                (int(recipe_id), float(row["popularity_score"]))
+                for recipe_id, row in self.popularity.ranking.iterrows()
             ]
 
         else:
-            scores = np.asarray(
-                raw_scores,
-                dtype=float
-            ).copy()
+            scores = np.asarray(raw_scores, dtype=float).copy()
 
-            seen = self.model.user_seen.get(
-                user_id,
-                set()
-            )
+            seen = self.model.user_seen.get(user_id, set())
 
             for recipe_id in seen:
-                idx = self.model.item_to_idx.get(
-                    int(recipe_id)
-                )
+                idx = self.model.item_to_idx.get(int(recipe_id))
                 if idx is not None:
                     scores[idx] = -np.inf
 
             ranked_indices = np.argsort(scores)[::-1]
 
             candidates = [
-                (
-                    int(self.model.item_ids[idx]),
-                    float(scores[idx])
-                )
+                (int(self.model.item_ids[idx]), float(scores[idx]))
                 for idx in ranked_indices
                 if np.isfinite(scores[idx])
             ]
@@ -112,10 +80,7 @@ class TasteOSRecommender:
                 if not bool(recipe[f"is_{diet}"]):
                     continue
 
-            results.append({
-                "recipe_id": recipe_id,
-                "score": score
-            })
+            results.append({"recipe_id": recipe_id, "score": score})
 
             if len(results) >= k:
                 break
