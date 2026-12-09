@@ -1,0 +1,21 @@
+[project]
+name = "tasteos-api"
+version = "0.1.0"
+description = "TasteOS application backend (FastAPI)"
+requires-python = ">=3.11"
+
+# Same lint/format rules as the repo root (CI runs `ruff check .` and `black --check .`).
+[tool.black]
+line-length = 100
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
