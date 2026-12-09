@@ -33,15 +33,26 @@ models/artifacts/*.npy
 models/artifacts/mlruns/
 
 # App (Person D)
+.pytest_cache/
+.ruff_cache/
 *.db
-*.log
+
+# Node
 node_modules/
 dist/
 test-results/
 playwright-report/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
 
 # OS / editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+.idea/
+
+*.log

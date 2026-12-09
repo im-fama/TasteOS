@@ -89,6 +89,14 @@ Sorted by a Bayesian-smoothed rating so a single 5-star review does not outrank 
 
 Names and labels follow E's frozen contract in [`metrics.md`](metrics.md):
 
+These metrics are served by D's API process on port `8000` at `/metrics`
+(`http://localhost:8000/metrics` from the host, or `http://api:8000/metrics` inside
+the Docker Compose network). Prometheus is a separate service and scrapes this endpoint
+using the `tasteos-api` job; there is no separate API metrics exporter.
+LLM token and cost counters reflect `modify()` usage. The default `MODIFIER_BACKEND=mock`
+reports zero LLM usage; set `MODIFIER_BACKEND=python:genai.service:modify` and configure
+`GEMINI_API_KEY` on the API service to report actual Gemini usage.
+
 | metric | type | labels | notes |
 |---|---|---|---|
 | `tasteos_http_requests_total` | counter | service=`api`, endpoint, method, status | endpoint is the route template, e.g. `/recipes/{recipe_id}` |
