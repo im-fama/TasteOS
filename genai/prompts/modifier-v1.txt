@@ -1,0 +1,25 @@
+Modify the recipe while preserving its identity and overall cooking method.
+
+Recipe ID: {recipe_id}
+Constraints: {constraints_json}
+Original recipe: {recipe_json}
+Rules-first baseline: {baseline_json}
+
+Keep every substitution already made in the rules-first baseline. You may improve
+names, quantities, and steps, but you must not re-add any removed or excluded ingredient.
+
+Return only valid JSON with this exact shape:
+{{
+  "name": "string",
+  "ingredients": ["normalised ingredient names"],
+  "ingredients_raw": ["quantified ingredient strings"],
+  "steps": ["string"],
+  "diff": [
+    {{
+      "action":"replace|remove|add|step_change",
+      "original":"string or null",
+      "replacement":"string or null",
+      "reason":"string"
+    }}
+  ]
+}}

@@ -54,7 +54,8 @@ cd app/backend
 python -m venv .venv
 .venv/Scripts/activate            # Windows (Git Bash); macOS/Linux: source .venv/bin/activate
 pip install -r requirements-dev.txt
-uvicorn tasteos_api.main:app --reload          # http://localhost:8000/docs, bundled 46-recipe sample
+uvicorn tasteos_api.main:app --reload --env-file ../../.env  # loads the repo-root .env
+# API: http://localhost:8000/docs and Prometheus metrics: http://localhost:8000/metrics
 # with A's data: CATALOG_PATH=../../data/processed/sample/recipes_sample.parquet uvicorn ...
 
 # frontend (terminal 2)

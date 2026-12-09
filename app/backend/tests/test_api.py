@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 MEAT_WORDS = (
     "chicken",
     "beef",
@@ -403,6 +405,48 @@ def test_metrics_exposed(client, vera):
     # templated endpoint label, never a raw id
     client.get("/recipes/100001")
     assert 'endpoint="/recipes/{recipe_id}"' in client.get("/metrics").text
+
+
+def test_llm_usage_metrics_reflect_modify_response(client, vera):
+    from tasteos_api.adapters.modifier import MockModifier
+
+    class MeteredModifier:
+        version = "test-llm"
+
+        def modify(self, recipe_id, constraints, recipe):
+            result = MockModifier().modify(recipe_id, constraints, recipe)
+            result["usage"].update(
+                {"prompt_tokens": 123, "completion_tokens": 45, "cost_usd": 0.00123}
+            )
+            result["fallback_used"] = False
+            return result
+
+    def metric_value(text, sample):
+        line = next(line for line in text.splitlines() if line.startswith(sample + " "))
+        return float(line.rsplit(" ", 1)[1])
+
+    client.app.state.modifier = MeteredModifier()
+    before = client.get("/metrics").text
+    response = client.post(
+        "/modify",
+        json={"recipe_id": 100003, "user_id": vera["id"], "constraints": {"diets": ["vegan"]}},
+    )
+    assert response.status_code == 200, response.text
+
+    text = client.get("/metrics").text
+    assert (
+        metric_value(text, 'tasteos_llm_tokens_total{kind="prompt"}')
+        - metric_value(before, 'tasteos_llm_tokens_total{kind="prompt"}')
+        == 123
+    )
+    assert (
+        metric_value(text, 'tasteos_llm_tokens_total{kind="completion"}')
+        - metric_value(before, 'tasteos_llm_tokens_total{kind="completion"}')
+        == 45
+    )
+    assert metric_value(text, "tasteos_llm_cost_usd_total") - metric_value(
+        before, "tasteos_llm_cost_usd_total"
+    ) == pytest.approx(0.00123)
 
 
 def test_export_admin_token(tmp_path):

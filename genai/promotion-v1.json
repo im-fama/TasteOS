@@ -1,0 +1,21 @@
+{
+  "candidate": "llm-rules",
+  "promote": false,
+  "decision": "reject",
+  "thresholds": {
+    "min_constraint_satisfaction": 0.95,
+    "min_quality_score": 0.8,
+    "max_refusal_rate": 0.05
+  },
+  "measured": {
+    "case_count": 60,
+    "constraint_satisfaction_rate": 1.0,
+    "quality_score": 0.8458,
+    "avg_latency_ms": 3.01,
+    "total_cost_usd": 0.0,
+    "retry_count": 0,
+    "refusal_rate": 1.0,
+    "human_quality_score": null,
+    "failure_cases": []
+  }
+}

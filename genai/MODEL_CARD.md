@@ -1,0 +1,30 @@
+# C Recipe Modification Model Card
+
+## Model
+
+- Candidate: `llm-rules`
+- Service: Gemini rewrite over a rules-first baseline
+- Prompt: `modifier-v1`
+- Substitution knowledge: `substitutions-v1`
+- Guardrail: A's `tag_ingredient`, `tag_recipe`, and `find_violations`
+
+## Intended use
+
+Rewrite recipes for diet, allergen, excluded-ingredient, and missing-pantry constraints.
+
+## Safety and fallback
+
+Every output is post-checked and retried once; failures fall back to the rules-only baseline.
+
+## Evaluation
+
+- Golden set: `golden-set-v1`
+- Case count: 60
+- Constraint satisfaction: 100.00%
+- Automated quality score: 0.8458
+- Refusal rate: 100.00%
+- Promotion decision: `reject`
+
+## Limitations
+
+The default offline quality score is automated. Human ratings can be supplied with `--human-ratings`; live Gemini results require `GEMINI_API_KEY`.

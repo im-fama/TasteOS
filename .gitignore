@@ -1,31 +1,26 @@
+# Python
 __pycache__/
 *.py[cod]
 .venv/
-.env
-.env.*
-!.env.example
-*.pem
-*.key
-.dvc/cache
-data/raw/*
-!data/raw/*.dvc
-!data/raw/.gitignore
-!data/raw/.gitkeep
-mlruns/
-mlartifacts/
 .pytest_cache/
 .ruff_cache/
-
-# app (D)
 *.db
-*.log
+
+# Node
 node_modules/
 dist/
 test-results/
 playwright-report/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
 
 # OS / editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
+
+*.log
