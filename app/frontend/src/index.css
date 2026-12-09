@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* TasteOS design tokens: warm cream surfaces, espresso ink, honey + sage accents */
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+
+  --color-cream-50: #fffdf8;
+  --color-cream-100: #fbf6ec;
+  --color-cream-200: #f4ecdd;
+  --color-cream-300: #e9dcc4;
+  --color-cream-400: #d9c7a6;
+
+  --color-ink-900: #2a2118;
+  --color-ink-700: #4a3d30;
+  --color-ink-500: #7a6b5b;
+  --color-ink-400: #9c8e7e;
+
+  --color-honey-50: #fff8e6;
+  --color-honey-100: #fcefc7;
+  --color-honey-200: #f8e09a;
+  --color-honey-300: #f5d27a;
+  --color-honey-400: #efc14f;
+  --color-honey-500: #e2a93b;
+  --color-honey-600: #c08a22;
+  --color-honey-700: #8f6516;
+
+  --color-sage-50: #f0f5ee;
+  --color-sage-100: #dfe9db;
+  --color-sage-200: #c2d6bc;
+  --color-sage-500: #5e8562;
+  --color-sage-600: #4a6e4e;
+  --color-sage-700: #3a573d;
+
+  --shadow-soft: 0 1px 2px rgb(90 60 20 / 0.04), 0 12px 32px -14px rgb(90 60 20 / 0.22);
+  --shadow-lift: 0 2px 4px rgb(90 60 20 / 0.05), 0 22px 44px -18px rgb(90 60 20 / 0.32);
+  --shadow-inset: inset 0 2px 4px rgb(90 60 20 / 0.06);
+}
+
+@layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply bg-cream-100 font-sans text-ink-900 antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+    font-optical-sizing: auto;
+  }
+  ::selection {
+    @apply bg-honey-200;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-honey-500;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-3xl border border-cream-200 bg-cream-50 shadow-soft;
+  }
+  .input {
+    @apply w-full rounded-2xl border border-cream-300 bg-cream-50 px-4 py-3 text-ink-900 shadow-inset outline-none transition placeholder:text-ink-400 focus:border-honey-400 focus:ring-4 focus:ring-honey-100;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-ink-700;
+  }
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-honey-600;
+  }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+.animate-fade-up {
+  animation: fade-up 0.45s ease-out both;
+}

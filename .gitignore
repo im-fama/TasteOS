@@ -1,18 +1,30 @@
+# Python
 __pycache__/
-*.pyc
+*.py[cod]
 .venv/
+
+# Secrets
 .env
+.env.*
+!.env.example
 *.pem
 *.key
+
+# DVC
 .dvc/cache
 data/raw/*
 !data/raw/*.dvc
 !data/raw/.gitignore
 !data/raw/.gitkeep
+
+# MLflow
 mlruns/
 mlartifacts/
+
+# Testing and linting
 .pytest_cache/
 .ruff_cache/
+
 # Person B generated model artifacts
 models/artifacts/*.joblib
 models/artifacts/*.pkl
@@ -25,3 +37,22 @@ models/artifacts/champion_comparison.json
 
 /models/artifacts/candidates/
 /models/artifacts/latest_candidate.json
+# App (Person D)
+.pytest_cache/
+.ruff_cache/
+*.db
+# Node
+node_modules/
+dist/
+test-results/
+playwright-report/
+# Env / secrets
+.env
+.env.*
+!.env.example
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
