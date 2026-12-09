@@ -104,7 +104,7 @@ Screenshots of every page: `cd app/frontend && node e2e/screenshots.mjs <outDir>
 - [ ] **B:** set `RECOMMENDER_BACKEND`; confirm `/health` shows `recommender.healthy: true`. Ids must be data-v1 ids.
 - [ ] **C:** set `MODIFIER_BACKEND=python:genai.service:modify` and `GEMINI_API_KEY`.
 - [x] **E:** API + web are in the root `docker-compose.yml`; `/metrics` uses the contract names.
-- [ ] **Loop (Wed):** E's retrain job pulls `GET /feedback/export?since=...` (plus `X-Admin-Token` if set),
-      or runs `python -m tasteos_api.export`; A's drift check reads that CSV.
+- [x] **Loop:** the export is A's feedback-v1 format. E's retrain job pulls `GET /feedback/export?since=...`
+      (plus `X-Admin-Token` if set), or runs `python -m tasteos_api.export` to drop a file in `data/feedback/inbox/`.
 
 See [`../contracts/app_api.md`](../contracts/app_api.md) for the exact interfaces.

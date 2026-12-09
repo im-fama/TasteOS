@@ -342,19 +342,41 @@ def test_skip_removes_recipe_from_feed(client, vera):
     assert first not in ids
 
 
-def test_feedback_export_csv(client, vera):
-    client.post(
-        "/feedback", json={"user_id": vera["id"], "recipe_id": 100001, "event_type": "cooked"}
-    )
+def test_feedback_export_matches_feedback_v1(client, vera):
+    """A's contracts/feedback_schema.md: exact columns, rating|click only, Z timestamps."""
+    import csv
+    import io
+
+    for body in (
+        {"recipe_id": 100001, "event_type": "click"},
+        {"recipe_id": 100001, "event_type": "cooked"},  # not something A ingests
+        {"recipe_id": 100001, "event_type": "rating", "rating": 4},
+    ):
+        client.post("/feedback", json={"user_id": vera["id"], **body})
     r = client.get("/feedback/export")
     assert r.status_code == 200 and r.headers["content-type"].startswith("text/csv")
-    lines = r.text.strip().splitlines()
-    assert (
-        lines[0]
-        == "user_id,recipe_id,date,rating,review,event_type,timestamp,request_id,model_version,source"
-    )
-    assert len(lines) >= 3  # seeded ratings + the cooked event
-    assert all(int(line.split(",")[0]) >= 3_000_000_000 for line in lines[1:])
+    assert "feedback_" in r.headers["content-disposition"]
+    rows = list(csv.DictReader(io.StringIO(r.text)))
+    assert list(rows[0]) == [
+        "event_id",
+        "user_id",
+        "recipe_id",
+        "event_type",
+        "rating",
+        "timestamp",
+        "diet",
+        "model_version",
+    ]
+    assert {row["event_type"] for row in rows} == {"rating", "click"}
+    assert len({row["event_id"] for row in rows}) == len(rows)
+    for row in rows:
+        assert row["timestamp"].endswith("Z") and row["user_id"].startswith("app_")
+        if row["user_id"] == f"app_{vera['id']}":
+            assert row["diet"] == "vegan"  # Vera's main diet, in A's vocabulary
+        if row["event_type"] == "rating":
+            assert row["rating"] in {"1", "2", "3", "4", "5"}
+        else:
+            assert row["rating"] == ""
 
 
 def test_metrics_exposed(client, vera):

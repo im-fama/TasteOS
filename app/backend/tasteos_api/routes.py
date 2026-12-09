@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from . import __version__, metrics
 from .catalog import Catalog
 from .db import FeedbackEvent, RecommendationLog, User
-from .export import export_feedback_rows, write_csv
+from .export import export_feedback_rows, export_filename, write_csv
 from .schemas import (
     AuthOut,
     ComponentStatus,
@@ -532,20 +532,18 @@ def feedback_export(
     db: Session = Depends(get_db),
     x_admin_token: str | None = Header(default=None),
 ) -> Response:
-    """Feedback events in A's ingestion format (CSV). Used by the retrain loop.
+    """Feedback events as A's feedback-v1 CSV (contracts/feedback_schema.md): ratings and clicks.
     If ADMIN_TOKEN is configured, the X-Admin-Token header must match it."""
     expected = request.app.state.settings.admin_token
     if expected and x_admin_token != expected:
         raise HTTPException(status_code=401, detail="X-Admin-Token required")
-    rows = export_feedback_rows(
-        db, since=since, user_id_offset=request.app.state.settings.app_user_id_offset
-    )
+    rows = export_feedback_rows(db, since=since)
     buf = io.StringIO()
     write_csv(rows, buf)
     return Response(
         buf.getvalue(),
         media_type="text/csv",
-        headers={"Content-Disposition": "attachment; filename=feedback_export.csv"},
+        headers={"Content-Disposition": f"attachment; filename={export_filename()}"},
     )
 
 

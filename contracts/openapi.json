@@ -958,6 +958,12 @@
             "title": "Diet Tags",
             "type": "array"
           },
+          "image_representative": {
+            "default": false,
+            "description": "True when image_url is a photo of this kind of dish, not this recipe",
+            "title": "Image Representative",
+            "type": "boolean"
+          },
           "image_url": {
             "anyOf": [
               {
@@ -1102,6 +1108,12 @@
             },
             "title": "Diet Tags",
             "type": "array"
+          },
+          "image_representative": {
+            "default": false,
+            "description": "True when image_url is a photo of this kind of dish, not this recipe",
+            "title": "Image Representative",
+            "type": "boolean"
           },
           "image_url": {
             "anyOf": [
@@ -1696,7 +1708,7 @@
     },
     "/feedback/export": {
       "get": {
-        "description": "Feedback events in A's ingestion format (CSV). Used by the retrain loop.\nIf ADMIN_TOKEN is configured, the X-Admin-Token header must match it.",
+        "description": "Feedback events as A's feedback-v1 CSV (contracts/feedback_schema.md): ratings and clicks.\nIf ADMIN_TOKEN is configured, the X-Admin-Token header must match it.",
         "operationId": "feedback_export_feedback_export_get",
         "parameters": [
           {

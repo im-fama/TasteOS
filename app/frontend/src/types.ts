@@ -46,6 +46,8 @@ export interface RecipeSummary {
   avg_rating: number | null
   n_ratings: number
   image_url: string | null
+  /** true when image_url shows this kind of dish, not this exact recipe */
+  image_representative?: boolean
 }
 
 export interface Recipe extends RecipeSummary {

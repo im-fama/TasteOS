@@ -219,7 +219,7 @@ export default function Landing() {
       <footer className="border-t border-cream-200">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-500">
           <Logo className="text-xl" />
-          <p>An end-to-end MLOps project · Recipe data: Food.com · Photos: TheMealDB, Wikimedia Commons</p>
+          <p>An end-to-end MLOps project · Recipe data: Food.com · Photos: TheMealDB, TheCocktailDB, Wikimedia Commons (representative of each dish type)</p>
         </div>
       </footer>
     </div>

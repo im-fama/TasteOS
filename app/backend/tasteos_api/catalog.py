@@ -36,6 +36,7 @@ from pathlib import Path
 from typing import Any
 
 from .adapters.kb import normalise, tag_ingredients
+from .photos import representative_photo
 from .vocab import CUISINE_ALIASES, CUISINES, DIETS
 
 log = logging.getLogger(__name__)
@@ -78,8 +79,11 @@ _A_DIET_FLAGS = {
     "is_pescatarian": "pescatarian",
     "is_gluten_free": "gluten-free",
     "is_dairy_free": "dairy-free",
+    "is_halal": "halal",  # data-v2
 }
 _A_ALLERGEN_FLAGS = {"is_gluten_free": "gluten", "is_dairy_free": "dairy", "is_egg_free": "egg"}
+# data-v2 `allergens` list -> app vocabulary (A says "nuts"; the app splits peanut / tree-nut)
+_A_ALLERGEN_NAMES = {"nuts": "tree-nut", "nut": "tree-nut", "tree_nut": "tree-nut"}
 _ROMAN = {"ii", "iii", "iv", "vi", "vii", "viii", "ix", "xi", "xii"}
 _SMALL_WORDS = {
     "a",
@@ -144,21 +148,30 @@ def _cuisine(raw: dict[str, Any]) -> str | None:
 def _diets_and_allergens(
     raw: dict[str, Any], ingredients: list[str]
 ) -> tuple[list[str], list[str]]:
-    has_lists = "diet_tags" in raw or "allergens" in raw
-    if has_lists:
+    has_flags = any(k in raw for k in _A_DIET_FLAGS)
+    if "diet_tags" in raw and not has_flags:  # app's own sample format: tags given as lists
         return [str(t) for t in _as_list(raw.get("diet_tags"))], [
             str(t) for t in _as_list(raw.get("allergens"))
         ]
     own_diets, own_allergens = tag_ingredients(ingredients, str(raw.get("name") or ""))
-    if not any(k in raw for k in _A_DIET_FLAGS):
+    if not has_flags:
         return own_diets, own_allergens
-    # A's data-v1 flags, intersected with the app's tagger (safety first)
+    # A's data-v1/v2 flags, intersected with the app's tagger (safety first). data-v1 has no
+    # is_halal, so halal then comes from the app's tagger alone.
     a_diets = {d for flag, d in _A_DIET_FLAGS.items() if _truthy(raw.get(flag))}
-    diets = [d for d in DIETS if d in own_diets and (d in a_diets or d == "halal")]
+    diets = [
+        d
+        for d in DIETS
+        if d in own_diets and (d in a_diets or (d == "halal" and "is_halal" not in raw))
+    ]
     allergens = set(own_allergens)
     for flag, allergen in _A_ALLERGEN_FLAGS.items():
         if flag in raw and not _truthy(raw[flag]):
             allergens.add(allergen)
+    for a in _as_list(raw.get("allergens")):  # data-v2: union with A's allergen list
+        name = str(a).strip().lower()
+        allergens.add(_A_ALLERGEN_NAMES.get(name, name))
+    allergens.discard("")
     if (
         "is_nut_free" in raw
         and not _truthy(raw["is_nut_free"])
@@ -188,14 +201,21 @@ def normalise_recipe(raw: dict[str, Any]) -> dict[str, Any]:
 
     diet_tags, allergens = _diets_and_allergens(raw, ingredients)
     course = str(raw.get("course") or "").strip().lower() or None
+    course = None if course == "other" else course
+    name = _title(re.sub(r"\s+", " ", str(raw.get("name") or f"Recipe {rid}").strip()))
+    image_url = raw.get("image_url") or None
+    representative = False
+    if not image_url:  # data-v1 has no photos: show a photo of this kind of dish instead
+        image_url = representative_photo(name, course, diet_tags, int(rid))
+        representative = image_url is not None
 
     return {
         "recipe_id": int(rid),
-        "name": _title(re.sub(r"\s+", " ", str(raw.get("name") or f"Recipe {rid}").strip())),
+        "name": name,
         "description": _sentence(str(raw.get("description") or "")),
         "minutes": _num(raw.get("minutes"), int),
         "cuisine": _cuisine(raw),
-        "course": None if course == "other" else course,
+        "course": course,
         "ingredients": ingredients,
         "ingredients_raw": ingredients_raw,
         "steps": [_sentence(str(s)) for s in _as_list(raw.get("steps")) if str(s).strip()],
@@ -203,7 +223,8 @@ def normalise_recipe(raw: dict[str, Any]) -> dict[str, Any]:
         "allergens": allergens,
         "avg_rating": _num(raw.get("avg_rating"), float),
         "n_ratings": _num(raw.get("n_ratings"), int, 0),
-        "image_url": raw.get("image_url") or None,
+        "image_url": image_url,
+        "image_representative": representative,
     }
 
 
