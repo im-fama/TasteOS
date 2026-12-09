@@ -12,3 +12,6 @@ ignore = ["E501"]
 testpaths = ["tests", "app/backend/tests"]
 pythonpath = [".", "app/backend"]
 addopts = "--import-mode=importlib"
+
+[tool.ruff.lint.per-file-ignores]
+"models/notebooks/*.ipynb" = ["F811"]
