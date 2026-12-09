@@ -73,5 +73,3 @@ jobs:
         with:
           name: playwright-report
           path: app/frontend/playwright-report
-
-

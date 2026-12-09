@@ -32,27 +32,27 @@ models/artifacts/*.npz
 models/artifacts/*.npy
 models/artifacts/mlruns/
 
+/TasteOS/
+models/artifacts/champion_comparison.json
+
+/models/artifacts/candidates/
+/models/artifacts/latest_candidate.json
 # App (Person D)
 .pytest_cache/
 .ruff_cache/
 *.db
-
 # Node
 node_modules/
 dist/
 test-results/
 playwright-report/
-
 # Env / secrets
 .env
 .env.*
 !.env.example
-
 # OS / editors
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
-.idea/
-
 *.log

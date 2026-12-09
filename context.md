@@ -48,7 +48,7 @@ FastAPI application for personalized recipe discovery, dietary/allergen-safe rec
 
 ## Current API surface
 
-System endpoints: `GET /health`, `GET /metrics`, and `GET /meta`.  
-Auth/user endpoints: signup/login/demo/persona lookup plus authenticated `/auth/me`, owned `/users/{id}` profile/pantry/saved/feedback operations.  
-Recipe endpoints: paginated/filterable `GET /recipes`, `GET /recipes/{id}`, and `GET /ingredients`.  
+System endpoints: `GET /health`, `GET /metrics`, and `GET /meta`.
+Auth/user endpoints: signup/login/demo/persona lookup plus authenticated `/auth/me`, owned `/users/{id}` profile/pantry/saved/feedback operations.
+Recipe endpoints: paginated/filterable `GET /recipes`, `GET /recipes/{id}`, and `GET /ingredients`.
 ML/feedback endpoints: authenticated `POST /recommend`, authenticated `POST /modify`, authenticated `POST /feedback`, `GET /feedback/export`, `GET /feedback/stats`, and `/users/{id}/feedback`.
