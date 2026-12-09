@@ -10,7 +10,8 @@ missed one.
 Public API
 ----------
 tag_ingredient(text)                -> set of categories it contains
-tag_recipe(ingredients)             -> dict of diet flags (is_vegan, ...)
+tag_recipe(ingredients)             -> dict of diet flags (is_vegan, ..., is_halal)
+allergens(ingredients)              -> allergens present (see ALLERGENS)
 find_violations(ingredients, diet)  -> list of (ingredient, category) that break a diet
 DIETS                               -> supported diet names
 """
@@ -50,6 +51,7 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "ground meat",
             "meat",
             "gelatin",
+            "gelatine",
             "lard",
             "pancetta",
             "bouillon",
@@ -103,22 +105,11 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "tuna",
             "cod",
             "tilapia",
-            "shrimps?",
-            "prawns?",
-            "crabs?",
-            "crabmeat",
-            "lobsters?",
-            "clams?",
-            "mussels?",
-            "oysters?",
-            "scallops?",
             "anchov(?:y|ies)",
             "sardines?",
             "halibut",
             "trout",
             "mahi",
-            "squid",
-            "calamari",
             "worcestershire",
             "caviar",
             "roe",
@@ -129,11 +120,150 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "mackerel",
             "bonito",
             "dashi",
+            "pomfret",
+            "rohu",
+            "hilsa",
+            "surimi",
+        ],
+        ["vegan", "vegetarian", "imitation", "fish-free", "vegan worcestershire"],
+    ),
+    "shellfish": (
+        [
+            "shrimps?",
+            "prawns?",
+            "crabs?",
+            "crabmeat",
+            "lobsters?",
+            "clams?",
+            "mussels?",
+            "oysters?",
+            "scallops?",
+            "squid",
+            "calamari",
             "octopus",
             "crawfish",
+            "crayfish",
             "langostino",
+            "oyster sauce",
         ],
-        ["vegan", "vegetarian", "crab apple", "imitation", "fish-free"],
+        [
+            "vegan",
+            "vegetarian",
+            "crab apple",
+            "imitation",
+            "vegetarian oyster sauce",
+            "mushroom oyster sauce",
+            "oyster mushroom",
+            "oyster mushrooms",
+            "oyster crackers",
+        ],
+    ),
+    "soy": (
+        [
+            "soy",
+            "soya",
+            "soybeans?",
+            "tofu",
+            "tempeh",
+            "edamame",
+            "miso",
+            "tamari",
+            "textured vegetable protein",
+            "tvp",
+            "teriyaki",
+            "hoisin",
+        ],
+        ["soy-free", "soy free"],
+    ),
+    "sesame": (
+        ["sesame", "tahini", "til", "gomasio", "halva", "halvah", "za'atar", "zaatar"],
+        ["sesame-free", "sesame free"],
+    ),
+    # Ingredients a halal diet excludes. Keyword rules cannot check how meat was
+    # slaughtered, so is_halal means "no pork, lard, gelatin or alcohol", nothing more.
+    "haram": (
+        [
+            "pork",
+            "bacon",
+            "ham",
+            "lard",
+            "prosciutto",
+            "pancetta",
+            "pepperoni",
+            "salami",
+            "chorizo",
+            "sausages?",
+            "hot dogs?",
+            "kielbasa",
+            "bratwurst",
+            "gelatin",
+            "gelatine",
+            "wine",
+            "beer",
+            "rum",
+            "vodka",
+            "brandy",
+            "bourbon",
+            "whiskey",
+            "whisky",
+            "sherry",
+            "sake",
+            "mirin",
+            "liqueur",
+            "kirsch",
+            "cognac",
+            "tequila",
+            "gin",
+            "ale",
+            "lager",
+            "champagne",
+            "marsala",
+            "amaretto",
+            "kahlua",
+            "grand marnier",
+            "triple sec",
+            "vermouth",
+            "port",
+            "schnapps",
+            "cointreau",
+            "frangelico",
+            "baileys",
+            "stout",
+            "cider",
+            "alcohol",
+        ],
+        [
+            "halal",
+            "non-alcoholic",
+            "nonalcoholic",
+            "alcohol-free",
+            "turkey bacon",
+            "beef bacon",
+            "chicken sausage",
+            "turkey sausage",
+            "beef sausage",
+            "lamb sausage",
+            "turkey ham",
+            "chicken hot dog",
+            "beef hot dog",
+            "turkey pepperoni",
+            "beef pepperoni",
+            "ginger ale",
+            "wine vinegar",
+            "cider vinegar",
+            "apple cider vinegar",
+            "rice wine vinegar",
+            "vanilla extract",
+            "hamburger bun",
+            "port salut",
+            "agar",
+            "sparkling cider",
+            "hard cider vinegar",
+            "apple cider",
+            "beef salami",
+            "chicken salami",
+            "porter house",
+        ],
     ),
     "dairy": (
         [
@@ -146,6 +276,11 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "buttermilk",
             "whey",
             "casein",
+            "caseinates?",
+            "cool whip",
+            "whipped topping",
+            "puddings?",
+            "ranch",
             "parmesan",
             "mozzarella",
             "cheddar",
@@ -213,6 +348,8 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "nutritional yeast",
             "buttercup",
             "cream soda",
+            "ranch style beans",
+            "ranch-style beans",
         ],
     ),
     "egg": (
@@ -227,6 +364,11 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "egg noodles",
             "eggnog",
             "aioli",
+            "salad dressing",
+            "miracle whip",
+            "caesar dressing",
+            "tartar sauce",
+            "ranch",
         ],
         [
             "egg replacer",
@@ -236,9 +378,11 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "egg-free",
             "egg free",
             "flax egg",
+            "ranch style beans",
+            "ranch-style beans",
         ],
     ),
-    "honey": (["honey"], ["vegan honey", "agave"]),
+    "honey": (["honey", "graham"], ["vegan honey", "agave"]),
     "gluten": (
         [
             "flour",
@@ -317,6 +461,25 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "kamut",
             "triticale",
             "vital wheat gluten",
+            "breadsticks?",
+            "parathas?",
+            "rotis?",
+            "chapatis?",
+            "chapattis?",
+            "phulkas?",
+            "puris?",
+            "pooris?",
+            "bhaturas?",
+            "kulchas?",
+            "pav",
+            "atta",
+            "maida",
+            "sooji",
+            "suji",
+            "rava",
+            "dalia",
+            "vermicelli",
+            "seviyan",
         ],
         [
             "gluten-free",
@@ -353,6 +516,16 @@ _RULES: dict[str, tuple[list[str], list[str]]] = {
             "zucchini noodles",
             "zoodles",
             "spaghetti squash",
+            "rice vermicelli",
+            "rice rava",
+            "idli rava",
+            "akki roti",
+            "jowar roti",
+            "bajra roti",
+            "makki roti",
+            "makki ki roti",
+            "ragi roti",
+            "rice roti",
         ],
     ),
     "nuts": (
@@ -400,9 +573,10 @@ _COMPILED: dict[str, tuple[re.Pattern, list[str]]] = {
 
 # Diet -> categories that are not allowed.
 DIETS: dict[str, set[str]] = {
-    "vegetarian": {"meat", "fish"},
+    "vegetarian": {"meat", "fish", "shellfish"},
     "pescatarian": {"meat"},
-    "vegan": {"meat", "fish", "dairy", "egg", "honey"},
+    "vegan": {"meat", "fish", "shellfish", "dairy", "egg", "honey"},
+    "halal": {"haram"},
     "gluten_free": {"gluten"},
     "dairy_free": {"dairy"},
     "egg_free": {"egg"},
@@ -411,13 +585,18 @@ DIETS: dict[str, set[str]] = {
 
 FLAG_COLUMNS = [f"is_{d}" for d in DIETS]
 
+# Major food allergens we can detect from ingredient names
+# (nuts covers tree nuts and peanuts).
+ALLERGENS = ["gluten", "dairy", "egg", "nuts", "soy", "sesame", "fish", "shellfish"]
+
 
 def _normalise(text: str) -> str:
     return re.sub(r"\s+", " ", str(text).lower().replace("_", " ")).strip()
 
 
 def tag_ingredient(text: str) -> set[str]:
-    """Return the categories (meat, fish, dairy, egg, honey, gluten, nuts) in an ingredient."""
+    """Categories an ingredient contains: meat, fish, shellfish, dairy, egg, honey,
+    gluten, nuts, soy, sesame, haram."""
     t = _normalise(text)
     found = set()
     for cat, (pattern, exceptions) in _COMPILED.items():
@@ -442,9 +621,15 @@ def recipe_categories(ingredients: Iterable[str]) -> set[str]:
 
 
 def tag_recipe(ingredients: Iterable[str]) -> dict[str, bool]:
-    """Diet flags for a recipe, e.g. {'is_vegan': False, 'is_gluten_free': True, ...}."""
+    """Diet flags for a recipe, e.g. {'is_vegan': False, 'is_halal': True, ...}."""
     cats = recipe_categories(ingredients)
     return {f"is_{diet}": not (banned & cats) for diet, banned in DIETS.items()}
+
+
+def allergens(ingredients: Iterable[str]) -> list[str]:
+    """Allergens present in a recipe, e.g. ['dairy', 'gluten'], for filtering."""
+    cats = recipe_categories(ingredients)
+    return [a for a in ALLERGENS if a in cats]
 
 
 def find_violations(ingredients: Iterable[str], diet: str) -> list[tuple[str, str]]:

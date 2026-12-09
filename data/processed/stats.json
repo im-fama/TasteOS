@@ -1,5 +1,5 @@
 {
-  "schema_version": "data-v1",
+  "schema_version": "data-v2",
   "recipes": 49397,
   "interactions": 786115,
   "users": 181994,
@@ -24,10 +24,11 @@
   "diet_flag_rate": {
     "is_vegetarian": 0.579,
     "is_pescatarian": 0.639,
-    "is_vegan": 0.154,
-    "is_gluten_free": 0.475,
-    "is_dairy_free": 0.39,
-    "is_egg_free": 0.701,
+    "is_vegan": 0.15,
+    "is_halal": 0.796,
+    "is_gluten_free": 0.474,
+    "is_dairy_free": 0.384,
+    "is_egg_free": 0.689,
     "is_nut_free": 0.867
   },
   "top_cuisines": {

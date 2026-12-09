@@ -1,0 +1,50 @@
+{
+  "data_version": "data-v1",
+  "git_base_commit": "5eba8c9",
+  "working_branch": "ali/models",
+  "dataset": {
+    "recipes": 49397,
+    "interactions": 786115,
+    "rated_interactions": 743441,
+    "positive_interactions": 700812,
+    "unique_users": 181994
+  },
+  "full_split": {
+    "eligible_users": 17039,
+    "train_interactions": 497093,
+    "validation_interactions": 17039,
+    "test_interactions": 17039,
+    "validation_warm_item_rate": 0.9938,
+    "test_warm_item_rate": 0.9919,
+    "temporal_leakage_cases": 0
+  },
+  "model_parameters": {
+    "positive_rating_threshold": 4,
+    "minimum_positive_interactions": 5,
+    "k": 10,
+    "tfidf_features": 30000,
+    "cf_factors": 100,
+    "random_seed": 42
+  },
+  "validation_metrics": {
+    "popularity": {
+      "precision_at_10": 9.390222430893832e-05,
+      "recall_at_10": 0.0009390222430893832,
+      "ndcg_at_10": 0.0004694449488525957,
+      "catalogue_coverage": 0.0003036621657185659
+    },
+    "content_based": {
+      "precision_at_10": 0.0002934444509654322,
+      "recall_at_10": 0.0029344445096543222,
+      "ndcg_at_10": 0.0012173260751343034,
+      "catalogue_coverage": 0.4091746462335769
+    },
+    "collaborative": {
+      "precision_at_10": 0.0018487000410822231,
+      "recall_at_10": 0.01848700041082223,
+      "ndcg_at_10": 0.009300746293068218,
+      "catalogue_coverage": 0.06419418183290483
+    }
+  },
+  "cf_explained_variance": 0.205916166305542
+}

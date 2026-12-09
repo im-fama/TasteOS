@@ -1,0 +1,29 @@
+{
+  "rows": 100,
+  "flags": {
+    "is_vegetarian": {
+      "labelled": 100,
+      "accuracy": 1.0,
+      "unsafe_errors": 0,
+      "over_cautious_errors": 0
+    },
+    "is_vegan": {
+      "labelled": 100,
+      "accuracy": 1.0,
+      "unsafe_errors": 0,
+      "over_cautious_errors": 0
+    },
+    "is_gluten_free": {
+      "labelled": 100,
+      "accuracy": 1.0,
+      "unsafe_errors": 0,
+      "over_cautious_errors": 0
+    },
+    "is_halal": {
+      "labelled": 100,
+      "accuracy": 0.99,
+      "unsafe_errors": 0,
+      "over_cautious_errors": 1
+    }
+  }
+}

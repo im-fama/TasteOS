@@ -1,0 +1,26 @@
+{
+  "flag": "is_vegetarian",
+  "reference": "Indian Food dataset 'Diet' column",
+  "n": 5998,
+  "accuracy": 0.9847,
+  "precision_vegetarian": 0.9938,
+  "recall_vegetarian": 0.989,
+  "confusion": {
+    "veg_called_veg": 5307,
+    "nonveg_called_nonveg": 599,
+    "nonveg_called_veg (unsafe)": 33,
+    "veg_called_nonveg (over-cautious)": 59
+  },
+  "unsafe_examples": [
+    "and fish soup recipe - bengali fish curry",
+    "boiled egg with salt and pepper recipe - finger food for babies above 9 months",
+    "taiwanese pineapple cake recipe - shortcrust pastry cake",
+    "savory flax seed multigrain crackers recipe",
+    "how to cook root vegetables like potatoes using a pressure cooker",
+    "corn capsicum sandwich recipe - corn and capsicum sandwich recipe",
+    "homemade ice-cream cake recipe",
+    "one pot pav bhaji recipe using preethi electric pressure cooker",
+    "tomato basil pasta and pizza sauce recipe",
+    "pepper tea recipe - kali mirch chai"
+  ]
+}

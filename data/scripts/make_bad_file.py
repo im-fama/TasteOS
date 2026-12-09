@@ -2,8 +2,8 @@
 gate can be shown catching a bad file (demo section 1, presenter A).
 
     python scripts/make_bad_file.py --dst /tmp/bad_raw
-    python -m tasteos_data.validate raw --raw-dir /tmp/bad_raw --report-dir /tmp/bad_report
-    # -> FAILED, exit 1
+    python -m tasteos_data.validate raw --raw-dir /tmp/bad_raw \
+        --report-dir /tmp/bad_report   # -> FAILED, exit 1
 
 What it breaks (each one maps to a named check):
   - 5% of ratings set to 9                -> rating_in_0_to_5

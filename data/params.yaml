@@ -26,12 +26,40 @@ validate:
     is_vegetarian: [0.10, 0.80]
     is_vegan: [0.01, 0.40]
     is_gluten_free: [0.05, 0.80]
+    is_halal: [0.30, 0.98]
+
+feedback:
+  max_bad_share: 0.05     # more than 5% bad rows in D's export -> stage fails
+
+split:
+  train_frac: 0.8         # oldest 80% of reviews
+  val_frac: 0.1           # next 10%; newest 10% = test
+  feedback_to_train: true # app ratings only ever go into train
+  min_history: 5          # users with fewer train ratings count as cold-start
 
 drift:
-  # data-v1 has no "new" data yet, so the first report compares an older and a
-  # newer window of Food.com reviews. On Wednesday `current` becomes the feedback batch.
+  # Until the app has min_rows ratings, the report compares older vs newer Food.com
+  # reviews; after that, app feedback vs all of data-v2.
   split_date: "2016-01-01"
   n_bins: 10
   psi_warn: 0.10          # PSI 0.10-0.25 = moderate shift
   psi_fail: 0.25          # PSI > 0.25 = major shift -> drift fails
   min_rows: 500           # fewer rows in either window -> report "insufficient data"
+
+external:
+  min_rows:
+    indian_food: 5000     # Archana's Kitchen has ~6,800 recipes
+    themealdb: 200        # the API has ~300 meals
+
+eda:
+  top_n: 20
+
+sources:
+  foodcom:
+    kaggle: shuyangli94/food-com-recipes-and-user-interactions
+    files: [RAW_recipes.csv, RAW_interactions.csv]
+  indian:
+    kaggle: kanishk307/6000-indian-food-recipes-dataset   # Archana's Kitchen; also on Mendeley Data (xsphgmmh7b)
+    file: IndianFoodDatasetCSV.csv
+  themealdb:
+    base_url: https://www.themealdb.com/api/json/v1/1

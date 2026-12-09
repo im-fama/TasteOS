@@ -1,0 +1,31 @@
+{
+  "method": "time-based",
+  "val_start": "2012-01-23",
+  "test_start": "2014-07-30",
+  "rows": {
+    "train": 628791,
+    "val": 78688,
+    "test": 78636
+  },
+  "feedback_rows_in_train": 0,
+  "rated_share": {
+    "train": 0.966,
+    "val": 0.904,
+    "test": 0.826
+  },
+  "cold_start_val": {
+    "users": 34407,
+    "users_not_in_train": 26534,
+    "users_with_fewer_than_min_history": 29904,
+    "recipes": 24421,
+    "recipes_not_in_train": 810
+  },
+  "cold_start_test": {
+    "users": 58847,
+    "users_not_in_train": 55589,
+    "users_with_fewer_than_min_history": 56958,
+    "recipes": 19320,
+    "recipes_not_in_train": 656
+  },
+  "min_history": 5
+}

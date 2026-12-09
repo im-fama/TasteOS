@@ -2,6 +2,37 @@
 __pycache__/
 *.py[cod]
 .venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# DVC
+.dvc/cache
+data/raw/*
+!data/raw/*.dvc
+!data/raw/.gitignore
+!data/raw/.gitkeep
+
+# MLflow
+mlruns/
+mlartifacts/
+
+# Testing and linting
+.pytest_cache/
+.ruff_cache/
+
+# Person B generated model artifacts
+models/artifacts/*.joblib
+models/artifacts/*.pkl
+models/artifacts/*.npz
+models/artifacts/*.npy
+models/artifacts/mlruns/
+
+# App (Person D)
 .pytest_cache/
 .ruff_cache/
 *.db
@@ -21,6 +52,7 @@ playwright-report/
 .DS_Store
 Thumbs.db
 .vscode/
+.idea/
 .idea/
 
 *.log

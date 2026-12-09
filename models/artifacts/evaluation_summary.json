@@ -1,0 +1,32 @@
+{
+  "status": "evaluation_complete",
+  "evaluation_partition": "validation",
+  "primary_metric": "ndcg_at_10",
+  "selected_model": "collaborative",
+  "metrics": {
+    "popularity": {
+      "precision_at_10": 9.390222430893832e-05,
+      "recall_at_10": 0.0009390222430893832,
+      "ndcg_at_10": 0.0004694449488525957,
+      "catalogue_coverage": 0.0003036621657185659
+    },
+    "content": {
+      "precision_at_10": 0.0002934444509654322,
+      "recall_at_10": 0.0029344445096543222,
+      "ndcg_at_10": 0.0012173260751343034,
+      "catalogue_coverage": 0.4091746462335769
+    },
+    "collaborative": {
+      "precision_at_10": 0.0018487000410822231,
+      "recall_at_10": 0.01848700041082223,
+      "ndcg_at_10": 0.009300746293068218,
+      "catalogue_coverage": 0.06419418183290483
+    },
+    "hybrid": {
+      "precision_at_10": 0.0018487000410822233,
+      "recall_at_10": 0.01848700041082223,
+      "ndcg_at_10": 0.009231503253481583,
+      "catalogue_coverage": 0.16899811729457254
+    }
+  }
+}

@@ -1,4 +1,4 @@
-"""Builds a tiny raw dataset in the exact Food.com RAW_* format, with known edge cases."""
+"""Builds a tiny raw dataset in the Food.com RAW_* format, with known edge cases."""
 
 import pandas as pd
 import pytest
@@ -34,11 +34,16 @@ def raw_dir(tmp_path):
             tags=["soups-stews", "indian"],
         ),
         _recipe(
-            2, "chicken alfredo", ["chicken breast", "fettuccine", "heavy cream", "parmesan cheese"]
+            2,
+            "chicken alfredo",
+            ["chicken breast", "fettuccine", "heavy cream", "parmesan cheese"],
         ),
         _recipe(3, "typo time", ["flour", "sugar"], minutes=1051200),  # dropped: minutes
         _recipe(
-            4, "calorie bomb", ["butter", "sugar"], nutrition=[434360.0, 1, 1, 1, 1, 1, 1]
+            4,
+            "calorie bomb",
+            ["butter", "sugar"],
+            nutrition=[434360.0, 1, 1, 1, 1, 1, 1],
         ),  # dropped: calories
         _recipe(5, "one thing", ["water"]),  # dropped: 1 ingredient
         _recipe(6, "fruit salad", ["apples", "bananas", "honey"], tags=["salads"]),

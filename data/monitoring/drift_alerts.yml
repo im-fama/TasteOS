@@ -1,0 +1,39 @@
+# Prometheus alert rules for the data side of TasteOS. Owner: A. Loaded by E's Prometheus
+# (add this file under `rule_files:` in infra/prometheus/prometheus.yml).
+#
+# Metrics come from data/reports/drift.prom, written after every drift report.
+# E exposes that file either with node-exporter's textfile collector
+# (--collector.textfile.directory pointing at data/reports) or by serving it from /metrics.
+groups:
+  - name: tasteos-data
+    rules:
+      - alert: DataDriftDetected
+        expr: data_drift_detected == 1
+        for: 0m
+        labels:
+          severity: warning
+          owner: A
+        annotations:
+          summary: "Data drift detected (max PSI {{ $value }})"
+          description: >-
+            The latest drift report found at least one feature with PSI above 0.25.
+            Run retrain.py (E). Details: data/reports/drift_report.md
+
+      - alert: DataDriftModerate
+        expr: data_drift_status == 1
+        for: 30m
+        labels:
+          severity: info
+          owner: A
+        annotations:
+          summary: "Moderate data drift (PSI 0.10-0.25) for 30 minutes"
+
+      - alert: DriftReportStale
+        expr: time() - data_drift_last_run_timestamp_seconds > 86400
+        for: 10m
+        labels:
+          severity: warning
+          owner: A
+        annotations:
+          summary: "No drift report in the last 24 hours"
+          description: "The drift check has not run for a day, so new drift would go unnoticed."

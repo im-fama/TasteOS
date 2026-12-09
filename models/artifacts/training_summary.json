@@ -1,0 +1,13 @@
+{
+  "status": "training_complete",
+  "recipes": 49397,
+  "training_interactions": 497093,
+  "validation_interactions": 17039,
+  "test_interactions": 17039,
+  "models": [
+    "popularity",
+    "content",
+    "collaborative",
+    "hybrid"
+  ]
+}
