@@ -9,7 +9,7 @@ DATA_PATH = Path(__file__).resolve().parents[2] / "data"
 if str(DATA_PATH) not in sys.path:
     sys.path.insert(0, str(DATA_PATH))
 
-from tasteos_data.tagger import DIETS, find_violations
+from tasteos_data.tagger import DIETS, find_violations  # noqa: E402
 
 
 class TasteOSRecommender:
