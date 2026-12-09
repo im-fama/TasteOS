@@ -1,8 +1,9 @@
 ﻿"""One command runs the whole loop and logs the decision.
 
-    python infra/retrain/retrain.py [--force] [--skip-dvc]
+    python3 infra/retrain/retrain.py [--force] [--skip-dvc]
 
-Steps: drift check -> dvc repro -> train -> evaluate -> promotion gate -> log.
+Steps: dvc repro -> drift check -> train -> evaluate -> promotion gate -> log.
+Data steps run in the DVC venv, model steps in the model venv (different pyarrow).
 Promotion is diagnostic only (agreed with B): a PROMOTE is logged as
 "would_promote" and Production is never changed automatically.
 Exit code: 0 = finished (would_promote, rejected or skipped), 2 = a step crashed.
@@ -10,13 +11,16 @@ Exit code: 0 = finished (would_promote, rejected or skipped), 2 = a step crashed
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import time
 import urllib.request
 from pathlib import Path
 
-PY = sys.executable
+HOME = Path.home()
+DATA_PY = os.environ.get("DATA_PY", str(HOME / "dvcenv/bin/python"))
+MODEL_PY = os.environ.get("MODEL_PY", str(HOME / "modelenv/bin/python"))
 CONFIG = "models/configs/model.yaml"
 DECISION_FILE = Path("models/artifacts/promotion_decision.json")
 DECISIONS = Path("infra/retrain/decisions.jsonl")
@@ -59,29 +63,30 @@ def main() -> int:
     ap.add_argument("--skip-dvc", action="store_true", help="do not run dvc repro")
     args = ap.parse_args()
 
-    drift = run([PY, "-m", "tasteos_data.check_drift", "--from-report"], cwd="data")
+    if not args.skip_dvc:
+        res = run([DATA_PY, "-m", "dvc", "repro"], cwd="data")
+        if res.returncode != 0:
+            record("error", "dvc repro failed: " + res.stderr[-200:])
+            return 2
+
+    drift = run([DATA_PY, "-m", "tasteos_data.check_drift", "--from-report"], cwd="data")
     if drift.returncode not in (0, 10):
         record("error", "drift check crashed: " + drift.stderr[-200:])
         return 2
+    run([DATA_PY, "infra/scripts/push_drift.py"])
     drifted = drift.returncode == 10
     log(f"drift detected: {drifted}")
     if not drifted and not args.force:
         record("skipped", "no drift detected")
         return 0
 
-    if not args.skip_dvc:
-        res = run([PY, "-m", "dvc", "repro"], cwd="data")
-        if res.returncode != 0:
-            record("error", "dvc repro failed: " + res.stderr[-200:])
-            return 2
-
     for name, mod in (("train", "models.train"), ("evaluate", "models.evaluate")):
-        res = run([PY, "-u", "-m", mod, "--config", CONFIG])
+        res = run([MODEL_PY, "-u", "-m", mod, "--config", CONFIG])
         if res.returncode != 0:
             record("error", f"{name} failed: " + res.stderr[-200:])
             return 2
 
-    res = run([PY, "-m", "models.promotion_gate"])
+    res = run([MODEL_PY, "-m", "models.promotion_gate"])
     if res.returncode != 0:
         record("error", "promotion gate failed: " + res.stderr[-200:])
         return 2
