@@ -19,3 +19,9 @@ models/artifacts/*.pkl
 models/artifacts/*.npz
 models/artifacts/*.npy
 models/artifacts/mlruns/
+
+/TasteOS/
+models/artifacts/champion_comparison.json
+
+/models/artifacts/candidates/
+/models/artifacts/latest_candidate.json

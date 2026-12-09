@@ -28,10 +28,9 @@ hybrid:
     content: 0.45
     popularity: 0.05
 registry:
-  experiment_name: TasteOS-Recommender
-  model_name: TasteOSRecommender
+  experiment_name: TasteOS-Recommender-v2
+  model_name: tasteos-recommender
   candidate_alias: candidate
   champion_alias: champion
   tracking_uri_env: MLFLOW_TRACKING_URI
-  status: pending_connection_test
-  tracking_uri: http://13.238.45.11:5000/
+  status: connected
