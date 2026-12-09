@@ -1,4 +1,3 @@
-
 import argparse
 import json
 import os
@@ -25,87 +24,62 @@ def train_pipeline(config_path):
     tracking_uri = os.environ.get(tracking_env)
 
     if not tracking_uri:
-        raise RuntimeError(
-            f"Missing environment variable: {tracking_env}"
-        )
+        raise RuntimeError(f"Missing environment variable: {tracking_env}")
 
     mlflow.set_tracking_uri(tracking_uri)
 
-    mlflow.set_experiment(
-        config["registry"]["experiment_name"]
-    )
+    mlflow.set_experiment(config["registry"]["experiment_name"])
 
     recipes, interactions = load_data(config)
 
     positive = prepare_positive_interactions(
-        interactions,
-        config["data"]["positive_rating_threshold"]
+        interactions, config["data"]["positive_rating_threshold"]
     )
 
     train, validation, test = chronological_split(
-        positive,
-        config["data"]["minimum_positive_interactions"]
+        positive, config["data"]["minimum_positive_interactions"]
     )
 
-    with mlflow.start_run(
-        run_name="tasteos-automated-training"
-    ) as run:
+    with mlflow.start_run(run_name="tasteos-automated-training") as run:
 
         run_id = run.info.run_id
 
         # Unique candidate directory
-        output_dir = (
-            Path("models/artifacts/candidates") / run_id
-        )
+        output_dir = Path("models/artifacts/candidates") / run_id
 
-        output_dir.mkdir(
-            parents=True,
-            exist_ok=True
-        )
+        output_dir.mkdir(parents=True, exist_ok=True)
 
         # Train models
         pop_model = PopularityRecommender().fit(train)
 
         content_model = ContentRecommender(
-            max_features=config["content"]["max_features"],
-            min_df=config["content"]["min_df"]
+            max_features=config["content"]["max_features"], min_df=config["content"]["min_df"]
         ).fit(recipes, train)
 
         cf_model = CollaborativeRecommender(
             n_factors=config["collaborative"]["n_factors"],
-            random_state=config["data"]["random_seed"]
+            random_state=config["data"]["random_seed"],
         ).fit(train)
 
         weights_config = config["hybrid"]["candidate_weights"][0]
 
-        weights = (
-            weights_config["cf"],
-            weights_config["content"],
-            weights_config["popularity"]
-        )
+        weights = (weights_config["cf"], weights_config["content"], weights_config["popularity"])
 
         hybrid_model = HybridRecommender(
-            popularity=pop_model,
-            content=content_model,
-            collaborative=cf_model,
-            weights=weights
+            popularity=pop_model, content=content_model, collaborative=cf_model, weights=weights
         )
 
         models = {
             "popularity": pop_model,
             "content": content_model,
             "collaborative": cf_model,
-            "hybrid": hybrid_model
+            "hybrid": hybrid_model,
         }
 
         # Save candidate artifacts
         for name, model in models.items():
 
-            joblib.dump(
-                model,
-                output_dir / f"{name}.joblib",
-                compress=3
-            )
+            joblib.dump(model, output_dir / f"{name}.joblib", compress=3)
 
         summary = {
             "status": "training_complete",
@@ -115,44 +89,34 @@ def train_pipeline(config_path):
             "training_interactions": len(train),
             "validation_interactions": len(validation),
             "test_interactions": len(test),
-            "models": list(models.keys())
+            "models": list(models.keys()),
         }
 
         summary_path = output_dir / "training_summary.json"
 
-        summary_path.write_text(
-            json.dumps(summary, indent=2)
-        )
+        summary_path.write_text(json.dumps(summary, indent=2))
 
         # Log parameters
-        mlflow.log_params({
-            "algorithm": "TruncatedSVD",
-            "latent_factors": config["collaborative"]["n_factors"],
-            "positive_threshold": config["data"]["positive_rating_threshold"],
-            "minimum_interactions": config["data"]["minimum_positive_interactions"],
-            "training_interactions": len(train),
-            "data_version": "data-v1"
-        })
-
-        # Upload candidate artifacts
-        mlflow.log_artifacts(
-            str(output_dir),
-            artifact_path="candidate_artifacts"
+        mlflow.log_params(
+            {
+                "algorithm": "TruncatedSVD",
+                "latent_factors": config["collaborative"]["n_factors"],
+                "positive_threshold": config["data"]["positive_rating_threshold"],
+                "minimum_interactions": config["data"]["minimum_positive_interactions"],
+                "training_interactions": len(train),
+                "data_version": "data-v1",
+            }
         )
 
+        # Upload candidate artifacts
+        mlflow.log_artifacts(str(output_dir), artifact_path="candidate_artifacts")
+
     # Save run reference for later evaluation
-    latest_path = Path(
-        "models/artifacts/latest_candidate.json"
-    )
+    latest_path = Path("models/artifacts/latest_candidate.json")
 
-    latest_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
+    latest_path.parent.mkdir(parents=True, exist_ok=True)
 
-    latest_path.write_text(
-        json.dumps(summary, indent=2)
-    )
+    latest_path.write_text(json.dumps(summary, indent=2))
 
     print(json.dumps(summary, indent=2))
 
@@ -166,10 +130,7 @@ if __name__ == "__main__":
 
     parser = argparse.ArgumentParser()
 
-    parser.add_argument(
-        "--config",
-        default="models/configs/model.yaml"
-    )
+    parser.add_argument("--config", default="models/configs/model.yaml")
 
     args = parser.parse_args()
 
