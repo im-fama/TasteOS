@@ -84,22 +84,93 @@ def evaluate_pipeline(config_path, run_id):
         config["registry"]["model_name"], config["registry"]["champion_alias"]
     )
 
-    # Current champion lacks verified evaluation-window
-    # and training-exclusion evidence.
-    # Therefore automatic approval is blocked.
+    # Compare candidate and champion on the same held-out users
+    import numpy as np
+    import pandas as pd
+
+    from models.src.metrics import ndcg_at_k
+
+    candidate = models[selected_model]
+
+    champion_model = mlflow.pyfunc.load_model(
+        f"models:/{config['registry']['model_name']}" f"@{config['registry']['champion_alias']}"
+    )
+
+    # Check that held-out relevant recipes were not used
+    # in either model's training history.
+    candidate_seen = candidate.user_seen
+
+    champion_seen = champion_model._model_impl.python_model.recommender.model.user_seen
+
+    overlap = 0
+
+    for user_id, relevant in truth.items():
+        overlap += len(relevant & candidate_seen.get(user_id, set()))
+        overlap += len(relevant & champion_seen.get(user_id, set()))
+
+    champion_ndcgs = []
+
+    if overlap == 0:
+        users = list(truth.keys())
+        batch_size = 100
+
+        for offset in range(0, len(users), batch_size):
+            batch_users = users[offset : offset + batch_size]
+
+            inputs = pd.DataFrame(
+                {
+                    "user_id": batch_users,
+                    "diet": [None] * len(batch_users),
+                    "k": [config["evaluation"]["k"]] * len(batch_users),
+                }
+            )
+
+            predictions = champion_model.predict(inputs)
+
+            for user_id, recommendations in zip(batch_users, predictions):
+                recipe_ids = [item["recipe_id"] for item in recommendations]
+
+                champion_ndcgs.append(
+                    ndcg_at_k(
+                        recipe_ids,
+                        truth[user_id],
+                        config["evaluation"]["k"],
+                    )
+                )
+
+    candidate_ndcg = results[selected_model]["ndcg_at_10"]
+
+    if overlap > 0:
+        champion_ndcg = None
+        decision_name = "REVIEW_REQUIRED"
+        exit_code = 2
+        reason = "Held-out recipe overlap detected."
+
+    else:
+        champion_ndcg = float(np.mean(champion_ndcgs))
+
+        if candidate_ndcg > champion_ndcg:
+            decision_name = "APPROVE"
+            exit_code = 0
+            reason = "Candidate ranking exceeds champion."
+
+        else:
+            decision_name = "REJECT"
+            exit_code = 1
+            reason = "Candidate does not outperform champion."
+
     decision = {
         "candidate_run_id": run_id,
         "candidate_model": selected_model,
         "candidate_metrics": results[selected_model],
         "all_candidate_metrics": results,
         "champion_version": champion.version,
-        "decision": "REVIEW_REQUIRED",
-        "exit_code": 2,
+        "champion_ndcg_at_10": champion_ndcg,
+        "heldout_recipe_overlap": overlap,
+        "decision": decision_name,
+        "exit_code": exit_code,
         "automatic_promotion": False,
-        "reason": (
-            "Champion training cutoff and evaluation-window "
-            "comparability have not been verified."
-        ),
+        "reason": reason,
     }
 
     output_dir = Path("models/artifacts/candidates") / run_id
