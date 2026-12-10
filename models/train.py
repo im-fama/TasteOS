@@ -41,36 +41,24 @@ def train_pipeline(config_path):
         positive, config["data"]["minimum_positive_interactions"]
     )
 
-    feedback_path = Path(
-        "data/processed/feedback_interactions.parquet"
-    )
-    
+    feedback_path = Path("data/processed/feedback_interactions.parquet")
+
     feedback_rows_added = 0
-    
+
     if feedback_path.exists():
-    
+
         feedback = pd.read_parquet(feedback_path)
-    
+
         feedback_positives = feedback[
-            feedback["rating"]
-            >= config["data"]["positive_rating_threshold"]
+            feedback["rating"] >= config["data"]["positive_rating_threshold"]
         ].copy()
-    
+
         feedback_rows_added = len(feedback_positives)
-    
-        train = pd.concat(
-            [train, feedback_positives],
-            ignore_index=True
-        )
+
+        train = pd.concat([train, feedback_positives], ignore_index=True)
     else:
-        print(
-            "WARNING: Feedback file not found. "
-            "Training on historical interactions only."
-        )
-    print(
-        f"Positive feedback added to training: "
-        f"{feedback_rows_added}"
-    )
+        print("WARNING: Feedback file not found. " "Training on historical interactions only.")
+    print(f"Positive feedback added to training: " f"{feedback_rows_added}")
 
     with mlflow.start_run(run_name="tasteos-automated-training") as run:
 
