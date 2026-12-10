@@ -1,7 +1,5 @@
 # Diet tagger spot-check
 
-> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
-
 100 recipes checked by hand (stratified: about 50% Food.com, 30% Indian Food, 20% TheMealDB).
 
 Re-scored against the current rules, after fixing the unsafe errors found in this same sample: not an independent test.

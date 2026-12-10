@@ -1,7 +1,5 @@
 # data/ (owner: A, Data & Pipeline)
 
-> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
-
 Turns three recipe sources into one versioned, validated, explored dataset (data-v2), and turns app feedback into new training data plus a drift signal.
 
 ```

@@ -1,12 +1,14 @@
 {
   "feedback_version": "feedback-v1",
-  "files": [],
-  "rows_read": 0,
-  "events_kept": 0,
-  "rating_events": 0,
-  "click_events": 0,
-  "interactions_written": 0,
-  "users": 0,
+  "files": [
+    "feedback_20261210_094753.csv"
+  ],
+  "rows_read": 76,
+  "events_kept": 76,
+  "rating_events": 31,
+  "click_events": 45,
+  "interactions_written": 31,
+  "users": 5,
   "rows_dropped": {
     "missing_event_id": 0,
     "missing_user_id": 0,

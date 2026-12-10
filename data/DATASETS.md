@@ -1,7 +1,5 @@
 # TasteOS datasets: what we use and why
 
-> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
-
 Owner: A. Starting point: the team's dataset shortlist (9 sources + TheMealDB). The final schedule then capped the
 dataset at about 50k recipes and froze code on Thu Dec 10, so we used every source that adds something the others
 don't and can be ingested reliably in that time. The rest are deferred, with the reason recorded.

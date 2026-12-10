@@ -25,4 +25,4 @@ data_drift_feature_psi{feature="sugar_pdv"} 0.0114
 data_drift_current_rows 52654
 # HELP data_drift_last_run_timestamp_seconds Unix time of the latest drift report.
 # TYPE data_drift_last_run_timestamp_seconds gauge
-data_drift_last_run_timestamp_seconds 1796727740
+data_drift_last_run_timestamp_seconds 1796927480
