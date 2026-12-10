@@ -1,4 +1,4 @@
-import { ArrowRight, ChefHat, RefreshCw, Search, ShoppingBasket, SlidersHorizontal, Sparkles } from 'lucide-react'
+import { ArrowRight, ChefHat, RefreshCw, Search, ShoppingBasket, SlidersHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, track } from '../api'
@@ -51,11 +51,9 @@ export default function Home() {
       {/* greeting + search */}
       <section className="animate-fade-up">
         <p className="text-ink-500">{greeting()}, {user.display_name}</p>
-        <h1 className="mt-1 text-4xl font-semibold leading-tight sm:text-5xl">
-          Let's cook something <span className="italic text-honey-500">good.</span>
-        </h1>
+        <h1 className="mt-1 text-3xl font-bold leading-tight sm:text-4xl">Recommended for you</h1>
         <form onSubmit={(e) => { e.preventDefault(); nav(`/explore?q=${encodeURIComponent(q)}`) }}
-          className="mt-6 flex items-center gap-2 rounded-full border border-cream-200 bg-cream-50 p-2 pl-5 shadow-soft focus-within:border-honey-300">
+          className="mt-6 flex items-center gap-2 rounded-xl border border-cream-300 bg-cream-50 p-2 pl-4 focus-within:border-forest-400">
           <Search className="h-5 w-5 text-ink-400" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search recipes or ingredients…" aria-label="Search recipes"
             className="flex-1 bg-transparent py-2 outline-none placeholder:text-ink-400" />
@@ -107,14 +105,14 @@ export default function Home() {
 
       {data && items.length > 0 && (
         <section className="card flex flex-col items-start gap-4 bg-sage-50 p-6 sm:flex-row sm:items-center">
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-sage-100 text-sage-600">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-sage-100 text-sage-600">
             <ShoppingBasket className="h-6 w-6" />
           </span>
           <div className="flex-1">
             <p className="font-display text-lg font-semibold">Better picks start in your kitchen</p>
             <p className="text-sm text-ink-500">Keep your pantry up to date and we'll prioritise recipes you can make right now.</p>
           </div>
-          <Link to="/pantry" className="inline-flex items-center gap-1 rounded-full bg-ink-900 px-5 py-2.5 text-sm font-semibold text-cream-50">
+          <Link to="/pantry" className="inline-flex items-center gap-1 rounded-lg bg-forest-600 px-5 py-2.5 text-sm font-semibold text-cream-50">
             Update pantry <ArrowRight className="h-4 w-4" />
           </Link>
         </section>
@@ -136,10 +134,10 @@ function Featured({ items, onOpen }: { items: RecommendationItem[]; onOpen: (id:
   return (
     <section aria-label="Top pick" className="card overflow-hidden p-3 sm:p-4">
       <div className="grid gap-5 md:grid-cols-[1.3fr_1fr] md:items-center">
-        <button onClick={() => onOpen(it.recipe.recipe_id)} className="relative block overflow-hidden rounded-[1.4rem]" aria-label={`Open ${it.recipe.name}`}>
+        <button onClick={() => onOpen(it.recipe.recipe_id)} className="relative block overflow-hidden rounded-lg" aria-label={`Open ${it.recipe.name}`}>
           <RecipeImage key={it.recipe.recipe_id} recipe={it.recipe} size="full" rounded="" className="aspect-[16/10] w-full animate-fade-up transition duration-500 hover:scale-[1.02]" />
           <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-xs font-semibold backdrop-blur">
-            <Sparkles className="h-3.5 w-3.5 text-honey-600" /> Top pick for you
+            Top pick for you
           </span>
         </button>
         <div className="px-2 pb-3 md:px-4 md:pb-0">
@@ -161,7 +159,7 @@ function Featured({ items, onOpen }: { items: RecommendationItem[]; onOpen: (id:
           </ul>
           <div className="mt-5 flex items-center gap-4">
             <button onClick={() => onOpen(it.recipe.recipe_id)}
-              className="inline-flex items-center gap-2 rounded-full bg-honey-400 px-5 py-2.5 text-sm font-semibold shadow-soft hover:bg-honey-300">
+              className="inline-flex items-center gap-2 rounded-lg bg-honey-400 px-5 py-2.5 text-sm font-semibold shadow-soft hover:bg-honey-300">
               Cook this <ArrowRight className="h-4 w-4" />
             </button>
             <span className="text-sm text-ink-500">{pm.missing.length === 0 ? 'You have everything' : `${pm.missing.length} to buy`}</span>

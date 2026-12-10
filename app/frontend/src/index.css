@@ -1,40 +1,53 @@
 @import "tailwindcss";
 
-/* TasteOS design tokens: warm cream surfaces, espresso ink, honey + sage accents */
+/* TasteOS design tokens: warm cream surfaces, deep green ink, sage-green brand */
 @theme {
-  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Archivo", "Manrope", ui-sans-serif, system-ui, sans-serif;
 
-  --color-cream-50: #fffdf8;
-  --color-cream-100: #fbf6ec;
-  --color-cream-200: #f4ecdd;
-  --color-cream-300: #e9dcc4;
-  --color-cream-400: #d9c7a6;
+  --color-cream-50: #fdf8ef;
+  --color-cream-100: #f5ecdc;
+  --color-cream-200: #ebdfc8;
+  --color-cream-300: #dccbae;
+  --color-cream-400: #c6b18e;
 
-  --color-ink-900: #2a2118;
-  --color-ink-700: #4a3d30;
-  --color-ink-500: #7a6b5b;
-  --color-ink-400: #9c8e7e;
+  --color-ink-900: #1e2a21;
+  --color-ink-700: #3b4a3f;
+  --color-ink-500: #616d5d;
+  --color-ink-400: #8c947f;
 
-  --color-honey-50: #fff8e6;
-  --color-honey-100: #fcefc7;
-  --color-honey-200: #f8e09a;
-  --color-honey-300: #f5d27a;
-  --color-honey-400: #efc14f;
-  --color-honey-500: #e2a93b;
-  --color-honey-600: #c08a22;
-  --color-honey-700: #8f6516;
+  /* brand: the deep sage green of buttons, bars and dark panels */
+  --color-forest-50: #eef3ec;
+  --color-forest-100: #dbe6d6;
+  --color-forest-200: #b9ceb3;
+  --color-forest-300: #93b18b;
+  --color-forest-400: #739870;
+  --color-forest-500: #5f835d;
+  --color-forest-600: #4f7350;
+  --color-forest-700: #3e5d41;
+  --color-forest-800: #2f4732;
+  --color-forest-900: #22352a;
 
-  --color-sage-50: #f0f5ee;
-  --color-sage-100: #dfe9db;
-  --color-sage-200: #c2d6bc;
-  --color-sage-500: #5e8562;
-  --color-sage-600: #4a6e4e;
-  --color-sage-700: #3a573d;
+  /* accent (was honey gold): fresh herb green */
+  --color-honey-50: #f2f6ea;
+  --color-honey-100: #e4edd3;
+  --color-honey-200: #cfdfb3;
+  --color-honey-300: #d4e5b8;
+  --color-honey-400: #a9c47f;
+  --color-honey-500: #8aab5f;
+  --color-honey-600: #5f8240;
+  --color-honey-700: #4b6a31;
 
-  --shadow-soft: 0 1px 2px rgb(90 60 20 / 0.04), 0 12px 32px -14px rgb(90 60 20 / 0.22);
-  --shadow-lift: 0 2px 4px rgb(90 60 20 / 0.05), 0 22px 44px -18px rgb(90 60 20 / 0.32);
-  --shadow-inset: inset 0 2px 4px rgb(90 60 20 / 0.06);
+  --color-sage-50: #eef4ec;
+  --color-sage-100: #dce8d8;
+  --color-sage-200: #bfd5b9;
+  --color-sage-500: #5b8460;
+  --color-sage-600: #476d4c;
+  --color-sage-700: #37563b;
+
+  --shadow-soft: 0 1px 2px rgb(30 50 30 / 0.05), 0 2px 8px -4px rgb(30 50 30 / 0.10);
+  --shadow-lift: 0 2px 4px rgb(30 50 30 / 0.06), 0 10px 24px -12px rgb(30 50 30 / 0.22);
+  --shadow-inset: inset 0 2px 4px rgb(30 50 30 / 0.06);
 }
 
 @layer base {
@@ -45,29 +58,29 @@
     @apply bg-cream-100 font-sans text-ink-900 antialiased;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply font-display font-bold tracking-tight;
     font-optical-sizing: auto;
   }
   ::selection {
     @apply bg-honey-200;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-honey-500;
+    @apply outline-2 outline-offset-2 outline-forest-500;
   }
 }
 
 @layer components {
   .card {
-    @apply rounded-3xl border border-cream-200 bg-cream-50 shadow-soft;
+    @apply rounded-xl border border-cream-300/70 bg-cream-50 shadow-soft;
   }
   .input {
-    @apply w-full rounded-2xl border border-cream-300 bg-cream-50 px-4 py-3 text-ink-900 shadow-inset outline-none transition placeholder:text-ink-400 focus:border-honey-400 focus:ring-4 focus:ring-honey-100;
+    @apply w-full rounded-lg border border-cream-300 bg-cream-50 px-4 py-3 text-ink-900 shadow-inset outline-none transition placeholder:text-ink-400 focus:border-forest-400 focus:ring-4 focus:ring-forest-100;
   }
   .label {
     @apply mb-1.5 block text-sm font-medium text-ink-700;
   }
   .eyebrow {
-    @apply text-xs font-semibold uppercase tracking-[0.14em] text-honey-600;
+    @apply text-xs font-semibold uppercase tracking-[0.14em] text-forest-600;
   }
 }
 

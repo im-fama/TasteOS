@@ -214,6 +214,10 @@ def test_tagger_no_false_meat(ingredient):
         ("Greek Style Roasted Chicken Legs Potatoes", "main-dish", [], "chicken"),
         ("Chocolate Chip Cheesecake", "desserts", ["vegetarian"], "cheesecake"),
         ("Iced Tea Cake", "desserts", ["vegetarian"], "cake"),  # a cake, not a drink
+        ("Lemon Blueberry Muffins", "breads", ["vegetarian"], "muffin"),
+        ("Grandpa's Favorite Corn Fritters", "breakfast", ["vegetarian"], "fritter"),
+        ("Maple Glazed Carrots", None, ["vegan"], "carrot"),
+        ("Grilled Chicken Breasts in Raspberry Vinegar Marinade", None, [], "chicken"),
     ],
 )
 def test_representative_photo_matches_dish_type(name, course, diets, rule_word):
@@ -227,16 +231,34 @@ def test_representative_photo_never_shows_meat_for_vegetarians():
     from tasteos_api.photos import RULES, representative_photo
 
     meat_urls = {u for r in RULES if r.meat for u in r.urls}
-    for name in ["Vegetarian Lasagna", "Veggie Tacos", "Tofu Stir Fry", "Bean Burgers"]:
+    for name in ["Vegetarian Lasagna", "Veggie Tacos", "Tofu Stir Fry", "Bean Burgers", "Gumbo"]:
         assert representative_photo(name, "main-dish", ["vegetarian"]) not in meat_urls
 
 
-def test_representative_photo_skips_sauces_and_unknowns():
-    from tasteos_api.photos import representative_photo
+def test_representative_photo_shows_sauces_as_sauces():
+    from tasteos_api.photos import CONDIMENT_RULES, RULES, representative_photo
 
-    assert representative_photo("Hot Dog Chili Sauce", "sauces", []) is None
-    assert representative_photo("Blueberry Cherry Jam", None, ["vegan"]) is None
-    assert representative_photo("Turkish Delight", "desserts", ["vegan"]) is None
+    chili = next(r for r in RULES if r.pattern.fullmatch("chili"))
+    photo = representative_photo("Hot Dog Chili Sauce", "sauces", [])
+    assert photo not in chili.urls  # a chili *sauce* is not a bowl of chili
+    assert photo in {u for r in CONDIMENT_RULES for u in r.urls}
+    jam = next(r for r in CONDIMENT_RULES if r.pattern.fullmatch("jam"))
+    assert representative_photo("Blueberry Cherry Jam", None, ["vegan"]) in jam.urls
+
+
+def test_representative_photo_falls_back_to_a_meat_free_course_photo():
+    from tasteos_api.photos import COURSE_FALLBACK, RULES, representative_photo
+
+    photo = representative_photo("Your Choice Dessert", "desserts", ["vegan"])
+    assert photo in COURSE_FALLBACK["desserts"]
+    assert representative_photo("Glut", None, []) is not None  # no course, no match: still a photo
+    meat_urls = {u for r in RULES if r.meat for u in r.urls}
+    assert not meat_urls & {u for urls in COURSE_FALLBACK.values() for u in urls}
+
+
+def test_every_sample_recipe_gets_a_photo():
+    recipes = Catalog.load(DEFAULT_CATALOG).all()
+    assert recipes and all(r["image_url"] for r in recipes)
 
 
 def test_catalog_marks_representative_photos():

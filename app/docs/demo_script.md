@@ -31,11 +31,11 @@ is 15 minutes with about a minute of slack.
 ## Section 3: live app (D, 3 minutes)
 
 1. **Landing page** (10 s). "TasteOS recommends recipes for your taste, your diet and what's
-   in your kitchen." Scroll once to show the numbers band (live recipe count).
-2. **Sign up a new vegan user** (60 s). *Get started* → name, email, password → onboarding:
+   in your kitchen." Scroll once to show the real popular dishes and the "Every pick comes with a reason" example.
+2. **Sign up a new vegan user** (60 s). *Create a free account* → name, email, password → onboarding:
    tick **Vegan**, allergy **Tree nut**, cuisines **Indian** and **Thai** → pantry: add
    *chickpeas, coconut milk, spinach, rice, onion, garlic* → *Start cooking*.
-   - Shortcut if time is short: *Try a demo* → **Vera** (same profile, already set up).
+   - Shortcut if time is short: *Try a demo account* → **Vera** (same profile, already set up).
 3. **Personalised feed** (45 s). Point at the top pick and its reasons: "Matches 4 of 7
    ingredients in your pantry", "Fits your vegan diet", "You like Indian food".
    Skip one recipe with ✕ ("that's feedback too"), heart another.

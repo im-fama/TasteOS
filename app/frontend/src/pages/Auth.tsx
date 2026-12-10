@@ -23,7 +23,7 @@ function AuthShell({ title, subtitle, children, photo, quote }: { title: string;
         <p className="text-center text-xs text-ink-400">© TasteOS · Your data stays in your account.</p>
       </div>
       <div className="relative hidden p-4 lg:block">
-        <div className="relative h-full overflow-hidden rounded-[2rem]">
+        <div className="relative h-full overflow-hidden rounded-xl">
           {failed ? (
             <div className="h-full bg-gradient-to-br from-honey-200 via-cream-200 to-sage-200" />
           ) : (
@@ -74,7 +74,7 @@ function strength(pw: string): { label: string; pct: number; tone: string } {
   if (/\d/.test(pw)) s++
   if (/[^A-Za-z0-9]/.test(pw)) s++
   if (pw.length < 8) return { label: 'Too short', pct: 15, tone: 'bg-red-400' }
-  if (s <= 2) return { label: 'Okay', pct: 45, tone: 'bg-honey-400' }
+  if (s <= 2) return { label: 'Okay', pct: 45, tone: 'bg-amber-400' }
   if (s <= 3) return { label: 'Good', pct: 70, tone: 'bg-sage-500' }
   return { label: 'Strong', pct: 100, tone: 'bg-sage-600' }
 }
@@ -94,8 +94,8 @@ function DemoRow() {
         {personas.map((p) => (
           <button key={p.id} data-testid={`persona-${p.username}`}
             onClick={async () => { signIn(await api.demo(p.username)); nav('/home') }}
-            className="flex flex-col items-center gap-1.5 rounded-2xl border border-cream-300 bg-cream-50 px-2 py-3 text-sm font-semibold transition hover:border-honey-300 hover:shadow-soft">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ink-900 font-display text-honey-300">{p.display_name[0]}</span>
+            className="flex flex-col items-center gap-1.5 rounded-lg border border-cream-300 bg-cream-50 px-2 py-3 text-sm font-semibold transition hover:border-honey-300 hover:shadow-soft">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-forest-600 font-display text-honey-300">{p.display_name[0]}</span>
             {p.display_name}
           </button>
         ))}

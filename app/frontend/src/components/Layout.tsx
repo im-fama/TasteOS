@@ -39,11 +39,11 @@ export default function Layout() {
       </main>
 
       <nav aria-label="Tabs"
-        className="fixed inset-x-4 bottom-4 z-30 flex justify-around rounded-[2rem] border border-cream-200 bg-cream-50/95 px-2 py-2 shadow-lift backdrop-blur md:hidden">
+        className="fixed inset-x-4 bottom-4 z-30 flex justify-around rounded-xl border border-cream-200 bg-cream-50/95 px-2 py-2 shadow-lift backdrop-blur md:hidden">
         {[...NAV.filter((n) => n.to !== '/pantry'), { to: '/profile', label: 'Profile', icon: User }].map(({ to, label, icon: Icon }) => (
           <NavLink key={to} to={to}
             className={({ isActive }) =>
-              `flex w-16 flex-col items-center gap-0.5 rounded-3xl py-2 text-[11px] font-semibold transition ${
+              `flex w-16 flex-col items-center gap-0.5 rounded-xl py-2 text-[11px] font-semibold transition ${
                 isActive ? 'bg-honey-300 text-ink-900 shadow-soft' : 'text-ink-500'
               }`}>
             <Icon className="h-5 w-5" strokeWidth={1.75} />
@@ -74,11 +74,11 @@ function UserMenu() {
     <div ref={ref} className="relative ml-auto">
       <button onClick={() => setOpen((o) => !o)} aria-haspopup="menu" aria-expanded={open} data-testid="user-menu"
         className="flex items-center gap-2.5 rounded-full border border-cream-200 bg-cream-50 py-1 pl-1 pr-3 shadow-soft transition hover:border-honey-300">
-        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-ink-900 font-display text-sm text-honey-300">{initial}</span>
+        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-forest-600 font-display text-sm text-honey-300">{initial}</span>
         <span className="hidden text-sm font-semibold sm:inline" data-testid="current-user">{user.display_name}</span>
       </button>
       {open && (
-        <div role="menu" className="animate-fade-up absolute right-0 mt-2 w-60 rounded-2xl border border-cream-200 bg-cream-50 p-2 shadow-lift">
+        <div role="menu" className="animate-fade-up absolute right-0 mt-2 w-60 rounded-lg border border-cream-200 bg-cream-50 p-2 shadow-lift">
           <div className="px-3 py-2">
             <p className="font-semibold">{user.display_name}</p>
             <p className="truncate text-xs text-ink-500">{user.email ?? 'Demo account'}</p>

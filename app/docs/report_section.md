@@ -64,6 +64,6 @@ as MLflow, Prometheus and Grafana on EC2. The web container serves the built Rea
 nginx and proxies `/api` to the API.
 
 *Limitations.* data-v1 has no ingredient quantities or photos, so recipe pages list ingredient
-names, and photos are representative pictures matched by dish type (labelled as such; about
-75% of recipes get one, the rest a designed cover). Recommendation and search scan the catalogue in memory, which
+names, and photos are representative pictures matched by dish type (labelled as such: a photo of the dish type, a
+sauce or spread photo, or a meat-free photo for the course, so every recipe has one). Recommendation and search scan the catalogue in memory, which
 is fast enough at 49k recipes (about 85 ms per feed) but would need an index beyond that.

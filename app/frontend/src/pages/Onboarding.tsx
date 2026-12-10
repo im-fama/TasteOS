@@ -45,7 +45,7 @@ export default function Onboarding() {
           {STEPS.map((s, i) => (
             <li key={s} className="flex flex-1 items-center gap-3">
               <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-semibold transition ${
-                i < step ? 'bg-sage-500 text-cream-50' : i === step ? 'bg-ink-900 text-honey-300' : 'bg-cream-200 text-ink-500'}`}>
+                i < step ? 'bg-sage-500 text-cream-50' : i === step ? 'bg-forest-600 text-honey-300' : 'bg-cream-200 text-ink-500'}`}>
                 {i < step ? <Check className="h-4 w-4" /> : i + 1}
               </span>
               <span className={`text-sm font-semibold ${i === step ? 'text-ink-900' : 'text-ink-400'}`}>{s}</span>
