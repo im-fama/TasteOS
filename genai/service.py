@@ -25,7 +25,7 @@ from .substitutions import VERSION as SUBSTITUTION_VERSION
 from .substitutions import find_swap
 
 VERSION = f"gemini-prompt-v1+{SUBSTITUTION_VERSION}"
-DEFAULT_MODEL = "gemini-2.5-flash"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_ATTEMPTS = 2
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "modifier-v1.txt"
 PROMPT_TEXT = PROMPT_PATH.read_text(encoding="utf-8")
