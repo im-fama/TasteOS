@@ -5,6 +5,7 @@ from pathlib import Path
 
 import joblib
 import mlflow
+import pandas as pd
 import yaml
 
 from models.src.collaborative import CollaborativeRecommender
@@ -39,6 +40,25 @@ def train_pipeline(config_path):
     train, validation, test = chronological_split(
         positive, config["data"]["minimum_positive_interactions"]
     )
+
+    feedback_path = Path("data/processed/feedback_interactions.parquet")
+
+    feedback_rows_added = 0
+
+    if feedback_path.exists():
+
+        feedback = pd.read_parquet(feedback_path)
+
+        feedback_positives = feedback[
+            feedback["rating"] >= config["data"]["positive_rating_threshold"]
+        ].copy()
+
+        feedback_rows_added = len(feedback_positives)
+
+        train = pd.concat([train, feedback_positives], ignore_index=True)
+    else:
+        print("WARNING: Feedback file not found. " "Training on historical interactions only.")
+    print(f"Positive feedback added to training: " f"{feedback_rows_added}")
 
     with mlflow.start_run(run_name="tasteos-automated-training") as run:
 
@@ -87,6 +107,7 @@ def train_pipeline(config_path):
             "candidate_directory": str(output_dir),
             "recipes": len(recipes),
             "training_interactions": len(train),
+            "feedback_training_interactions": feedback_rows_added,
             "validation_interactions": len(validation),
             "test_interactions": len(test),
             "models": list(models.keys()),
@@ -104,7 +125,7 @@ def train_pipeline(config_path):
                 "positive_threshold": config["data"]["positive_rating_threshold"],
                 "minimum_interactions": config["data"]["minimum_positive_interactions"],
                 "training_interactions": len(train),
-                "data_version": "data-v1",
+                "feedback_training_interactions": feedback_rows_added,
             }
         )
 
