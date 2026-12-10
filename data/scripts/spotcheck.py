@@ -111,11 +111,6 @@ def score(
         "# Diet tagger spot-check",
         "",
         (
-            "> **Branch rule:** do not merge into `main` until the last day. Push all"
-            " code to `hafsa/data`."
-        ),
-        "",
-        (
             f"{res['rows']} recipes checked by hand (stratified: about 50% Food.com,"
             " 30% Indian Food, 20% TheMealDB)."
         ),

@@ -1,7 +1,5 @@
 # TasteOS feedback format (feedback-v1)
 
-> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
-
 Owner: A (Data & Pipeline). Producer: D (feedback export job). Consumer: A's `tasteos_data.feedback` stage.
 Generated from `data/tasteos_data/feedback.py`, do not edit by hand.
 

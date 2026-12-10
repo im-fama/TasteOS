@@ -3,11 +3,11 @@
   "val_start": "2012-01-23",
   "test_start": "2014-07-30",
   "rows": {
-    "train": 628791,
+    "train": 628822,
     "val": 78688,
     "test": 78636
   },
-  "feedback_rows_in_train": 0,
+  "feedback_rows_in_train": 31,
   "rated_share": {
     "train": 0.966,
     "val": 0.904,

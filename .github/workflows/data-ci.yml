@@ -1,5 +1,4 @@
 # Data slice CI (owner: A). Runs A's tests on every push to hafsa/data and on PRs that touch data/.
-# Branch rule: do not merge into main until the last day; all data work is pushed to hafsa/data.
 name: data-ci
 on:
   push:

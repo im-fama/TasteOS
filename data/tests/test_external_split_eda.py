@@ -294,6 +294,6 @@ def test_eda_writes_figures_and_summary(processed, ext_dir, tmp_path, params):
     out = tmp_path / "r" / "eda"
     assert len(S["figures"]) >= 11 and all((out / f).exists() for f in S["figures"])
     md = (out / "EDA.md").read_text(encoding="utf-8")
-    assert "Branch rule" in md and "How sparse are ratings?" in md
+    assert "Branch rule" not in md and "How sparse are ratings?" in md
     assert S["cuisines"]["recipes_by_source"]["Indian Food"] == 5
     assert S["ingredients"]["unique_after_normalisation"] <= S["ingredients"]["unique_raw_strings"]

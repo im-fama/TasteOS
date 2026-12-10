@@ -1,7 +1,5 @@
 # TasteOS processed data schema (data-v2)
 
-> **Branch rule:** do not merge into `main` until the last day. Push all code to `hafsa/data`.
-
 Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`, do not edit by hand.
 Any change to this file needs a PR reviewed by B and C, and a new data tag (data-v2, ...).
 

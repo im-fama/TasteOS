@@ -231,11 +231,6 @@ def to_markdown() -> str:
         f"# TasteOS processed data schema ({SCHEMA_VERSION})",
         "",
         (
-            "> **Branch rule:** do not merge into `main` until the last day. Push all"
-            " code to `hafsa/data`."
-        ),
-        "",
-        (
             "Owner: A (Data & Pipeline). Generated from `data/tasteos_data/schema.py`,"
             " do not edit by hand."
         ),
