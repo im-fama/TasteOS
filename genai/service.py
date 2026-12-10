@@ -32,15 +32,18 @@ PROMPT_TEXT = PROMPT_PATH.read_text(encoding="utf-8")
 PROMPT_VERSION = "modifier-v1"
 PROMPT_HASH = hashlib.sha256(PROMPT_TEXT.encode("utf-8")).hexdigest()
 
+_DIET_TAGGER_NAMES = {
+    "vegan": "vegan",
+    "vegetarian": "vegetarian",
+    "pescatarian": "pescatarian",
+    "gluten-free": "gluten_free",
+    "dairy-free": "dairy_free",
+    "egg-free": "egg_free",
+    "nut-free": "nut_free",
+    "halal": "halal",
+}
 DIET_CATEGORIES = {
-    "vegan": {"meat", "fish", "dairy", "egg", "honey"},
-    "vegetarian": {"meat", "fish"},
-    "pescatarian": {"meat"},
-    "gluten-free": {"gluten"},
-    "dairy-free": {"dairy"},
-    "egg-free": {"egg"},
-    "nut-free": {"nuts"},
-    "halal": {"meat", "alcohol"},
+    diet: TAGGER_DIETS[tagger_diet] for diet, tagger_diet in _DIET_TAGGER_NAMES.items()
 }
 
 ALLERGEN_CATEGORIES = {
@@ -144,7 +147,7 @@ def _diet_tags(ingredients: list[str]) -> list[str]:
         tags.append("egg-free")
     if flags["is_nut_free"]:
         tags.append("nut-free")
-    if not ({"meat", "alcohol"} & set().union(*(tag_ingredient(i) for i in ingredients))):
+    if flags["is_halal"]:
         tags.append("halal")
     return tags
 
@@ -286,28 +289,12 @@ def _guardrail(
     }
 
     for diet in diets:
-        tagger_diet = {
-            "vegan": "vegan",
-            "vegetarian": "vegetarian",
-            "pescatarian": "pescatarian",
-            "gluten-free": "gluten_free",
-            "dairy-free": "dairy_free",
-            "egg-free": "egg_free",
-            "nut-free": "nut_free",
-        }.get(diet)
+        tagger_diet = _DIET_TAGGER_NAMES.get(diet)
         if tagger_diet in TAGGER_DIETS:
             violations.extend(
                 f"{ingredient}: contains forbidden category {category}"
                 for ingredient, category in find_violations(ingredients, tagger_diet)
             )
-        elif diet == "halal":
-            for ingredient in ingredients:
-                categories = tag_ingredient(ingredient)
-                if {"meat", "alcohol"} & categories:
-                    violations.append(
-                        f"{ingredient}: contains forbidden halal category "
-                        f"{', '.join(sorted(categories & {'meat', 'alcohol'}))}"
-                    )
 
     all_categories: set[str] = set()
     for ingredient in ingredients:
