@@ -63,10 +63,10 @@ def train_pipeline(config_path):
             ignore_index=True
         )
     else:
-    print(
-        "WARNING: Feedback file not found. "
-        "Training on historical interactions only."
-    )
+        print(
+            "WARNING: Feedback file not found. "
+            "Training on historical interactions only."
+        )
     print(
         f"Positive feedback added to training: "
         f"{feedback_rows_added}"
