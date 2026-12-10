@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # Demo helper: one action per call, run on the server. Used by the "Demo actions" workflow.
 set -u
 cd "$HOME/TasteOS" || exit 1
