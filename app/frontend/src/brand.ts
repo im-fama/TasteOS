@@ -9,9 +9,9 @@ export interface Showcase {
 
 export const SHOWCASE = {
   hero: {
-    name: 'Chickpea Spinach Curry',
-    minutes: 30,
-    image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Chana_masala.jpg/960px-Chana_masala.jpg',
+    name: 'Spicy Arrabbiata Penne',
+    minutes: 25,
+    image: 'https://www.themealdb.com/images/media/meals/ustsqw1468250014.jpg',
   },
   login: { name: 'Shakshuka', minutes: 25, image: 'https://www.themealdb.com/images/media/meals/g373701551450225.jpg' },
   signup: { name: 'Classic Hummus', minutes: 15, image: 'https://www.themealdb.com/images/media/meals/gpon5u1763801180.jpg' },

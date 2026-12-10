@@ -111,14 +111,14 @@ export default function Landing() {
               </span>
             </div>
             <div className="px-2 pb-2 pt-5">
-              <p className="eyebrow">Indian · Main</p>
+              <p className="eyebrow">Italian · Main</p>
               <h3 className="mt-1 text-2xl font-semibold">{SHOWCASE.hero.name}</h3>
               <p className="mt-2 flex items-center gap-3 text-sm text-ink-500">
                 <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{SHOWCASE.hero.minutes} min</span>
                 <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-honey-400 text-honey-400" />4.8</span>
               </p>
               <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
-                {['Matches 6 of 7 ingredients in your pantry', 'Fits your vegan diet', 'You like Indian food'].map((r) => (
+                {['Matches 6 of 7 ingredients in your pantry', 'Fits your vegetarian diet', 'You like Italian food'].map((r) => (
                   <li key={r} className="flex items-center gap-2"><Check className="h-4 w-4 text-sage-600" />{r}</li>
                 ))}
               </ul>
@@ -129,7 +129,7 @@ export default function Landing() {
             </div>
             <div className="absolute -right-8 top-[42%] hidden max-w-[13rem] rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
               <p className="flex items-center gap-2 text-sm font-semibold"><WandSparkles className="h-4 w-4 text-honey-600" /> Made gluten-free</p>
-              <p className="mt-1 text-xs text-ink-500"><span className="line-through">soy sauce</span> → tamari · safety check passed</p>
+              <p className="mt-1 text-xs text-ink-500"><span className="line-through">penne</span> → gluten-free penne · safety check passed</p>
             </div>
           </div>
         </div>
