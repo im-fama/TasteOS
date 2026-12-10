@@ -6,9 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-SPEC = importlib.util.spec_from_file_location(
-    "retrain", Path(__file__).parents[1] / "retrain.py"
-)
+SPEC = importlib.util.spec_from_file_location("retrain", Path(__file__).parents[1] / "retrain.py")
 retrain = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(retrain)
 
