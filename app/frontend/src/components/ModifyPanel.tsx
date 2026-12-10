@@ -1,4 +1,4 @@
-import { ArrowRight, ShieldAlert, ShieldCheck, WandSparkles } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { api } from '../api'
 import { useSession } from '../session'
@@ -39,8 +39,8 @@ export default function ModifyPanel({
   return (
     <section className="card overflow-hidden" data-testid="modify-panel">
       <div className="bg-gradient-to-br from-honey-100 to-cream-50 p-6 pb-5">
-        <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-ink-900 text-honey-300">
-          <WandSparkles className="h-5 w-5" />
+        <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-600 text-honey-300">
+          <ArrowLeftRight className="h-5 w-5" />
         </span>
         <h2 className="mt-3 text-xl font-semibold">Make it work for me</h2>
         <p className="mt-1 text-sm text-ink-500">Adapt this recipe for a diet or an allergy, or swap what you don't have.</p>
@@ -57,7 +57,7 @@ export default function ModifyPanel({
             <ChipGroup options={meta.allergens} value={allergies} onChange={setAllergies} testId="modify-allergies" />
           </div>
           {missing.length > 0 && (
-            <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-cream-300 bg-cream-100 p-3 text-sm">
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-cream-300 bg-cream-100 p-3 text-sm">
               <input type="checkbox" checked={swapMissing} onChange={(e) => setSwapMissing(e.target.checked)} className="mt-0.5 h-4 w-4 accent-honey-500" />
               <span>
                 <span className="font-semibold">Swap what I don't have</span>
@@ -85,12 +85,12 @@ function ModifyResult({ r }: { r: ModifyResponse }) {
   return (
     <div className="animate-fade-up space-y-4 border-t border-cream-200 bg-cream-100/60 p-6" data-testid="modify-result">
       {r.guardrail.passed ? (
-        <div className="flex items-center gap-3 rounded-2xl bg-sage-50 p-3 text-sage-700" data-testid="guardrail-pass">
+        <div className="flex items-center gap-3 rounded-lg bg-sage-50 p-3 text-sage-700" data-testid="guardrail-pass">
           <ShieldCheck className="h-5 w-5" />
           <div><p className="text-sm font-semibold">Safety check passed</p><p className="text-xs">Re-checked for your diet and allergens</p></div>
         </div>
       ) : (
-        <div className="flex items-start gap-3 rounded-2xl bg-red-50 p-3 text-red-700" data-testid="guardrail-fail">
+        <div className="flex items-start gap-3 rounded-lg bg-red-50 p-3 text-red-700" data-testid="guardrail-fail">
           <ShieldAlert className="mt-0.5 h-5 w-5" />
           <div><p className="text-sm font-semibold">Don't use this version</p><p className="text-xs">{r.guardrail.violations.join('; ')}</p></div>
         </div>
@@ -103,7 +103,7 @@ function ModifyResult({ r }: { r: ModifyResponse }) {
         ) : (
           <ul className="space-y-2" data-testid="diff">
             {changes.map((d, i) => (
-              <li key={i} className="rounded-2xl bg-cream-50 p-3 text-sm shadow-soft">
+              <li key={i} className="rounded-lg bg-cream-50 p-3 text-sm shadow-soft">
                 <div className="flex flex-wrap items-center gap-2">
                   {d.original && <span className="rounded-lg bg-red-50 px-2 py-0.5 text-red-700 line-through decoration-red-300">{d.original}</span>}
                   {d.action === 'replace' && <ArrowRight className="h-3.5 w-3.5 text-ink-400" />}

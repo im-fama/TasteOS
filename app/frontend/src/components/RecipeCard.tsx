@@ -1,4 +1,4 @@
-import { Check, ShoppingBasket, WandSparkles, X } from 'lucide-react'
+import { ArrowLeftRight, Check, ShoppingBasket, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Profile, RecipeSummary, RecommendationItem } from '../types'
 import { HeartButton, pretty, RecipeImage, RecipeMeta, Tag } from './ui'
@@ -65,7 +65,7 @@ export function RecipeTile({ recipe, profile }: { recipe: RecipeSummary; profile
         <RecipeMeta recipe={recipe} className="mt-1.5" />
         <div className="mt-3 flex flex-wrap gap-1.5">
           {conflicts.length > 0 ? (
-            <Tag tone="honey"><WandSparkles className="h-3.5 w-3.5" /> {conflicts[0]}</Tag>
+            <Tag tone="honey"><ArrowLeftRight className="h-3.5 w-3.5" /> {conflicts[0]}</Tag>
           ) : (
             recipe.diet_tags.slice(0, 3).map((t) => <Tag key={t} tone="sage"><Check className="h-3 w-3" />{pretty(t)}</Tag>)
           )}

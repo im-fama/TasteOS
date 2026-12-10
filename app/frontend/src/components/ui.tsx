@@ -28,8 +28,9 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 
 export function Logo({ className = '', to = '/' }: { className?: string; to?: string }) {
   return (
-    <Link to={to} aria-label="TasteOS home" className={cx('font-display text-2xl font-semibold tracking-tight text-ink-900', className)}>
-      Taste<span className="text-honey-500">OS</span>
+    <Link to={to} aria-label="TasteOS home"
+      className={cx('inline-flex items-center font-display text-xl font-bold tracking-tight text-ink-900', className)}>
+      TasteOS
     </Link>
   )
 }
@@ -41,7 +42,7 @@ const COVER_TONES = [
   'bg-honey-100 text-honey-700',
   'bg-sage-100 text-sage-700',
   'bg-cream-200 text-ink-700',
-  'bg-ink-900 text-honey-300',
+  'bg-forest-600 text-honey-300',
   'bg-sage-600 text-cream-50',
   'bg-honey-300 text-ink-900',
 ]
@@ -109,7 +110,7 @@ function RecipeCover({ recipe, size, className, rounded }: {
           <span className="flex items-start justify-between">
             {kicker ? <span className="text-xs font-semibold uppercase tracking-[0.2em] opacity-80">{kicker}</span> : <span />}
           </span>
-          <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-current/15 backdrop-blur-sm">
+          <span className="flex h-16 w-16 items-center justify-center rounded-lg bg-white/15 ring-1 ring-current/15 backdrop-blur-sm">
             <Icon className="h-8 w-8" strokeWidth={1.4} />
           </span>
         </span>
@@ -120,7 +121,7 @@ function RecipeCover({ recipe, size, className, rounded }: {
 
 /** Recipe photo with a designed cover when the catalogue has no image. */
 export function RecipeImage({
-  recipe, size = 'medium', className = '', rounded = 'rounded-2xl',
+  recipe, size = 'medium', className = '', rounded = 'rounded-lg',
 }: {
   recipe: CoverRecipe
   size?: 'small' | 'medium' | 'full'
@@ -154,7 +155,7 @@ export function RecipeMeta({ recipe, className = '' }: { recipe: RecipeSummary; 
         <>
           <span className="text-cream-400">•</span>
           <span className="inline-flex items-center gap-1">
-            <Star className="h-4 w-4 fill-honey-400 text-honey-400" />{recipe.avg_rating.toFixed(1)}
+            <Star className="h-4 w-4 fill-amber-400 text-amber-400" />{recipe.avg_rating.toFixed(1)}
           </span>
         </>
       )}
@@ -185,8 +186,8 @@ export function Button({
   children, variant = 'primary', size = 'md', className = '', loading = false, ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: 'sm' | 'md' | 'lg'; loading?: boolean }) {
   const styles: Record<BtnVariant, string> = {
-    primary: 'bg-honey-400 text-ink-900 hover:bg-honey-300 shadow-soft',
-    dark: 'bg-ink-900 text-cream-50 hover:bg-ink-700',
+    primary: 'bg-forest-600 text-cream-50 hover:bg-forest-700',
+    dark: 'bg-forest-600 text-cream-50 hover:bg-forest-700',
     secondary: 'border border-cream-300 bg-cream-50 text-ink-900 hover:bg-cream-200',
     ghost: 'text-ink-700 hover:bg-cream-200',
   }
@@ -194,7 +195,7 @@ export function Button({
   return (
     <button
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-full font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-lg font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50',
         styles[variant], sizes[size], className,
       )}
       disabled={loading || props.disabled}
@@ -272,7 +273,7 @@ export function TagInput({
 
   return (
     <div className="relative" data-testid={testId}>
-      <div className="flex flex-wrap gap-2 rounded-2xl border border-cream-300 bg-cream-50 p-2.5 shadow-inset transition focus-within:border-honey-400 focus-within:ring-4 focus-within:ring-honey-100">
+      <div className="flex flex-wrap gap-2 rounded-lg border border-cream-300 bg-cream-50 p-2.5 shadow-inset transition focus-within:border-honey-400 focus-within:ring-4 focus-within:ring-honey-100">
         {value.map((v) => (
           <span key={v} className="flex items-center gap-1 rounded-full bg-sage-100 py-1 pl-3 pr-1.5 text-sm font-medium text-sage-700">
             {v}
@@ -293,7 +294,7 @@ export function TagInput({
         />
       </div>
       {open && suggestions.length > 0 && (
-        <ul className="absolute z-30 mt-2 max-h-64 w-full overflow-auto rounded-2xl border border-cream-200 bg-cream-50 p-1.5 shadow-lift">
+        <ul className="absolute z-30 mt-2 max-h-64 w-full overflow-auto rounded-lg border border-cream-200 bg-cream-50 p-1.5 shadow-lift">
           {suggestions.map((s) => (
             <li key={s}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => add(s)}
@@ -314,7 +315,7 @@ export function Stars({ value, onRate }: { value: number; onRate?: (n: number) =
         <button key={n} type="button" disabled={!onRate} aria-label={`${n} star${n > 1 ? 's' : ''}`}
           onMouseEnter={() => onRate && setHover(n)} onClick={() => onRate?.(n)}
           className="transition active:scale-90">
-          <Star className={cx('h-8 w-8', (hover || value) >= n ? 'fill-honey-400 text-honey-400' : 'text-cream-300')} strokeWidth={1.5} />
+          <Star className={cx('h-8 w-8', (hover || value) >= n ? 'fill-amber-400 text-amber-400' : 'text-cream-300')} strokeWidth={1.5} />
         </button>
       ))}
     </div>
@@ -334,7 +335,7 @@ export function Spinner({ label = 'Loading…' }: { label?: string }) {
 
 export function ErrorBox({ error, onRetry }: { error: string; onRetry?: () => void }) {
   return (
-    <div className="flex gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
+    <div className="flex gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-red-800" role="alert">
       <CircleAlert className="mt-0.5 h-5 w-5 shrink-0" />
       <div>
         <p className="font-semibold">Something went wrong</p>
@@ -363,7 +364,7 @@ export function Toast({ message, onDone }: { message: string | null; onDone: () 
   }, [message, onDone])
   if (!message) return null
   return (
-    <div role="status" className="animate-fade-up fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink-900 px-5 py-3 text-sm font-medium text-cream-50 shadow-lift md:bottom-8">
+    <div role="status" className="animate-fade-up fixed bottom-28 left-1/2 z-50 -translate-x-1/2 rounded-lg bg-forest-600 px-5 py-3 text-sm font-medium text-cream-50 shadow-lift md:bottom-8">
       {message}
     </div>
   )

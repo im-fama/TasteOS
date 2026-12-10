@@ -92,7 +92,7 @@ export default function RecipePage() {
       {/* hero */}
       <section className="mt-4 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-center">
         <div className="relative">
-          <RecipeImage recipe={recipe} size="full" className="aspect-[4/3] w-full shadow-lift" rounded="rounded-[2rem]" />
+          <RecipeImage recipe={recipe} size="full" className="aspect-[4/3] w-full shadow-lift" rounded="rounded-xl" />
           <HeartButton recipeId={recipe.recipe_id} className="absolute right-4 top-4 h-12 w-12" />
           {recipe.image_representative && (
             <span data-testid="photo-note" title="Our recipe data has no photos, so this shows a similar dish."
@@ -115,7 +115,7 @@ export default function RecipePage() {
             {showing.allergens.map((a) => <Tag key={a} tone="honey">Contains {a}</Tag>)}
           </div>
           {conflicts.length > 0 && (
-            <p className="mt-4 flex items-start gap-2 rounded-2xl bg-honey-50 p-3 text-sm text-honey-700">
+            <p className="mt-4 flex items-start gap-2 rounded-lg bg-honey-50 p-3 text-sm text-honey-700">
               <CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />
               This version is {conflicts.join(' and ')}. Use “Make it work for me” to adapt it.
             </p>
@@ -128,7 +128,7 @@ export default function RecipePage() {
         <div className="mt-10 inline-flex rounded-full border border-cream-200 bg-cream-50 p-1 shadow-soft" role="tablist">
           {(['original', 'modified'] as const).map((v) => (
             <button key={v} role="tab" aria-selected={view === v} onClick={() => setView(v)} data-testid={`view-${v}`}
-              className={`rounded-full px-5 py-2 text-sm font-semibold transition ${view === v ? 'bg-ink-900 text-cream-50' : 'text-ink-500 hover:text-ink-900'}`}>
+              className={`rounded-full px-5 py-2 text-sm font-semibold transition ${view === v ? 'bg-forest-600 text-cream-50' : 'text-ink-500 hover:text-ink-900'}`}>
               {v === 'original' ? 'Original' : 'Your version'}
             </button>
           ))}
@@ -165,7 +165,7 @@ export default function RecipePage() {
               {showing.steps.map((s, i) => (
                 <li key={i}>
                   <button onClick={() => setDone((d) => { const n = new Set(d); if (n.has(i)) n.delete(i); else n.add(i); return n })}
-                    className={`flex w-full gap-4 rounded-2xl p-4 text-left transition ${done.has(i) ? 'bg-cream-200/60 text-ink-400' : 'bg-cream-50 hover:bg-cream-50/60 shadow-soft'}`}>
+                    className={`flex w-full gap-4 rounded-lg p-4 text-left transition ${done.has(i) ? 'bg-cream-200/60 text-ink-400' : 'bg-cream-50 hover:bg-cream-50/60 shadow-soft'}`}>
                     <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full font-display text-sm font-semibold ${done.has(i) ? 'bg-sage-500 text-cream-50' : 'bg-honey-100 text-honey-700'}`}>
                       {done.has(i) ? <Check className="h-4 w-4" /> : i + 1}
                     </span>
@@ -197,7 +197,7 @@ export default function RecipePage() {
 
 function Stat({ icon, label, value }: { icon: React.ReactNode; label: string; value: string }) {
   return (
-    <div className="rounded-2xl border border-cream-200 bg-cream-50 p-3 text-center shadow-soft">
+    <div className="rounded-lg border border-cream-200 bg-cream-50 p-3 text-center shadow-soft">
       <span className="mx-auto flex h-9 w-9 items-center justify-center rounded-full bg-honey-100 text-honey-700">{icon}</span>
       <p className="mt-2 text-xs text-ink-500">{label}</p>
       <p className="font-semibold">{value}</p>

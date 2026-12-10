@@ -102,7 +102,7 @@ export default function Explore() {
           <button type="button" aria-label="Clear search" onClick={() => { setText(''); update({ q: '' }) }}
             className="rounded-full p-2 text-ink-400 hover:bg-cream-200"><X className="h-4 w-4" /></button>
         )}
-        <button type="submit" className="rounded-full bg-ink-900 px-5 py-2 text-sm font-semibold text-cream-50">Search</button>
+        <button type="submit" className="rounded-lg bg-forest-600 px-5 py-2 text-sm font-semibold text-cream-50">Search</button>
       </form>
 
       {meta && (
@@ -121,7 +121,7 @@ export default function Explore() {
                 const on = course === c
                 return (
                   <button key={c} onClick={() => update({ course: on ? '' : c })} aria-pressed={on}
-                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${on ? 'bg-ink-900 text-cream-50' : 'bg-cream-200 text-ink-700 hover:bg-cream-300'}`}>
+                    className={`whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition ${on ? 'bg-forest-600 text-cream-50' : 'bg-cream-200 text-ink-700 hover:bg-cream-300'}`}>
                     {courseLabel(c)}
                   </button>
                 )
@@ -195,7 +195,7 @@ function TileSkeletons() {
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3" aria-hidden>
       {Array.from({ length: 6 }, (_, i) => (
         <div key={i} className="card animate-pulse p-3">
-          <div className="aspect-[4/3] rounded-2xl bg-cream-200" />
+          <div className="aspect-[4/3] rounded-lg bg-cream-200" />
           <div className="mt-4 h-5 w-3/4 rounded bg-cream-200" />
           <div className="mt-2 h-4 w-1/2 rounded bg-cream-200" />
         </div>

@@ -1,4 +1,4 @@
-import { Bookmark, BookmarkX, ChefHat, Eye, LogOut, Sparkles, Star, ThumbsDown } from 'lucide-react'
+import { ArrowLeftRight, Bookmark, BookmarkX, ChefHat, Eye, LogOut, Star, ThumbsDown } from 'lucide-react'
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { api } from '../api'
@@ -12,7 +12,7 @@ const EVENT: Record<string, { label: string; icon: ReactNode }> = {
   cooked: { label: 'Cooked', icon: <ChefHat className="h-4 w-4" /> },
   skip: { label: 'Skipped', icon: <ThumbsDown className="h-4 w-4" /> },
   click: { label: 'Viewed', icon: <Eye className="h-4 w-4" /> },
-  modify: { label: 'Adapted', icon: <Sparkles className="h-4 w-4" /> },
+  modify: { label: 'Adapted', icon: <ArrowLeftRight className="h-4 w-4" /> },
   save: { label: 'Saved', icon: <Bookmark className="h-4 w-4" /> },
   unsave: { label: 'Unsaved', icon: <BookmarkX className="h-4 w-4" /> },
 }
@@ -43,7 +43,7 @@ export default function ProfilePage() {
   return (
     <div>
       <section className="card flex flex-col gap-6 p-6 sm:flex-row sm:items-center">
-        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-ink-900 font-display text-4xl text-honey-300">
+        <span className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-forest-600 font-display text-4xl text-honey-300">
           {user.display_name[0]?.toUpperCase()}
         </span>
         <div className="flex-1">

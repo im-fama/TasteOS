@@ -52,7 +52,7 @@ function Section({ icon, title, hint, children }: { icon: ReactNode; title: stri
   return (
     <section className="card p-6">
       <div className="mb-4 flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-honey-100 text-honey-700">{icon}</span>
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-honey-100 text-honey-700">{icon}</span>
         <div>
           <h2 className="font-display text-xl font-semibold">{title}</h2>
           {hint && <p className="text-sm text-ink-500">{hint}</p>}

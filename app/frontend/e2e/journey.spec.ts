@@ -34,7 +34,7 @@ test('landing -> sign up -> onboarding -> home -> sign out -> log in', async ({ 
   await page.getByTestId('save-pantry').click()
 
   await expect(page).toHaveURL(/\/home/)
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('good')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Recommended for you')
   await expect(page.getByTestId('recipe-card').first()).toBeVisible()
   await expect(page.getByTestId('feed')).not.toContainText(/spaghetti|pizza|pancakes/i)
 

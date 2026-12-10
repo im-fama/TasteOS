@@ -1,23 +1,17 @@
-import { ArrowRight, Check, ChefHat, Clock, Heart, Leaf, ShieldCheck, ShoppingBasket, Sparkles, Star, WandSparkles } from 'lucide-react'
+import { ArrowLeftRight, ArrowRight, Check, Clock, Leaf, RefreshCw, ShieldCheck, ShoppingBasket, Star } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api } from '../api'
 import { SHOWCASE } from '../brand'
-import { Button, Logo } from '../components/ui'
+import { Button, Logo, pretty, RecipeImage } from '../components/ui'
 import { useSession } from '../session'
-import type { User } from '../types'
+import type { RecipeSummary, User } from '../types'
 
 const FEATURES = [
-  { icon: ChefHat, title: 'Learns your taste', body: 'Every rating, save and skip makes your next recommendations better.' },
-  { icon: ShieldCheck, title: 'Safe for how you eat', body: 'Vegan, gluten-free, halal or allergic to nuts? Unsafe recipes never show up.' },
-  { icon: ShoppingBasket, title: 'Cooks with your pantry', body: 'Recipes are ranked by what you already have, so you shop less.' },
-  { icon: WandSparkles, title: 'Rewrites any recipe', body: 'Make any recipe vegan or gluten-free, or swap what\'s missing, with a clear before-and-after.' },
-]
-
-const STEPS = [
-  { n: '01', title: 'Tell us how you eat', body: 'Diet, allergies and the cuisines you love. It takes 30 seconds.' },
-  { n: '02', title: 'Add what\'s in your kitchen', body: 'A few staples are enough to get started.' },
-  { n: '03', title: 'Cook, rate, repeat', body: 'Your feedback retrains the model, so TasteOS keeps getting better.' },
+  { icon: ShieldCheck, title: 'Safe for your diet', body: 'Vegan, gluten-free, halal or a nut allergy: recipes that break your rules are never shown.' },
+  { icon: ShoppingBasket, title: 'Uses your pantry', body: 'Recipes are ranked by how much of them you can already make, so you shop less.' },
+  { icon: ArrowLeftRight, title: 'Rewrites recipes', body: 'Make any dish vegan or gluten-free, or swap what you are missing, with every change listed.' },
+  { icon: RefreshCw, title: 'Learns from ratings', body: 'Every rating feeds the next version of the model, so the feed keeps getting more personal.' },
 ]
 
 const PERSONA_NOTE: Record<string, string> = { vegan_vera: 'Vegan', gf_gabe: 'Gluten-free', omni_omar: 'Halal' }
@@ -26,6 +20,7 @@ export default function Landing() {
   const nav = useNavigate()
   const { signIn } = useSession()
   const [personas, setPersonas] = useState<User[]>([])
+  const [popular, setPopular] = useState<RecipeSummary[]>([])
   const [total, setTotal] = useState<number | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [heroFailed, setHeroFailed] = useState(false)
@@ -33,6 +28,11 @@ export default function Landing() {
   useEffect(() => {
     api.personas().then(setPersonas).catch(() => {})
     api.recipes({ limit: 1 }).then((r) => setTotal(r.total)).catch(() => {})
+    api.recipes({ limit: 60, course: 'main-dish' })
+      .then((r) => {
+        setPopular(r.items.filter((x) => x.image_url).sort((a, b) => (b.n_ratings ?? 0) - (a.n_ratings ?? 0)).slice(0, 4))
+      })
+      .catch(() => {})
   }, [])
 
   const tryDemo = async (username: string) => {
@@ -47,179 +47,184 @@ export default function Landing() {
 
   return (
     <div className="overflow-x-hidden">
-      {/* nav */}
-      <header className="mx-auto flex h-20 max-w-6xl items-center gap-8 px-5">
-        <Logo />
-        <nav className="hidden gap-6 text-sm font-medium text-ink-500 md:flex">
-          <a href="#features" className="hover:text-ink-900">Features</a>
-          <a href="#how" className="hover:text-ink-900">How it works</a>
-          <a href="#demo" className="hover:text-ink-900">Try a demo</a>
-        </nav>
-        <div className="ml-auto flex items-center gap-2">
-          <Link to="/login" className="rounded-full px-4 py-2 text-sm font-semibold text-ink-700 hover:bg-cream-200">Log in</Link>
-          <Link to="/signup" className="rounded-full bg-ink-900 px-5 py-2.5 text-sm font-semibold text-cream-50 hover:bg-ink-700">
-            Get started
-          </Link>
+      <header className="border-b border-cream-300/70 bg-cream-50">
+        <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-5">
+          <Logo />
+          <nav className="hidden gap-6 text-sm font-medium text-ink-500 md:flex">
+            <a href="#recipes" className="hover:text-ink-900">Recipes</a>
+            <a href="#how" className="hover:text-ink-900">How it works</a>
+            <a href="#demo" className="hover:text-ink-900">Demo accounts</a>
+          </nav>
+          <div className="ml-auto flex items-center gap-2">
+            <Link to="/login" className="rounded-lg px-4 py-2 text-sm font-semibold text-ink-700 hover:bg-cream-200">Log in</Link>
+            <Link to="/signup" className="rounded-lg bg-forest-600 px-4 py-2 text-sm font-semibold text-cream-50 hover:bg-forest-700">
+              Sign up
+            </Link>
+          </div>
         </div>
       </header>
 
-      {/* hero */}
-      <section className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-20 pt-8 lg:grid-cols-[1.1fr_1fr] lg:pt-14">
-        <div className="animate-fade-up">
-          <span className="inline-flex items-center gap-2 rounded-full border border-honey-200 bg-honey-50 px-3 py-1.5 text-xs font-semibold text-honey-700">
-            <Sparkles className="h-3.5 w-3.5" /> Personalised recipe AI
-          </span>
-          <h1 className="mt-6 text-5xl font-semibold leading-[1.05] sm:text-6xl lg:text-7xl">
-            Let's cook<br />something <span className="italic text-honey-500">good.</span>
-          </h1>
-          <p className="mt-6 max-w-lg text-lg leading-relaxed text-ink-500">
-            Recipes chosen for your taste, safe for your diet, and made with what's already in your kitchen.
-            Don't have something? We'll rewrite the recipe for you.
-          </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button size="lg" onClick={() => nav('/signup')} data-testid="hero-signup">
-              Start cooking, it's free <ArrowRight className="h-4 w-4" />
-            </Button>
-            <Button size="lg" variant="secondary" onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })}>
-              Try a demo
-            </Button>
-          </div>
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-ink-500">
-            <span className="inline-flex items-center gap-1.5"><Leaf className="h-4 w-4 text-sage-500" /> 6 diets</span>
-            <span className="inline-flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-sage-500" /> 9 allergens filtered</span>
-            <span className="inline-flex items-center gap-1.5"><Star className="h-4 w-4 fill-honey-400 text-honey-400" /> Learns from every rating</span>
-          </div>
-        </div>
-
-        {/* product preview: what a recommendation looks like in the app */}
-        <div className="relative animate-fade-up [animation-delay:120ms]">
-          <div className="absolute -right-10 -top-10 h-72 w-72 rounded-full bg-honey-200/50 blur-3xl" aria-hidden />
-          <div className="absolute -bottom-10 -left-8 h-64 w-64 rounded-full bg-sage-100 blur-3xl" aria-hidden />
-          <div className="card relative mx-auto max-w-md p-4" aria-label="Example recommendation">
-            <div className="relative">
-              {heroFailed ? (
-                <div className="aspect-[4/3] w-full rounded-[1.4rem] bg-gradient-to-br from-honey-200 via-cream-200 to-sage-200" />
-              ) : (
-                <img src={SHOWCASE.hero.image} alt={SHOWCASE.hero.name} onError={() => setHeroFailed(true)}
-                  className="aspect-[4/3] w-full rounded-[1.4rem] object-cover" />
-              )}
-              <span className="absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 px-3 py-1.5 text-xs font-semibold backdrop-blur">
-                <Sparkles className="h-3.5 w-3.5 text-honey-600" /> Top pick for you
-              </span>
-              <span className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-cream-50/90 backdrop-blur">
-                <Heart className="h-4 w-4 fill-honey-500 text-honey-500" />
-              </span>
-            </div>
-            <div className="px-2 pb-2 pt-5">
-              <p className="eyebrow">Italian · Main</p>
-              <h3 className="mt-1 text-2xl font-semibold">{SHOWCASE.hero.name}</h3>
-              <p className="mt-2 flex items-center gap-3 text-sm text-ink-500">
-                <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{SHOWCASE.hero.minutes} min</span>
-                <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-honey-400 text-honey-400" />4.8</span>
-              </p>
-              <ul className="mt-4 space-y-1.5 text-sm text-ink-700">
-                {['Matches 6 of 7 ingredients in your pantry', 'Fits your vegetarian diet', 'You like Italian food'].map((r) => (
-                  <li key={r} className="flex items-center gap-2"><Check className="h-4 w-4 text-sage-600" />{r}</li>
-                ))}
-              </ul>
-            </div>
-            <div className="absolute -left-6 top-24 hidden rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
-              <p className="text-xs text-ink-500">Pantry match</p>
-              <p className="font-display text-xl font-semibold text-sage-600">6 / 7</p>
-            </div>
-            <div className="absolute -right-8 top-[42%] hidden max-w-[13rem] rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 shadow-lift sm:block">
-              <p className="flex items-center gap-2 text-sm font-semibold"><WandSparkles className="h-4 w-4 text-honey-600" /> Made gluten-free</p>
-              <p className="mt-1 text-xs text-ink-500"><span className="line-through">penne</span> → gluten-free penne · safety check passed</p>
+      {/* hero: text on deep green, photo filling the right half */}
+      <section className="grid bg-forest-900 lg:min-h-[34rem] lg:grid-cols-2">
+        <div className="order-2 flex items-center px-5 py-16 sm:py-20 lg:order-1 lg:justify-end lg:py-24 lg:pr-16">
+          <div className="max-w-xl text-cream-50">
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-forest-200">Recipe recommendations</p>
+            <h1 className="mt-4 text-5xl font-bold leading-[1.05] sm:text-6xl">Cook something good tonight.</h1>
+            <p className="mt-5 text-lg leading-relaxed text-cream-200">
+              TasteOS picks recipes for your taste and diet, ranks them by what is already in your kitchen,
+              and rewrites any recipe that doesn't quite fit.
+            </p>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Button size="lg" onClick={() => nav('/signup')} data-testid="hero-signup"
+                className="!bg-cream-50 !text-forest-800 hover:!bg-cream-200">
+                Create a free account <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button size="lg" variant="ghost" className="border border-cream-50/40 !text-cream-50 hover:!bg-cream-50/10"
+                onClick={() => document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth' })}>
+                Try a demo account
+              </Button>
             </div>
           </div>
         </div>
+        <div className="relative order-1 h-72 sm:h-96 lg:order-2 lg:h-auto">
+          {heroFailed ? (
+            <div className="absolute inset-0 bg-forest-700" />
+          ) : (
+            <img src={SHOWCASE.hero.image} alt={SHOWCASE.hero.name} onError={() => setHeroFailed(true)}
+              className="absolute inset-0 h-full w-full object-cover" />
+          )}
+          <p className="absolute bottom-3 right-4 rounded bg-forest-900/60 px-2 py-0.5 text-xs text-cream-50">{SHOWCASE.hero.name}</p>
+        </div>
       </section>
 
-      {/* numbers band */}
-      <section className="border-y border-cream-200 bg-cream-50">
-        <dl className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-8 text-center sm:grid-cols-4">
-          {[
-            [total != null ? total.toLocaleString() : '—', 'recipes to choose from'],
-            ['6', 'diets supported'],
-            ['9', 'allergens filtered'],
-            ['Every', 'rating retrains the model'],
-          ].map(([n, label]) => (
-            <div key={label}>
-              <dt className="sr-only">{label}</dt>
-              <dd className="font-display text-3xl font-semibold text-ink-900">{n}</dd>
-              <dd className="mt-1 text-sm text-ink-500">{label}</dd>
-            </div>
-          ))}
-        </dl>
-      </section>
-
-      {/* features */}
-      <section id="features" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-24">
-        <p className="eyebrow">Why TasteOS</p>
-        <h2 className="mt-3 max-w-2xl text-4xl font-semibold sm:text-5xl">A recipe app that actually knows you.</h2>
-        <div className="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      {/* features: plain columns, no icon tiles */}
+      <section className="border-b border-cream-300/70 bg-cream-50">
+        <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-2 lg:grid-cols-4">
           {FEATURES.map(({ icon: Icon, title, body }) => (
-            <div key={title} className="card p-6 transition hover:-translate-y-1 hover:shadow-lift">
-              <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-honey-100 text-honey-700">
-                <Icon className="h-6 w-6" strokeWidth={1.75} />
-              </span>
-              <h3 className="mt-5 text-xl font-semibold">{title}</h3>
+            <div key={title}>
+              <h2 className="flex items-center gap-2 text-base font-bold">
+                <Icon className="h-5 w-5 text-forest-600" strokeWidth={2} /> {title}
+              </h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-500">{body}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* how it works */}
-      <section id="how" className="scroll-mt-10 bg-ink-900 py-24 text-cream-50">
-        <div className="mx-auto max-w-6xl px-5">
-          <p className="eyebrow text-honey-300">How it works</p>
-          <h2 className="mt-3 text-4xl font-semibold sm:text-5xl">From "what's for dinner?" to dinner.</h2>
-          <div className="mt-14 grid gap-10 md:grid-cols-3">
-            {STEPS.map((s) => (
-              <div key={s.n} className="border-t border-cream-50/15 pt-6">
-                <p className="font-display text-5xl text-honey-400">{s.n}</p>
-                <h3 className="mt-4 text-2xl font-semibold">{s.title}</h3>
-                <p className="mt-2 text-cream-300">{s.body}</p>
-              </div>
-            ))}
+      {/* real recipes from the catalogue */}
+      <section id="recipes" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-20">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 className="text-3xl font-bold sm:text-4xl">Popular main dishes</h2>
+            <p className="mt-2 text-ink-500">
+              From {total != null ? `${total.toLocaleString()} recipes` : 'our recipe catalogue'}, filtered for your diet once you sign up.
+            </p>
           </div>
+          <Link to="/signup" className="inline-flex items-center gap-1 text-sm font-semibold text-forest-700 hover:underline">
+            See your recommendations <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {popular.map((r) => (
+            <Link key={r.recipe_id} to="/signup" className="group">
+              <RecipeImage recipe={r} rounded="rounded-lg" className="aspect-[4/3] w-full transition group-hover:opacity-90" />
+              <p className="mt-3 text-xs font-semibold uppercase tracking-[0.12em] text-forest-600">
+                {[r.cuisine, r.course].filter(Boolean).map((x) => pretty(x as string)).join(' · ')}
+              </p>
+              <h3 className="mt-1 text-lg font-bold leading-snug group-hover:underline">{r.name}</h3>
+              <p className="mt-1 flex items-center gap-3 text-sm text-ink-500">
+                {r.minutes != null && <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{r.minutes} min</span>}
+                {r.avg_rating != null && (
+                  <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-amber-400 text-amber-400" />{r.avg_rating.toFixed(1)}</span>
+                )}
+              </p>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* demo personas */}
-      <section id="demo" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-24">
-        <div className="card overflow-hidden p-8 sm:p-12">
-          <div className="grid items-center gap-10 lg:grid-cols-[1fr_1.3fr]">
-            <div>
-              <p className="eyebrow">No sign-up needed</p>
-              <h2 className="mt-3 text-4xl font-semibold">Try it as one of our cooks</h2>
-              <p className="mt-3 text-ink-500">Each demo account has its own diet, pantry and rating history, so you can see how personal the feed gets.</p>
-            </div>
-            <div className="grid gap-3 sm:grid-cols-3">
-              {personas.map((p) => (
-                <button key={p.id} onClick={() => tryDemo(p.username)} disabled={!!busy} data-testid={`persona-${p.username}`}
-                  className="group rounded-3xl border border-cream-200 bg-cream-100 p-5 text-left transition hover:-translate-y-1 hover:border-honey-300 hover:shadow-lift disabled:opacity-60">
-                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-ink-900 font-display text-xl text-honey-300">
-                    {p.display_name[0]}
+      {/* how it works: steps + what a recommendation looks like */}
+      <section id="how" className="scroll-mt-10 border-y border-cream-300/70 bg-cream-50">
+        <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 py-20 lg:grid-cols-2">
+          <div>
+            <h2 className="text-3xl font-bold sm:text-4xl">Every pick comes with a reason</h2>
+            <ol className="mt-8 space-y-6">
+              {[
+                ['Set your diet and allergies', 'Choose from 6 diets and 9 allergens. Recipes that break them are removed before ranking.'],
+                ['Add what is in your kitchen', 'A few staples are enough. Recipes you can already make move up the list.'],
+                ['Cook, rate and adapt', 'Rate what you cooked and rewrite any recipe for a diet or a missing ingredient.'],
+              ].map(([title, body], i) => (
+                <li key={title} className="flex gap-4">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-forest-600 text-sm font-bold text-forest-700">
+                    {i + 1}
                   </span>
-                  <p className="mt-4 font-display text-lg font-semibold">{p.display_name}</p>
-                  <p className="text-xs font-semibold text-sage-600">{PERSONA_NOTE[p.username] ?? 'Demo'}</p>
-                  <p className="mt-2 text-sm leading-snug text-ink-500">{p.persona_blurb}</p>
-                  <p className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-honey-700 group-hover:gap-2 transition-all">
-                    {busy === p.username ? 'Opening…' : 'Cook as ' + p.display_name} <ArrowRight className="h-4 w-4" />
-                  </p>
-                </button>
+                  <div>
+                    <h3 className="text-lg font-bold">{title}</h3>
+                    <p className="mt-1 text-ink-500">{body}</p>
+                  </div>
+                </li>
               ))}
-            </div>
+            </ol>
           </div>
+
+          <figure className="rounded-xl border border-cream-300 bg-cream-100 p-5" aria-label="Example recommendation">
+            <div className="flex gap-4">
+              {heroFailed ? (
+                <div className="h-28 w-36 shrink-0 rounded-lg bg-forest-200" />
+              ) : (
+                <img src={SHOWCASE.hero.image} alt={SHOWCASE.hero.name} className="h-28 w-36 shrink-0 rounded-lg object-cover" />
+              )}
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.12em] text-forest-600">Recommended for you</p>
+                <p className="mt-1 text-xl font-bold">{SHOWCASE.hero.name}</p>
+                <p className="mt-1 flex items-center gap-3 text-sm text-ink-500">
+                  <span className="inline-flex items-center gap-1"><Clock className="h-4 w-4" />{SHOWCASE.hero.minutes} min</span>
+                  <span className="inline-flex items-center gap-1"><Star className="h-4 w-4 fill-amber-400 text-amber-400" />4.8</span>
+                </p>
+              </div>
+            </div>
+            <ul className="mt-5 space-y-2 border-t border-cream-300 pt-4 text-sm text-ink-700">
+              {['Matches 6 of 7 ingredients in your pantry', 'Fits your vegetarian diet', 'You like Italian food'].map((r) => (
+                <li key={r} className="flex items-center gap-2"><Check className="h-4 w-4 text-forest-600" />{r}</li>
+              ))}
+            </ul>
+            <div className="mt-4 rounded-lg bg-cream-50 px-4 py-3 text-sm">
+              <p className="flex items-center gap-2 font-semibold"><ArrowLeftRight className="h-4 w-4 text-forest-600" /> Gluten-free version</p>
+              <p className="mt-1 text-ink-500"><span className="line-through">penne</span> → gluten-free penne · safety check passed</p>
+            </div>
+          </figure>
         </div>
       </section>
 
-      <footer className="border-t border-cream-200">
+      {/* demo accounts */}
+      <section id="demo" className="mx-auto max-w-6xl scroll-mt-10 px-5 py-20">
+        <h2 className="text-3xl font-bold sm:text-4xl">Try a demo account</h2>
+        <p className="mt-2 max-w-2xl text-ink-500">
+          Each account has its own diet, pantry and rating history, so you can compare how the feed changes. No sign-up needed.
+        </p>
+        <div className="mt-8 divide-y divide-cream-300 rounded-xl border border-cream-300 bg-cream-50">
+          {personas.map((p) => (
+            <div key={p.id} className="flex flex-wrap items-center gap-4 px-5 py-4">
+              <span className="flex h-11 w-11 items-center justify-center rounded-full bg-forest-600 font-display text-lg font-bold text-cream-50">
+                {p.display_name[0]}
+              </span>
+              <div className="min-w-[8rem]">
+                <p className="font-bold">{p.display_name}</p>
+                <p className="inline-flex items-center gap-1 text-sm text-forest-700"><Leaf className="h-3.5 w-3.5" />{PERSONA_NOTE[p.username] ?? 'Demo'}</p>
+              </div>
+              <p className="flex-1 basis-64 text-sm text-ink-500">{p.persona_blurb}</p>
+              <Button variant="secondary" size="sm" onClick={() => tryDemo(p.username)} disabled={!!busy} data-testid={`persona-${p.username}`}>
+                {busy === p.username ? 'Opening…' : `Sign in as ${p.display_name}`} <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <footer className="border-t border-cream-300/70 bg-cream-50">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-8 text-sm text-ink-500">
           <Logo className="text-xl" />
-          <p>An end-to-end MLOps project · Recipe data: Food.com · Photos: TheMealDB, TheCocktailDB, Wikimedia Commons (representative of each dish type)</p>
+          <p>Recipe data: Food.com · Photos: TheMealDB, TheCocktailDB, Wikimedia Commons (representative of each dish type)</p>
         </div>
       </footer>
     </div>
