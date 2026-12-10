@@ -2,9 +2,10 @@
 
     python3 infra/retrain/retrain.py [--force] [--skip-dvc]
 
-Steps: dvc repro -> drift check -> train -> evaluate -> promotion gate -> log.
+Steps: dvc repro -> drift check -> train (prints MLflow run id) -> evaluate
+(exit 0 = candidate beats champion, 1 = it does not, 2 = error) -> log.
 Data steps run in the DVC venv, model steps in the model venv (different pyarrow).
-Promotion is diagnostic only (agreed with B): a PROMOTE is logged as
+Promotion is diagnostic only (agreed with B): approval is logged as
 "would_promote" and Production is never changed automatically.
 Exit code: 0 = finished (would_promote, rejected or skipped), 2 = a step crashed.
 """
@@ -22,9 +23,12 @@ HOME = Path.home()
 DATA_PY = os.environ.get("DATA_PY", str(HOME / "dvcenv/bin/python"))
 MODEL_PY = os.environ.get("MODEL_PY", str(HOME / "modelenv/bin/python"))
 CONFIG = "models/configs/model.yaml"
-DECISION_FILE = Path("models/artifacts/promotion_decision.json")
 DECISIONS = Path("infra/retrain/decisions.jsonl")
 PUSHGATEWAY = "http://localhost:9091/metrics/job/retrain"
+
+ENV = dict(os.environ)
+ENV.setdefault("MLFLOW_TRACKING_URI", "http://localhost:5000")
+ENV["PATH"] = str(Path(DATA_PY).parent) + os.pathsep + ENV.get("PATH", "")
 
 
 def log(msg: str) -> None:
@@ -33,7 +37,7 @@ def log(msg: str) -> None:
 
 def run(cmd: list[str], cwd: str | None = None) -> subprocess.CompletedProcess:
     log("run: " + " ".join(cmd) + (f"  (in {cwd})" if cwd else ""))
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=ENV)
 
 
 def record(decision: str, reason: str, detail: dict | None = None) -> None:
@@ -80,22 +84,25 @@ def main() -> int:
         record("skipped", "no drift detected")
         return 0
 
-    for name, mod in (("train", "models.train"), ("evaluate", "models.evaluate")):
-        res = run([MODEL_PY, "-u", "-m", mod, "--config", CONFIG])
-        if res.returncode != 0:
-            record("error", f"{name} failed: " + res.stderr[-200:])
-            return 2
-
-    res = run([MODEL_PY, "-m", "models.promotion_gate"])
+    res = run([MODEL_PY, "-u", "-m", "models.train", "--config", CONFIG])
     if res.returncode != 0:
-        record("error", "promotion gate failed: " + res.stderr[-200:])
+        record("error", "train failed: " + res.stderr[-200:])
+        return 2
+    run_id = res.stdout.strip().splitlines()[-1]
+    log(f"candidate run id: {run_id}")
+
+    res = run([MODEL_PY, "-u", "-m", "models.evaluate", "--config", CONFIG, "--run-id", run_id])
+    if res.returncode not in (0, 1):
+        record("error", "evaluate failed: " + res.stderr[-200:], {"run_id": run_id})
         return 2
 
-    gate = json.loads(DECISION_FILE.read_text(encoding="utf-8"))
-    if gate["decision"] == "PROMOTE":
-        record("would_promote", "candidate beats champion; promotion is diagnostic only", gate)
+    summary = Path("models/artifacts/candidates") / run_id / "evaluation_summary.json"
+    detail = json.loads(summary.read_text(encoding="utf-8")) if summary.exists() else {}
+    detail["run_id"] = run_id
+    if res.returncode == 0:
+        record("would_promote", "candidate beats champion; promotion is diagnostic only", detail)
     else:
-        record("rejected", "candidate does not beat champion; keeping current model", gate)
+        record("rejected", "candidate does not beat champion; keeping current model", detail)
     return 0
 
 
