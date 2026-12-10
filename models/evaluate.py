@@ -100,7 +100,9 @@ def evaluate_pipeline(config_path, run_id):
     # in either model's training history.
     candidate_seen = candidate.user_seen
 
-    champion_seen = champion_model._model_impl.python_model.recommender.model.user_seen
+    impl = champion_model._model_impl
+    wrapper = getattr(impl, "python_model", impl)
+    champion_seen = wrapper.recommender.model.user_seen
 
     overlap = 0
 
