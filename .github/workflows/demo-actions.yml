@@ -1,0 +1,36 @@
+﻿name: Demo actions
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to run on the server
+        required: true
+        type: choice
+        options:
+          - inject_drift
+          - publish_drift
+          - start_loop
+          - loop_status
+          - simulate_promote_v2
+          - rollback_to_v1
+          - reset
+
+concurrency: demo-actions
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    env:
+      EC2_HOST: ${{ secrets.EC2_HOST }}
+      EC2_USER: ${{ secrets.EC2_USER }}
+      EC2_SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+      ACTION: ${{ inputs.action }}
+    steps:
+      - name: Run the action on the server
+        run: |
+          mkdir -p ~/.ssh
+          echo "$EC2_SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
+          ssh "$EC2_USER@$EC2_HOST" "tr -d '\r' < ~/TasteOS/infra/demo/demo.sh | bash -s -- $ACTION"
