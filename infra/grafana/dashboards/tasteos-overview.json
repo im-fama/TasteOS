@@ -233,6 +233,56 @@
           "expr": "tasteos_drift_max_psi"
         }
       ]
+    },
+    {
+      "id": 7,
+      "type": "stat",
+      "title": "Last retrain decision",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 22,
+        "w": 12,
+        "h": 6
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "tasteos_retrain_last_promoted",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {
+              "type": "value",
+              "options": {
+                "1": {
+                  "text": "WOULD PROMOTE",
+                  "color": "green"
+                },
+                "0": {
+                  "text": "REJECTED",
+                  "color": "orange"
+                }
+              }
+            }
+          ],
+          "noValue": "no decision yet"
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "background",
+        "textMode": "value"
+      }
     }
   ]
 }
