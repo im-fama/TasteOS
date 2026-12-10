@@ -3,7 +3,9 @@
 Format owned by A: ``contracts/feedback_schema.md`` (checked by ``tasteos_data.feedback``).
 Columns, in this order:
 
-    event_id       "tasteos-<row id>", stable, so re-exporting the same event is de-duplicated
+    event_id       "tasteos-<row id>-<created ms>": stable, so re-exporting the same event is
+                   de-duplicated, and unique across databases (local, server), so exports
+                   from different stacks never drop each other's events as duplicates
     user_id        "app_<user id>" (A maps it to an int id above every Food.com id)
     recipe_id      catalogue recipe id
     event_type     rating | click   (the only two A ingests; other app events are not exported)
@@ -54,6 +56,11 @@ _DIET_ORDER = [
 ]
 
 
+def feedback_user_id(user_id: int) -> str:
+    """How an app user is named in the export (A maps it to an int id on ingest)."""
+    return f"app_{user_id}"
+
+
 def main_diet(diets: list[str] | None) -> str:
     have = set(diets or [])
     return next((a for app, a in _DIET_ORDER if app in have), "none")
@@ -83,8 +90,8 @@ def export_feedback_rows(db: Session, since: datetime | None = None) -> list[dic
         ts = ev.created_at if ev.created_at.tzinfo else ev.created_at.replace(tzinfo=UTC)
         rows.append(
             {
-                "event_id": f"tasteos-{ev.id}",
-                "user_id": f"app_{ev.user_id}",
+                "event_id": f"tasteos-{ev.id}-{int(ts.timestamp() * 1000)}",
+                "user_id": feedback_user_id(ev.user_id),
                 "recipe_id": ev.recipe_id,
                 "event_type": ev.event_type,
                 "rating": ev.rating if ev.event_type == "rating" else "",

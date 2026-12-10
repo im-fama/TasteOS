@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 
 MEAT_WORDS = (
@@ -371,6 +373,7 @@ def test_feedback_export_matches_feedback_v1(client, vera):
     ]
     assert {row["event_type"] for row in rows} == {"rating", "click"}
     assert len({row["event_id"] for row in rows}) == len(rows)
+    assert all(re.fullmatch(r"tasteos-\d+-\d{13}", row["event_id"]) for row in rows)
     for row in rows:
         assert row["timestamp"].endswith("Z") and row["user_id"].startswith("app_")
         if row["user_id"] == f"app_{vera['id']}":

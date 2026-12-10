@@ -25,6 +25,19 @@ counted in a metric that should stay at zero. During integration this filter als
 mislabelled recipes in the dataset (for example "elk roast" tagged vegan), which we reported
 back to the data stage.
 
+B's recommender is pulled from the MLflow registry when the API starts
+(`models:/tasteos-recommender/Production`), so no model file is baked into the image and a
+promotion or rollback in the registry only needs an API restart. B's model takes a user id,
+one diet and k, so an adapter translates the app's request. The app user is sent under the
+same id that A's feedback ingestion gives them; new users get the model's cold-start
+(popularity) ranking, and once a retrain includes their ratings the model personalises for
+them. The user's strictest diet is passed in A's vocabulary. The raw scores are scaled to 0-1
+and blended 75/25 with how much of the recipe the user's pantry covers, because the model
+itself does not see the pantry. The registered version (e.g. `tasteos-recommender:v3`) is shown
+on `/health` and stored with every feed and feedback event. C's modification service
+(`genai.service.modify`) is called in-process in the same way; without a Gemini key or over
+its budget it returns the rules-only version, and the app shows that notice to the user.
+
 The app reads A's versioned dataset (data-v1, 49k Food.com recipes; data-v2's halal flag and
 allergen list too) directly, mapping its diet flags and cuisines onto the app's vocabulary. Feedback flows back the other way: an
 export job (`GET /feedback/export`, or a CLI that drops a file into A's inbox) writes ratings
@@ -32,8 +45,8 @@ and clicks in A's feedback-v1 format, which A's ingestion validates row by row. 
 input to the drift check and retraining loop. Every recommendation request is logged with its
 request id and model version, so each rating can be attributed to the model that produced it.
 
-**Testing.** 39 backend tests cover the API contract, authentication and ownership rules,
-the safety filter, fallbacks, the export format and metrics; repo-level smoke tests check the
+**Testing.** 63 backend tests cover the API contract, authentication and ownership rules,
+the safety filter, fallbacks, the mapping to B's model, the export format and metrics; repo-level smoke tests check the
 deployable entry point. Six Playwright tests run the main user journeys end to end in a real
 browser (sign-up to feed, safe feed with skip, save and rate, recipe modification with diff,
 search and filters). The OpenAPI spec is generated from the code and CI fails if it is stale.

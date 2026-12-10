@@ -35,7 +35,7 @@ it, and A's own `clean_feedback()` keeps 100% of a real export.
 
 | column | example | notes |
 |---|---|---|
-| event_id | tasteos-42 | stable per event, so re-exports are de-duplicated |
+| event_id | tasteos-42-1765360010123 | row id + creation time (ms): stable per event, so re-exports are de-duplicated, and unique across databases |
 | user_id | app_3 | A maps it to an int id above every Food.com id |
 | recipe_id | 100001 | |
 | event_type | rating | `rating` or `click` only (A ingests nothing else; saves, skips etc. stay in the app) |

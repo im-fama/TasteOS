@@ -9,3 +9,5 @@ prometheus-client==0.26.0
 pandas==2.2.3
 pyarrow==18.1.0
 numpy==2.1.3
+# loads B's registered model when RECOMMENDER_BACKEND=mlflow (client for E's MLflow server)
+mlflow-skinny>=2.16,<4

@@ -9,6 +9,8 @@
 .env
 .env.*
 data
+# ...except A's tagger package: B's registered model imports tasteos_data.tagger
+!data/tasteos_data
 mlruns
 mlartifacts
 app/frontend
