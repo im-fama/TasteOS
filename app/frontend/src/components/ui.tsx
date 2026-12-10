@@ -29,7 +29,8 @@ const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).jo
 export function Logo({ className = '', to = '/' }: { className?: string; to?: string }) {
   return (
     <Link to={to} aria-label="TasteOS home"
-      className={cx('inline-flex items-center font-display text-xl font-bold tracking-tight text-ink-900', className)}>
+      className={cx('inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-ink-900', className)}>
+      <span className="flex h-7 w-7 items-center justify-center rounded-md bg-forest-600 text-sm font-extrabold text-cream-50" aria-hidden>T</span>
       TasteOS
     </Link>
   )
