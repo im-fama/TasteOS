@@ -6,8 +6,9 @@ is 15 minutes with about a minute of slack.
 ## Before the demo (Fri evening and 30 min before)
 
 - [ ] EC2 is up: `http://<ec2-ip>:8080` (app), `:3000` (Grafana), `:5000` (MLflow).
-- [ ] `/api/health` shows `"status": "ok"`, the real recommender and modifier backends, and
-      `catalog_recipes` around 49,000 (full data-v1).
+- [ ] `/api/health` shows `"status": "ok"`, recommender `backend: mlflow` with
+      `version: tasteos-recommender:v<N>` (same N as Production in MLflow), modifier
+      `python:genai.service:modify`, and `catalog_recipes` around 49,000 (full data-v1).
 - [ ] Reset the demo personas so nobody else's clicks show up (re-seed or a fresh DB volume).
 - [ ] Browser: one window, zoom 110%, tabs in this order: app landing, Grafana dashboard,
       MLflow experiments, GitHub Actions, terminal (SSH to EC2).

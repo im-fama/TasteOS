@@ -54,6 +54,11 @@ _DIET_ORDER = [
 ]
 
 
+def feedback_user_id(user_id: int) -> str:
+    """How an app user is named in the export (A maps it to an int id on ingest)."""
+    return f"app_{user_id}"
+
+
 def main_diet(diets: list[str] | None) -> str:
     have = set(diets or [])
     return next((a for app, a in _DIET_ORDER if app in have), "none")
@@ -84,7 +89,7 @@ def export_feedback_rows(db: Session, since: datetime | None = None) -> list[dic
         rows.append(
             {
                 "event_id": f"tasteos-{ev.id}",
-                "user_id": f"app_{ev.user_id}",
+                "user_id": feedback_user_id(ev.user_id),
                 "recipe_id": ev.recipe_id,
                 "event_type": ev.event_type,
                 "rating": ev.rating if ev.event_type == "rating" else "",

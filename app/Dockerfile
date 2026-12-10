@@ -16,6 +16,8 @@ COPY app/requirements.txt app/requirements.txt
 RUN pip install -r app/requirements.txt
 COPY models/ models/
 COPY genai/ genai/
+# B's registered model unpickles models.src.recommender, which imports A's tasteos_data.tagger
+COPY data/tasteos_data/ data/tasteos_data/
 RUN for f in models/requirements.txt genai/requirements.txt; do \
       if [ -f "$f" ]; then pip install -r "$f"; fi; \
     done
