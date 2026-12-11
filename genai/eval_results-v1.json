@@ -4,65 +4,63 @@
     "rules-only": {
       "case_count": 60,
       "constraint_satisfaction_rate": 1.0,
-      "quality_score": 0.8458,
+      "quality_score": 0.8333,
       "avg_latency_ms": 0.0,
       "total_cost_usd": 0.0,
       "retry_count": 0,
       "refusal_rate": 0.0,
+      "refusal_reasons": {},
       "human_quality_score": null,
       "failure_cases": []
     },
     "llm-only": {
       "case_count": 60,
-      "constraint_satisfaction_rate": 0.6167,
-      "quality_score": 0.5583,
-      "avg_latency_ms": 1.73,
-      "total_cost_usd": 0.0,
+      "constraint_satisfaction_rate": 0.8,
+      "quality_score": 0.725,
+      "avg_latency_ms": 4174.63,
+      "total_cost_usd": 0.0092235,
       "retry_count": 0,
-      "refusal_rate": 1.0,
+      "refusal_rate": 0.2,
+      "refusal_reasons": {
+        "HTTPError": 4,
+        "guardrail_failed": 8
+      },
       "human_quality_score": null,
       "failure_cases": [
         "golden-002",
         "golden-003",
-        "golden-005",
-        "golden-006",
         "golden-009",
-        "golden-011",
-        "golden-015",
         "golden-021",
         "golden-022",
-        "golden-026",
-        "golden-028",
         "golden-029",
         "golden-030",
-        "golden-033",
-        "golden-036",
         "golden-039",
         "golden-040",
         "golden-041",
-        "golden-045",
-        "golden-046",
         "golden-049",
-        "golden-051",
-        "golden-056"
+        "golden-051"
       ]
     },
     "llm-rules": {
       "case_count": 60,
       "constraint_satisfaction_rate": 1.0,
-      "quality_score": 0.8458,
-      "avg_latency_ms": 3.01,
-      "total_cost_usd": 0.0,
-      "retry_count": 0,
-      "refusal_rate": 1.0,
+      "quality_score": 0.8417,
+      "avg_latency_ms": 4558.0,
+      "total_cost_usd": 0.0107722,
+      "retry_count": 2,
+      "refusal_rate": 0.05,
+      "refusal_reasons": {
+        "guardrail_retry_failed": 1,
+        "llm_unavailable": 2
+      },
       "human_quality_score": null,
       "failure_cases": []
     }
   },
   "promotion": {
     "candidate": "llm-rules",
-    "promote": false,
-    "decision": "reject",
+    "promote": true,
+    "decision": "promote",
     "thresholds": {
       "min_constraint_satisfaction": 0.95,
       "min_quality_score": 0.8,
@@ -71,13 +69,24 @@
     "measured": {
       "case_count": 60,
       "constraint_satisfaction_rate": 1.0,
-      "quality_score": 0.8458,
-      "avg_latency_ms": 3.01,
-      "total_cost_usd": 0.0,
-      "retry_count": 0,
-      "refusal_rate": 1.0,
+      "quality_score": 0.8417,
+      "avg_latency_ms": 4558.0,
+      "total_cost_usd": 0.0107722,
+      "retry_count": 2,
+      "refusal_rate": 0.05,
+      "refusal_reasons": {
+        "guardrail_retry_failed": 1,
+        "llm_unavailable": 2
+      },
       "human_quality_score": null,
       "failure_cases": []
     }
+  },
+  "evaluation": {
+    "mode": "live",
+    "model": "gemini-3.5-flash-lite",
+    "evaluated_at_utc": "2026-12-11T20:42:10+00:00",
+    "request_interval_seconds": 4.1,
+    "human_ratings_provided": false
   }
 }

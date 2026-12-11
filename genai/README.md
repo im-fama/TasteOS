@@ -18,7 +18,9 @@ python -m genai.build_golden_set
 python -m genai.evaluate
 ```
 
-Set `GEMINI_API_KEY` to run live Gemini variants. Cost controls:
+Set `GEMINI_API_KEY` to run live Gemini variants. The evaluator spaces live calls by at least
+4.1 seconds by default to stay within a 15-requests-per-minute quota. Override that interval with
+`--request-interval-seconds`; reported average latency includes the spacing delay. Cost controls:
 
 - `GEMINI_REQUEST_COST_CEILING_USD` rejects a request when its returned cost exceeds the per-call ceiling.
 - `GEMINI_DAILY_BUDGET_USD` stops Gemini calls after the UTC-daily process spend reaches the limit.

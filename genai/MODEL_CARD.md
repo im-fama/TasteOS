@@ -20,11 +20,16 @@ Every output is post-checked and retried once; failures fall back to the rules-o
 
 - Golden set: `golden-set-v1`
 - Case count: 60
+- Evaluation mode: `live`
+- Gemini model: `gemini-3.5-flash-lite`
+- Evaluation timestamp (UTC): `2026-12-11T20:42:10+00:00`
+- Request interval (seconds): 4.1
 - Constraint satisfaction: 100.00%
-- Automated quality score: 0.8458
-- Refusal rate: 100.00%
-- Promotion decision: `reject`
+- Automated quality score: 0.8417
+- Human quality score: Not provided
+- Refusal rate: 5.00%
+- Promotion decision: `promote`
 
 ## Limitations
 
-The default offline quality score is automated. Human ratings can be supplied with `--human-ratings`; live Gemini results require `GEMINI_API_KEY`.
+The automated quality score is a proxy, not a cooking-quality judgment. Human ratings can be supplied with `--human-ratings`; live Gemini results require `GEMINI_API_KEY`.

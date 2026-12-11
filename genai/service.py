@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -27,6 +28,8 @@ from .substitutions import find_swap
 VERSION = f"gemini-prompt-v1+{SUBSTITUTION_VERSION}"
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
 MAX_ATTEMPTS = 2
+_GEMINI_REQUEST_LOCK = threading.Lock()
+_NEXT_GEMINI_REQUEST_AT = 0.0
 PROMPT_PATH = Path(__file__).resolve().parent / "prompts" / "modifier-v1.txt"
 PROMPT_TEXT = PROMPT_PATH.read_text(encoding="utf-8")
 PROMPT_VERSION = "modifier-v1"
@@ -81,6 +84,21 @@ def _prompt(
     )
 
 
+def _pace_gemini_request() -> None:
+    global _NEXT_GEMINI_REQUEST_AT
+    interval = float(os.getenv("GEMINI_MIN_REQUEST_INTERVAL_SECONDS", "0"))
+    if interval < 0:
+        raise ValueError("GEMINI_MIN_REQUEST_INTERVAL_SECONDS must be non-negative")
+    if interval == 0:
+        return
+    with _GEMINI_REQUEST_LOCK:
+        now = time.monotonic()
+        delay = max(0.0, _NEXT_GEMINI_REQUEST_AT - now)
+        if delay:
+            time.sleep(delay)
+        _NEXT_GEMINI_REQUEST_AT = max(now, _NEXT_GEMINI_REQUEST_AT) + interval
+
+
 def _call_gemini(prompt: str) -> tuple[dict[str, Any], str, int, int]:
     api_key = os.getenv("GEMINI_API_KEY", "").strip()
     if not api_key:
@@ -99,6 +117,7 @@ def _call_gemini(prompt: str) -> tuple[dict[str, Any], str, int, int]:
         headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
         method="POST",
     )
+    _pace_gemini_request()
     with urllib.request.urlopen(request, timeout=timeout) as response:
         data = json.loads(response.read().decode("utf-8"))
 

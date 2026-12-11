@@ -2,25 +2,35 @@
 
 Golden set: `golden-set-v1` (60 cases)
 
-| Approach | Constraint satisfaction | Automated quality score | Human quality score | Avg latency (ms) | Cost (USD) | Retries | Refusal rate |
+Evaluation: live Gemini (`gemini-3.5-flash-lite`), run at `2026-12-11T20:42:10+00:00` UTC; requests paced at 4.10 seconds minimum.
+
+| Approach | Constraint satisfaction | Automated quality score | Human quality score | Avg latency (ms) | Cost (USD) | Retries | Fallback / refusal rate |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| rules-only | 100.00% | 0.846 | Not provided | 0.00 | 0.00000000 | 0 | 0.00% |
-| llm-only | 61.67% | 0.558 | Not provided | 1.73 | 0.00000000 | 0 | 100.00% |
-| llm-rules | 100.00% | 0.846 | Not provided | 3.01 | 0.00000000 | 0 | 100.00% |
+| rules-only | 100.00% | 0.833 | Not provided | 0.00 | 0.00000000 | 0 | 0.00% |
+| llm-only | 80.00% | 0.725 | Not provided | 4174.63 | 0.00922350 | 0 | 20.00% |
+| llm-rules | 100.00% | 0.842 | Not provided | 4558.00 | 0.01077220 | 2 | 5.00% |
 
 ## Quality metric
 
 The quality score is a transparent automated proxy: 0.5 for passing guardrails, 0.25 for non-empty steps, and 0.25 for a visible diff. It is not a human-judged score.
+Fallback / refusal rate counts outputs marked as refusals by the service, including API errors, budget cutoffs, and guardrail failures; it is not limited to explicit provider safety refusals.
+Average latency includes the configured minimum request-spacing delay.
+No human quality ratings were provided for this run.
 
 ## Pick
 
-In the offline run without a Gemini API key, rules-only is the safest demonstrated choice: it has 100% constraint satisfaction, 0% refusal, no cost, and no retry overhead. LLM-only is not usable as a fallback because it lost safety constraints in this run.
-The combined approach retains the rules-only safety guarantee, so it remains the preferred production method once Gemini is configured and live evaluation is rerun.
+This live run evaluated Gemini model `gemini-3.5-flash-lite`. The combined approach met the configured promotion thresholds. See the measured results and failure cases below.
 
-## Promotion decision: `reject`
+## Promotion decision: `promote`
 
 ## Failure cases
 
 - `rules-only`: None
-- `llm-only`: golden-002, golden-003, golden-005, golden-006, golden-009, golden-011, golden-015, golden-021, golden-022, golden-026, golden-028, golden-029, golden-030, golden-033, golden-036, golden-039, golden-040, golden-041, golden-045, golden-046, golden-049, golden-051, golden-056
+- `llm-only`: golden-002, golden-003, golden-009, golden-021, golden-022, golden-029, golden-030, golden-039, golden-040, golden-041, golden-049, golden-051
 - `llm-rules`: None
+
+## Fallback / refusal reasons
+
+- `rules-only`: None
+- `llm-only`: HTTPError: 4, guardrail_failed: 8
+- `llm-rules`: guardrail_retry_failed: 1, llm_unavailable: 2
