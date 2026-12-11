@@ -311,7 +311,11 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "0"
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
@@ -348,7 +352,11 @@
         "defaults": {
           "unit": "currencyUSD",
           "decimals": 4,
-          "noValue": "0"
+          "noValue": "0",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
         },
         "overrides": []
       },
