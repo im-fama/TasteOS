@@ -28,6 +28,9 @@ case "${1:-}" in
   rollback_to_v1)
     "$HOME/modelenv/bin/python" infra/retrain/rollback.py --version 1
     ;;
+  restart_api)
+    docker compose restart api && sleep 40 && curl -s localhost:8000/health | cut -c1-300
+    ;;
   reset)
     rm -f data/feedback/inbox/feedback_sim_*.csv
     (cd data && "$DVC_BIN/dvc" repro) && "$DVC_BIN/python" infra/scripts/push_drift.py
