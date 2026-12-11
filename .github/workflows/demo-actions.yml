@@ -1,4 +1,4 @@
-﻿name: Demo actions
+name: Demo actions
 
 on:
   workflow_dispatch:
@@ -14,6 +14,7 @@ on:
           - loop_status
           - simulate_promote_v2
           - rollback_to_v1
+          - restart_api
           - reset
 
 concurrency: demo-actions
