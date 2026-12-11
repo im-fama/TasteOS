@@ -88,6 +88,6 @@ Every action is a feedback event, logged with the request id and model version, 
 
 ## 9. Limitations
 
-- data-v1 has no ingredient quantities or photos, so recipe pages list ingredient names, and photos are representative pictures matched by dish type (about 75% of recipes get one, the rest a designed cover).
+- data-v1 has no ingredient quantities or photos, so recipe pages list ingredient names, and photos are representative pictures matched by dish type (every recipe gets one: a dish-type photo, a sauce/spread photo, or a meat-free photo for its course).
 - Recommendation and search scan the catalogue in memory: fast enough at 49k recipes (about 85 ms per feed) but it would need an index at a bigger scale.
 - The load test ran on a laptop with the mock recommender and 1,000 sample recipes, not on EC2 with the real model.
