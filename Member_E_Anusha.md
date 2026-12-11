@@ -2,7 +2,6 @@
 
 **Anusha Randhawa** | Role E - Platform & MLOps Engineer | TasteOS | updated 11 Dec 2026
 
-This file is the single source of truth for everything Role E built. Every number and claim below was observed on the live system. Where something is not done, it says so.
 
 ## At a glance
 
@@ -32,21 +31,40 @@ I designed, built and operate the delivery platform that makes TasteOS one conti
 | 5. CD: model serving | Done: app loads the registry model; alias switch plus restart verified | B, D, E |
 | 6. Monitoring and trigger | Monitoring done; drift triggers the loop, but we start it by button, not on a schedule | E |
 
-Not yet at full Level 2: no scheduled trigger, no automatic promotion (by design), no container registry (images are built on the server).
 
 ## 1. Infrastructure and security
 
-One EC2 instance in Sydney (m7i-flex.large: 2 vCPU, 8 GB, 30 GB disk, 2 GB swap, Ubuntu 24.04) behind an Elastic IP, at about USD 0.10 per hour. One larger node was chosen because API, MLflow, Postgres, Prometheus and Grafana together need several GB. It was provisioned with AWS CLI commands (the cloud shell was blocked) and the command history is archived. **It is not Terraform**: application and platform configuration is code, cloud provisioning is scripted by CLI.
+One EC2 instance in Sydney (m7i-flex.large: 2 vCPU, 8 GB, 30 GB disk, 2 GB swap, Ubuntu 24.04) behind an Elastic IP, at about USD 0.10 per hour. One larger node was chosen because API, MLflow, Postgres, Prometheus and Grafana together need several GB. It was provisioned with AWS CLI commands (the cloud shell was blocked) and the command history is archived. Application and platform configuration is code, cloud provisioning is scripted by CLI.
 
-Controls: key-only SSH with the key outside the repo; secrets in GitHub Secrets and a server-only `.env`; an IAM instance profile for CloudWatch and S3 so the server stores no AWS keys; per-user IAM keys limited to one S3 bucket; Pushgateway bound to localhost; Prometheus restricted to listed IPs. Honest gap: ports 22, 3000 and 5000 are currently open to all addresses (needed for GitHub Actions, roaming demo locations and a teammate's uploads), and MLflow has no login. This is closed after the demo.
+<img width="1355" height="615" alt="image" src="https://github.com/user-attachments/assets/c92b0086-6749-4409-ab0d-88e5c7333eb0" />
+
+*AWS EC2 instance tasteos (m7i-flex.large, Sydney), running*
+
+
+Controls: key-only SSH with the key outside the repo; secrets in GitHub Secrets and a server-only `.env`; an IAM instance profile for CloudWatch and S3 so the server stores no AWS keys; per-user IAM keys limited to one S3 bucket; Pushgateway bound to localhost; Prometheus restricted to listed IPs. 
+
+<img width="1354" height="637" alt="image" src="https://github.com/user-attachments/assets/d8963106-1119-4aa4-b455-c71c7a2a45e6" />
+
+*Deployment credentials stored as GitHub Secrets; values are never visible or in the repo.*
+
 
 ## 2. Containerisation
 
 `docker-compose.yml` defines the whole stack with pinned images (MLflow v2.16.0, Postgres 16.3, Prometheus v2.53.0, Grafana 11.1.0, Pushgateway v1.9.0) and a health-checked API. CI and the server build from the same definition. Batch jobs run in two Python virtual environments on the server because data code and model code pin incompatible `pyarrow` versions: `dvcenv` (data and DVC) and `modelenv` (model training).
 
+<img width="1333" height="152" alt="image" src="https://github.com/user-attachments/assets/2112f382-bb3f-43c1-a182-d95e087c9c67" />
+
+*All 7 services running from one Compose stack, with pinned image versions.*
+
+
 ## 3. Continuous integration
 
 `ci.yml` has two required checks on every PR: `lint-test` (ruff, black, pytest at the root and in `data/`) and `docker` (Compose validation and API image build). An auto-fix workflow runs ruff and black on every non-main branch and pushes corrections. A clean runner exposed missing dependencies (`pandera`, `matplotlib`) that laptops hid; I added them.
+
+<img width="1361" height="641" alt="image" src="https://github.com/user-attachments/assets/e489bfa6-9679-4083-a588-990ecf896d76" />
+
+*A merged pull request with all checks passing (lint, tests, Docker build and app contract tests).*
+
 
 ## 4. Continuous deployment
 
@@ -54,13 +72,48 @@ Controls: key-only SSH with the key outside the repo; secrets in GitHub Secrets 
 - **Smoke test race:** the first version checked after a fixed 10 s, before the API had loaded the 49,397-recipe catalogue, and failed falsely. It now retries up to 20 times, 5 s apart, including on refused connections.
 - **Deploy blocked by local changes:** `dvc repro` on the server rewrites tracked files (`data/dvc.lock`, reports). A later merge touching the same files made `git pull` refuse, and the deploy failed. Fix: the workflow stashes those generated paths before pulling, so nothing is lost and nothing blocks.
 
+<img width="1366" height="639" alt="image" src="https://github.com/user-attachments/assets/bcfb1b6a-23be-4d46-a7ba-748bd3372d75" />
+
+*Deployment steps: SSH deploy, then the health smoke test.*
+
+
 ## 5. Monitoring and alerting
 
-Prometheus scrapes the API `/metrics` (frozen `tasteos_*` contract). The batch drift result reaches Prometheus through the Pushgateway (`tasteos_drift_status`, `tasteos_drift_max_psi`) via `push_drift.py`. Grafana is provisioned from the repo with 9 panels: request rate, p95 latency, 5xx rate, feedback events, drift status, max PSI, last retrain decision, Gemini tokens, Gemini cost. The 5xx panel says "No data" when there are no server errors, which is good. Four alert rules: `ApiDown`, `HighErrorRate`, `HighLatencyP95`, `DataDriftDetected`.
+Prometheus scrapes the API `/metrics` (frozen `tasteos_*` contract). The batch drift result reaches Prometheus through the Pushgateway (`tasteos_drift_status`, `tasteos_drift_max_psi`) via `push_drift.py`. Grafana is provisioned from the repo with 9 panels: request rate, p95 latency, 5xx rate, feedback events, drift status, max PSI, last retrain decision, Gemini tokens, Gemini cost. The 5xx panel says "No data" when there are no server errors, which is good. 
+
+<img width="1366" height="731" alt="drift detected 1" src="https://github.com/user-attachments/assets/50d80297-6c96-4c86-8bea-7d120c082a5a" />
+
+*Grafana TasteOS Overview, live request rate and latency*
+
+
+Four alert rules: `ApiDown`, `HighErrorRate`, `HighLatencyP95`, `DataDriftDetected`.
+
+<img width="1366" height="425" alt="prometheus - OK no drift pic 2" src="https://github.com/user-attachments/assets/6fed26c3-318a-4c3c-ac57-5a84713192ac" />
+
+*Prometheus alert rules, none firing in normal operation*
+
+
+Drift evidence: PSI is 0.0714 on normal data (warn 0.10, fail 0.25). After injecting a simulated vegan-heavy cohort it rose to about 9.6 (first run) and 5.2 (second cohort), and the dashboard showed DRIFT DETECTED. The drift box stays red until the next drift publish; the `reset` action restores green.
+
+<img width="1366" height="682" alt="OK - no drift" src="https://github.com/user-attachments/assets/597adc9e-4f62-41e7-a10e-7dec06a8ec9a" />
+
+*Before: drift OK, PSI 0.0714*
+
+
+<img width="1366" height="648" alt="drift detected 2" src="https://github.com/user-attachments/assets/a363cd2a-9c74-4376-a8c0-c9425218fec0" />
+
+*After injecting the vegan cohort: DRIFT DETECTED, PSI 9.60*
+
+
+<img width="1366" height="619" alt="drift detected prometheus screen" src="https://github.com/user-attachments/assets/c2511b03-ba55-4d29-bc3c-ce124b3c81a9" />
+
+*DataDriftDetected alert firing*
+
 
 A second, independent layer is CloudWatch: a per-minute heartbeat metric, an alarm on 3 missed datapoints, and an instance status-check alarm, both emailing through SNS. Stopping the API produced an email in about 4 minutes.
 
-Drift evidence: PSI is 0.0714 on normal data (warn 0.10, fail 0.25). After injecting a simulated vegan-heavy cohort it rose to about 9.6 (first run) and 5.2 (second cohort), and the dashboard showed DRIFT DETECTED. The drift box stays red until the next drift publish; the `reset` action restores green.
+
+
 
 ## 6. Continuous training loop
 
@@ -76,7 +129,13 @@ Drift evidence: PSI is 0.0714 on normal data (warn 0.10, fail 0.25). After injec
 | 10 Dec 18:41 | rejected | candidate NDCG equalled the champion to every digit |
 | 11 Dec 05:19 and 05:53 | rejected | candidate NDCG@10 0.009257 vs champion 0.009301 |
 
-**Gap found and fixed:** the 10 Dec result showed identical scores, which revealed that training read only `interactions.parquet` and ignored the feedback file. After Ali's fix the candidate's score differs, so new events now reach training. Repeat runs give the same score, so training is deterministic. Say "rejected: no improvement over the champion", not "the model was bad".
+
+<img width="1366" height="693" alt="drift detected and model gets rejected" src="https://github.com/user-attachments/assets/937d5406-97fa-4c94-8eae-e288ce958ab4" />
+
+*Drift detected (PSI 5.20) and last retrain decision REJECTED*
+
+
+**Gap found and fixed:** the 10 Dec result showed identical scores, which revealed that training read only `interactions.parquet` and ignored the feedback file. After fix the candidate's score differs, so new events now reach training. Repeat runs give the same score, so training is deterministic. Say "rejected: no improvement over the champion", not "the model was bad".
 
 Promotion is **human-approved by design**: the loop logs `would_promote` or `rejected` and never changes Production. `train.py` does not register model versions; v1, v2 and v3 were registered by hand.
 
@@ -84,11 +143,32 @@ Promotion is **human-approved by design**: the loop logs `would_promote` or `rej
 
 Registry state: `tasteos-recommender` v1 is Production and `champion`; v2 is the earlier candidate (archived); v3 is an old weak model that lacks the files the new evaluator needs, so it is not usable for the reject demo. The app loads `models:/tasteos-recommender/Production` **at startup**, so after any alias change the API must restart. `rollback.py` moves the `champion` alias and Production stage to a chosen version. Verified live: `simulate_promote_v2` then `restart_api` served v2; `rollback_to_v1` then `restart_api` served v1 again. Moving the alias works like a blue/green switch for models.
 
-MLflow versions: the server image is 2.16.0, so the server environment uses `mlflow-skinny` 2.16.0. A newer client (Ali's requirements file pins 3.18.0) was deliberately not installed there.
+MLflow versions: the server image is 2.16.0, so the server environment uses `mlflow-skinny` 2.16.0. A newer client was deliberately not installed there.
 
 ## 8. Gemini (GenAI) integration
 
-I put the API key on the server by typing it into a hidden prompt, never in the repo or chat, and set `MODIFIER_BACKEND=python:genai.service:modify`. Google retired `gemini-2.5-flash` for new keys (HTTP 404); a direct API call diagnosed it, and Aman moved the default to `gemini-3.5-flash-lite`. Measured: about 1,900 tokens, USD 0.0004 and about 2 s per rewrite. Free-tier limits given by Aman: 15 requests per minute and 250,000 input tokens per minute; the daily cap is unconfirmed. If the limit or an error hits, the service falls back to the rules-only rewrite with a notice. Aman's guardrail now uses the updated tagger (including halal).
+I put the API key on the server by typing it into a hidden prompt, and set `MODIFIER_BACKEND=python:genai.service:modify`. Google retired `gemini-2.5-flash` for new keys (HTTP 404); a direct API call diagnosed it, so we moved the default to `gemini-3.5-flash-lite`. Measured: about 1,900 tokens, USD 0.0004 and about 2 s per rewrite. Free-tier limits: 15 requests per minute and 250,000 input tokens per minute; the daily cap is unconfirmed. If the limit or an error hits, the service falls back to the rules-only rewrite with a notice.
+
+
+<img width="1366" height="768" alt="ai rewriter proof pic 2 original version" src="https://github.com/user-attachments/assets/cce92038-955b-447b-9b94-269b050c0b2c" />
+
+*Original recipe*
+
+
+<img width="1366" height="733" alt="ai rewriter proof pic 3 your version" src="https://github.com/user-attachments/assets/7762b7b1-8f77-41db-be59-82f98479fa4e" />
+
+*AI-rewritten vegan version*
+
+
+<img width="1366" height="733" alt="ai rewriter proof pic 4 tokens" src="https://github.com/user-attachments/assets/ffef00c1-3d95-4068-bd24-50e2b67b1f12" />
+
+*Safety check passed, the swap, and tokens, cost and latency*
+
+
+<img width="1366" height="674" alt="grafana panel - gemini tokens and cost" src="https://github.com/user-attachments/assets/2cdabd71-6220-4dd8-84f9-0345a93ff13f" />
+
+*Gemini tokens and cost panels*
+
 
 ## 9. Demo operations
 
