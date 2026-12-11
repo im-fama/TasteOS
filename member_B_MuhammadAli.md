@@ -1,8 +1,7 @@
 # TasteOS: Member B Contribution Report
 
 **Team member:** Muhammad Ali
-
-**ERP:** 31497
+**ERP:** 31497  
 **Role:** Recommendation Model Engineer (Person B)  
 **Project:** TasteOS End-to-End MLOps  
 **Development:** Google Colab; GitHub branches `ali/models`, `ali/mlops-automation`, `ali/feedback-training-fix`  
