@@ -26,7 +26,7 @@ jobs:
           echo "$EC2_SSH_KEY" > ~/.ssh/id_ed25519
           chmod 600 ~/.ssh/id_ed25519
           ssh-keyscan -H "$EC2_HOST" >> ~/.ssh/known_hosts
-          ssh "$EC2_USER@$EC2_HOST" "cd ~/TasteOS && bash infra/ec2/deploy.sh"
+          ssh "$EC2_USER@$EC2_HOST" "cd ~/TasteOS && (git stash push -m pre-deploy -- data/dvc.lock data/reports data/processed/sample models/artifacts || true) && bash infra/ec2/deploy.sh"
       - name: Smoke test
         if: env.EC2_HOST != ''
         run: |
