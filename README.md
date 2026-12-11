@@ -3,6 +3,17 @@
 Recipe recommendations for a user's taste, diet and pantry, plus recipe rewriting (vegan, gluten-free, allergen swaps, "cook with what I have").
 Built as an **MLOps Level 2 (CI/CD pipeline automation)** course project: every change is tested and deployed automatically, the system is monitored, and new user feedback can trigger retraining with a logged decision.
 
+## URLs
+
+
+| Service | URL |
+|---|---|
+| Web app | http://13.238.45.11:8080 |
+| API docs | http://13.238.45.11:8000/docs |
+| MLflow | http://13.238.45.11:5000 |
+| Prometheus | http://13.238.45.11:9090 |
+| Grafana (user admin) | http://13.238.45.11:3000 |
+
 ## Architecture
 
 ```mermaid
@@ -63,16 +74,6 @@ Python, pandas, scikit-learn | DVC, Pandera, Evidently | MLflow | FastAPI, Postg
 cp .env.example .env        # edit passwords; never commit .env (repo is PUBLIC)
 docker compose up -d --build
 ```
-
-| Service | URL |
-|---|---|
-| Web app | http://localhost:8080 |
-| API docs | http://localhost:8000/docs |
-| MLflow | http://localhost:5000 |
-| Prometheus | http://localhost:9090 |
-| Grafana (user admin) | http://localhost:3000 |
-
-On the deployed server, replace `localhost` with the EC2 address. Main `.env` switches: `RECOMMENDER_BACKEND` (`mock` or `mlflow`), `MLFLOW_MODEL_URI`, `MODIFIER_BACKEND`, `GEMINI_API_KEY`, `SECRET_KEY`.
 
 ## Folders and owners
 
