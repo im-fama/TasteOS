@@ -85,7 +85,7 @@ On the deployed server, replace `localhost` with the EC2 address. Main `.env` sw
 | `infra/`, `.github/` | E - Platform & MLOps |
 | `contracts/` | frozen interfaces, change by PR only |
 
-Reports: `REPORT_SECTION_A.md` (data), `REPORT_SECTION_D.md` (app), `REPORT_SECTION_E.md` (platform and MLOps), `genai/REPORT.md` and `genai/MODEL_CARD.md` (GenAI).
+Reports: `Member_A_Hafsa.md` (data), `Member_D_Fatima.md` (app), `Member_E_Anusha.md` (platform and MLOps), `genai/REPORT.md` and `genai/MODEL_CARD.md` (GenAI).
 
 ## Dev setup
 
