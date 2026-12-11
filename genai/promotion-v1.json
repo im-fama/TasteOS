@@ -1,7 +1,7 @@
 {
   "candidate": "llm-rules",
-  "promote": false,
-  "decision": "reject",
+  "promote": true,
+  "decision": "promote",
   "thresholds": {
     "min_constraint_satisfaction": 0.95,
     "min_quality_score": 0.8,
@@ -10,11 +10,15 @@
   "measured": {
     "case_count": 60,
     "constraint_satisfaction_rate": 1.0,
-    "quality_score": 0.8458,
-    "avg_latency_ms": 3.01,
-    "total_cost_usd": 0.0,
-    "retry_count": 0,
-    "refusal_rate": 1.0,
+    "quality_score": 0.8417,
+    "avg_latency_ms": 4558.0,
+    "total_cost_usd": 0.0107722,
+    "retry_count": 2,
+    "refusal_rate": 0.05,
+    "refusal_reasons": {
+      "guardrail_retry_failed": 1,
+      "llm_unavailable": 2
+    },
     "human_quality_score": null,
     "failure_cases": []
   }

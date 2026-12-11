@@ -126,17 +126,17 @@ C created [`golden_set-v1.json`](genai/data/golden_set-v1.json) with 60 recipe/c
 
 | Approach | Constraint satisfaction | Automated quality | Cost | Refusal rate |
 |---|---:|---:|---:|---:|
-| Rules-only | 100.00% | 0.846 | USD 0.00000000 | 0.00% |
-| LLM-only | 61.67% | 0.558 | USD 0.00000000 | 100.00% |
-| Combined, LLM + rules | 100.00% | 0.846 | USD 0.00000000 | 100.00% |
+| Rules-only | 100.00% | 0.833 | USD 0.00000000 | 0.00% |
+| LLM-only | 80.00% | 0.725 | USD 0.00922350 | 20.00% |
+| Combined, LLM + rules | 100.00% | 0.842 | USD 0.01077220 | 5.00% |
 
 The quality number is an automated transparent proxy: 0.5 for a passing guardrail, 0.25 for non-empty steps and 0.25 for a visible diff. It is not a human taste or cooking-quality judge.
 
-The offline LLM-only and combined refusal rates came from running with no Gemini API key configured. The rules-only result is the only fully demonstrated offline result with no refusals. The combined approach is preferred for production because it preserves the rules-first safety guarantee.
+The live evaluation used `gemini-3.5-flash-lite` on 60 cases, with requests paced at 4.1 seconds to respect the configured API quota. The combined approach passed every constraint check and met the configured promotion thresholds. Its 5% fallback/refusal rate comprises two API-unavailable cases and one guardrail retry failure; the rules baseline preserved constraint satisfaction in all cases. These rates include operational fallbacks, not only provider-declared safety refusals. Human taste/quality ratings were not provided.
 
 Evaluation writes [`eval_results-v1.json`](genai/eval_results-v1.json), [`REPORT.md`](genai/REPORT.md), [`MODEL_CARD.md`](genai/MODEL_CARD.md) and [`promotion-v1.json`](genai/promotion-v1.json).
 
-The offline promotion decision is `reject`: the combined candidate met the constraint and quality thresholds but its refusal rate was 100%, above the allowed maximum of 5%.
+The live promotion decision is `promote` at the configured thresholds: 100% constraint satisfaction, 0.8417 automated quality and 5% fallback/refusal rate (maximum 5%). This is not a human-quality sign-off.
 
 ## 8. MLflow and live Gemini integration
 
@@ -175,9 +175,9 @@ In the demo, C owns the modification moment:
 
 ## 11. Remaining limitations
 
-- A live API-key golden-set rerun and human ratings are still required for final judged quality evidence.
-- The offline promotion decision is intentionally `reject` because Gemini is unavailable in that environment.
-- Human cooking-quality scores are not yet supplied, so the model card relies on an automated proxy.
+- The live API-key golden-set rerun completed and the combined candidate met the configured promotion thresholds.
+- Human cooking-quality scores are not yet supplied, so the model card relies on an automated proxy; human ratings remain required for final judged quality sign-off.
+- The promotion result is threshold-based and includes operational API fallbacks in its refusal-rate measure.
 - Gemini cost and latency vary by provider and network.
 - The substitution knowledge base is curated and versioned, not a learned substitution model.
 - The daily budget is process-local rather than shared across every server process or a distributed worker pool.

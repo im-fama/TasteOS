@@ -6,6 +6,7 @@ import argparse
 import json
 import os
 import time
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -14,6 +15,7 @@ from tasteos_api.config import DEFAULT_CATALOG
 
 from . import budget
 from .service import (
+    DEFAULT_MODEL,
     _call_gemini,
     _diff,
     _guardrail,
@@ -144,6 +146,7 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
             "total_cost_usd": 0.0,
             "retry_count": 0,
             "refusal_rate": 0.0,
+            "refusal_reasons": {},
             "human_quality_score": None,
             "failure_cases": [],
         }
@@ -152,6 +155,12 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
     human_scores = [
         row["human_quality_score"] for row in rows if row.get("human_quality_score") is not None
     ]
+    refusal_reasons: dict[str, int] = {}
+    for row in rows:
+        usage = row["usage"]
+        if usage.get("refusal"):
+            reason = usage.get("refusal_reason") or "unspecified"
+            refusal_reasons[reason] = refusal_reasons.get(reason, 0) + 1
     return {
         "case_count": count,
         "constraint_satisfaction_rate": round(passing / count, 4),
@@ -160,6 +169,7 @@ def _summarise(rows: list[dict[str, Any]]) -> dict[str, Any]:
         "total_cost_usd": round(sum(row["usage"]["cost_usd"] for row in rows), 8),
         "retry_count": sum(row["usage"]["retry_count"] for row in rows),
         "refusal_rate": round(sum(bool(row["usage"]["refusal"]) for row in rows) / count, 4),
+        "refusal_reasons": dict(sorted(refusal_reasons.items())),
         "human_quality_score": (
             round(sum(human_scores) / len(human_scores), 4) if human_scores else None
         ),
@@ -233,7 +243,18 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--min-satisfaction", type=float, default=0.95)
     parser.add_argument("--min-quality", type=float, default=0.80)
     parser.add_argument("--max-refusal-rate", type=float, default=0.05)
+    parser.add_argument(
+        "--request-interval-seconds",
+        type=float,
+        default=4.1,
+        help="Minimum spacing between live Gemini requests (default: 4.1 seconds)",
+    )
     args = parser.parse_args(argv)
+    if args.request_interval_seconds < 0:
+        parser.error("--request-interval-seconds must be non-negative")
+    live_gemini = bool(os.getenv("GEMINI_API_KEY", "").strip())
+    if live_gemini:
+        os.environ["GEMINI_MIN_REQUEST_INTERVAL_SECONDS"] = str(args.request_interval_seconds)
 
     payload = json.loads(args.golden.read_text(encoding="utf-8"))
     ratings_payload = (
@@ -265,6 +286,16 @@ def main(argv: list[str] | None = None) -> int:
         "measured": combined,
     }
     results = {"golden_set": payload["version"], "variants": variants, "promotion": promotion}
+    evaluation = {
+        "mode": "live" if live_gemini else "offline",
+        "model": os.getenv("GEMINI_MODEL", DEFAULT_MODEL).strip() if live_gemini else None,
+        "evaluated_at_utc": datetime.now(UTC).isoformat(timespec="seconds"),
+        "request_interval_seconds": args.request_interval_seconds if live_gemini else None,
+        "human_ratings_provided": any(
+            summary["human_quality_score"] is not None for summary in variants.values()
+        ),
+    }
+    results["evaluation"] = evaluation
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     args.promotion_out.write_text(json.dumps(promotion, indent=2) + "\n", encoding="utf-8")
@@ -274,8 +305,16 @@ def main(argv: list[str] | None = None) -> int:
         "",
         f"Golden set: `{payload['version']}` ({payload['case_count']} cases)",
         "",
+        (
+            f"Evaluation: live Gemini (`{evaluation['model']}`), "
+            f"run at `{evaluation['evaluated_at_utc']}` UTC; requests paced at "
+            f"{evaluation['request_interval_seconds']:.2f} seconds minimum."
+            if live_gemini
+            else f"Evaluation: offline (no Gemini API key), run at `{evaluation['evaluated_at_utc']}` UTC."
+        ),
+        "",
         "| Approach | Constraint satisfaction | Automated quality score | "
-        "Human quality score | Avg latency (ms) | Cost (USD) | Retries | Refusal rate |",
+        "Human quality score | Avg latency (ms) | Cost (USD) | Retries | Fallback / refusal rate |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
     ]
     for name, summary in variants.items():
@@ -296,14 +335,29 @@ def main(argv: list[str] | None = None) -> int:
         "",
         "The quality score is a transparent automated proxy: 0.5 for passing guardrails, "
         "0.25 for non-empty steps, and 0.25 for a visible diff. It is not a human-judged score.",
+        "Fallback / refusal rate counts outputs marked as refusals by the service, including "
+        "API errors, budget cutoffs, and guardrail failures; it is not limited to explicit "
+        "provider safety refusals.",
+        "Average latency includes the configured minimum request-spacing delay.",
+        (
+            "Human quality ratings were included for at least one case."
+            if evaluation["human_ratings_provided"]
+            else "No human quality ratings were provided for this run."
+        ),
         "",
         "## Pick",
         "",
-        "In the offline run without a Gemini API key, rules-only is the safest demonstrated "
-        "choice: it has 100% constraint satisfaction, 0% refusal, no cost, and no retry overhead. "
-        "LLM-only is not usable as a fallback because it lost safety constraints in this run.",
-        "The combined approach retains the rules-only safety guarantee, so it remains the preferred "
-        "production method once Gemini is configured and live evaluation is rerun.",
+        (
+            f"This live run evaluated Gemini model `{evaluation['model']}`. "
+            if live_gemini
+            else "This was an offline run without a Gemini API key. "
+        )
+        + (
+            "The combined approach met the configured promotion thresholds."
+            if promote
+            else "The combined approach did not meet the configured promotion thresholds."
+        )
+        + " See the measured results and failure cases below.",
         "",
         f"## Promotion decision: `{promotion['decision']}`",
         "",
@@ -313,6 +367,11 @@ def main(argv: list[str] | None = None) -> int:
     for name, summary in variants.items():
         failures = ", ".join(summary["failure_cases"]) if summary["failure_cases"] else "None"
         lines.append(f"- `{name}`: {failures}")
+    lines += ["", "## Fallback / refusal reasons", ""]
+    for name, summary in variants.items():
+        reasons = summary["refusal_reasons"]
+        detail = ", ".join(f"{reason}: {count}" for reason, count in reasons.items())
+        lines.append(f"- `{name}`: {detail or 'None'}")
 
     args.report_out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
@@ -339,15 +398,22 @@ def main(argv: list[str] | None = None) -> int:
         "",
         f"- Golden set: `{payload['version']}`",
         f"- Case count: {payload['case_count']}",
+        f"- Evaluation mode: `{evaluation['mode']}`",
+        f"- Gemini model: `{evaluation['model'] or 'not used'}`",
+        f"- Evaluation timestamp (UTC): `{evaluation['evaluated_at_utc']}`",
+        f"- Request interval (seconds): "
+        f"{evaluation['request_interval_seconds'] if evaluation['request_interval_seconds'] is not None else 'Not applicable'}",
         f"- Constraint satisfaction: {combined['constraint_satisfaction_rate']:.2%}",
         f"- Automated quality score: {combined['quality_score']:.4f}",
+        f"- Human quality score: "
+        f"{combined['human_quality_score'] if combined['human_quality_score'] is not None else 'Not provided'}",
         f"- Refusal rate: {combined['refusal_rate']:.2%}",
         f"- Promotion decision: `{promotion['decision']}`",
         "",
         "## Limitations",
         "",
-        "The default offline quality score is automated. Human ratings can be supplied with "
-        "`--human-ratings`; live Gemini results require `GEMINI_API_KEY`.",
+        "The automated quality score is a proxy, not a cooking-quality judgment. Human ratings "
+        "can be supplied with `--human-ratings`; live Gemini results require `GEMINI_API_KEY`.",
     ]
     args.model_card_out.write_text("\n".join(model_card) + "\n", encoding="utf-8")
 
